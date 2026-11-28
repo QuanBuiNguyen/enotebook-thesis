@@ -1,0 +1,21 @@
+[Unit]
+Description=GitHub Webhook Deploy Listener
+After=network-online.target docker.service
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/mnt/usb/huong/cohere_streaming_web
+ExecStart=/usr/bin/python3 /opt/webhook-deploy/webhook_deploy.py 9000
+Restart=always
+RestartSec=5
+Environment=WEBHOOK_SECRET=change-me
+Environment=REPO_DIR=/mnt/usb/huong/cohere_streaming_web
+Environment=COMPOSE_FILE=docker-compose.cpu.yml
+Environment=BRANCH=master
+Environment=LOG_FILE=/var/log/webhook-deploy.log
+
+[Install]
+WantedBy=multi-user.target

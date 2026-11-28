@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cohere-asr-v2
+  labels:
+    app: cohere-asr
+    version: v2.0.0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cohere-asr
+      version: v2.0.0
+  template:
+    metadata:
+      labels:
+        app: cohere-asr
+        version: v2.0.0
+    spec:
+      containers:
+      - name: cohere-asr
+        image: registry.example.com/cohere-asr:v2.0.0
+        ports:
+        - containerPort: 2001
+          name: http
+        env:
+        - name: FEATURE_USE_NEW_REALTIME
+          value: "true"
+        - name: FEATURE_USE_NEW_REALTIME_PERCENTAGE
+          value: "100"
+        - name: ADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: cohere-asr-secrets
+              key: admin-token
+        - name: MODEL_NAME
+          value: "CohereLabs/cohere-transcribe-03-2026"
+        - name: LANGUAGE
+          value: "vi"
+        - name: DEVICE
+          value: "cuda"
+        - name: MAX_SESSIONS
+          value: "100"
+        - name: MIN_CHUNK_SIZE
+          value: "2.0"
+        - name: BUFFER_MAX_DURATION
+          value: "15.0"
+        - name: VAD_THRESHOLD
+          value: "0.25"
+        - name: SESSION_TIMEOUT
+          value: "300"
+        - name: WS_TIMEOUT
+          value: "300"
+        - name: TRANSCRIPTION_TIMEOUT
+          value: "30"
+        - name: USE_DIARIZATION
+          value: "true"
+        - name: DIARIZATION_INTERVAL
+          value: "8.0"
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "2"
+            nvidia.com/gpu: "1"
+          limits:
+            memory: "16Gi"
+            cpu: "4"
+            nvidia.com/gpu: "1"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 2001
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 2001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      nodeSelector:
+        gpu: "true"
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cohere-asr-v2
+  labels:
+    app: cohere-asr
+    version: v2.0.0
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 443
+    targetPort: 2001
+    protocol: TCP
+    name: https
+  - port: 80
+    targetPort: 2001
+    protocol: TCP
+    name: http
+  selector:
+    app: cohere-asr
+    version: v2.0.0
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cohere-asr-secrets
+type: Opaque
+stringData:
+  admin-token: "CHANGE-ME-IN-PRODUCTION-USE-STRONG-TOKEN"

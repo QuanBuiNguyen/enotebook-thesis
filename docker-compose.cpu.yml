@@ -1,0 +1,97 @@
+services:
+  enotebook-backend:
+    build:
+      context: ./backend
+    image: enotebook-backend:v3.0.0-cpu
+    container_name: enotebook-backend-cpu
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - PORT=8080
+      - DATABASE_PATH=/app/data/enotebook.db
+      - UPLOAD_DIR=/app/uploads
+      - STT_SERVICE_URL=http://cohere-asr:2001
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-in-production}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-200}
+      - UPLOAD_RATE_LIMIT=${UPLOAD_RATE_LIMIT:-20}
+      - AI_BASE_URL=${AI_BASE_URL:-https://api.openai.com/v1}
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_MODEL=${AI_MODEL:-gpt-4.1-mini}
+      - CHROMA_URL=${CHROMA_URL:-http://chroma:8000}
+    volumes:
+      - backend-data:/app/data
+      - backend-uploads:/app/uploads
+    depends_on:
+      cohere-asr:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+    restart: unless-stopped
+
+  chroma:
+    image: chromadb/chroma:${CHROMA_VERSION:-1.4.0}
+    container_name: enotebook-chroma-cpu
+    # no host port mapping — backend reaches it via Docker DNS "chroma:8000"
+    environment:
+      - ANONYMIZED_TELEMETRY=FALSE
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/data
+    volumes:
+      - chroma-data-cpu:/data
+    restart: unless-stopped
+
+  cohere-asr:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+      args:
+        HF_TOKEN: ${HF_TOKEN}
+    image: cohere-asr:v2.0.0-cpu
+    container_name: cohere-asr-cpu
+    ports:
+      - "${ASR_PORT:-2001}:2001"
+    environment:
+      - FEATURE_USE_NEW_REALTIME=true
+      - FEATURE_USE_NEW_REALTIME_PERCENTAGE=100
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-dev-token-change-in-production}
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-in-production}
+      - MODEL_NAME=${MODEL_NAME:-CohereLabs/cohere-transcribe-03-2026}
+      - LANGUAGE=${LANGUAGE:-vi}
+      - DEVICE=cpu
+      - ASR_TASK_DB=/app/transcripts/tasks.sqlite
+      - MAX_SESSIONS=${MAX_SESSIONS:-50}
+      - USE_DIARIZATION=${USE_DIARIZATION:-true}
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - ${HF_CACHE_DIR:-./.hf-cache}:/root/.cache/huggingface
+      - asr-transcripts:/app/transcripts
+      - asr-logs:/app/logs
+      - ./models/gipformer-65m:/models/gipformer-65m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 900s
+
+  enotebook-https:
+    image: nginx:1.27-alpine
+    container_name: enotebook-https-cpu
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./deploy/nginx/enotebook-https.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+    depends_on:
+      - enotebook-backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  backend-uploads:
+  chroma-data-cpu:
+  asr-transcripts:
+  asr-logs:

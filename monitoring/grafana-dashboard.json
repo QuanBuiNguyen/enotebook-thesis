@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "title": "Real-time ASR v2 Rollout",
+    "tags": ["cohere-asr", "realtime", "rollout"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Traffic Split (v1 vs v2)",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "sum(cohere_asr_sessions_total{version=\"v1\"})",
+            "legendFormat": "v1 (Old)"
+          },
+          {
+            "expr": "sum(cohere_asr_sessions_total{version=\"v2\"})",
+            "legendFormat": "v2 (New)"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Latency Comparison (P95)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, cohere_asr_latency_bucket{version=\"v1\"})",
+            "legendFormat": "v1 P95"
+          },
+          {
+            "expr": "histogram_quantile(0.95, cohere_asr_latency_bucket{version=\"v2\"})",
+            "legendFormat": "v2 P95"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Error Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(cohere_asr_errors_total[5m])",
+            "legendFormat": "Errors/sec"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Active Sessions",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "cohere_asr_active_sessions",
+            "legendFormat": "Active"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "cohere_asr_memory_usage_bytes / 1024 / 1024",
+            "legendFormat": "Memory (MB)"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "GPU Utilization",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "cohere_asr_gpu_utilization_percent",
+            "legendFormat": "GPU %"
+          }
+        ]
+      }
+    ]
+  }
+}

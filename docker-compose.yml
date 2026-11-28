@@ -1,0 +1,204 @@
+services:
+  enotebook-backend:
+    build:
+      context: ./backend
+      args:
+        # Bản nào đang chạy: nhúng vào binary lúc build ⇒ /health trả đúng commit kể cả
+        # khi biến môi trường lúc chạy không được đặt.
+        APP_VERSION: ${ENOTEBOOK_APP_VERSION:-dev}
+    # F-W00-04: backend trước đây KHÔNG có healthcheck ⇒ treo mà Docker vẫn báo "Up".
+    # /health trả JSON có version + schema_version nên biết ngay bản nào đang chạy.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    image: enotebook-backend:v3.0.0
+    container_name: enotebook-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - PORT=8080
+      - DATABASE_PATH=/app/data/enotebook.db
+      - UPLOAD_DIR=/app/uploads
+      # Hồ sơ hiệu năng (pprof) — mặc định TẮT. Bật tạm: PPROF_ADDR=127.0.0.1:6060 docker compose up -d
+      # rồi đọc qua `docker compose exec enotebook-backend wget -qO- http://127.0.0.1:6060/debug/pprof/`.
+      - PPROF_ADDR=${PPROF_ADDR:-}
+      - STT_SERVICE_URL=http://cohere-asr:2001
+      # Một đầu API cho hệ thống ngoài — LLM chỉ dùng để thêm dấu câu.
+      - PUBLIC_STT_LLM_URL=${PUBLIC_STT_LLM_URL:-http://enotebook-llm:8000/v1}
+      - PUBLIC_STT_LLM_KEY=${PUBLIC_STT_LLM_KEY:-}
+      - PUBLIC_STT_LLM_MODEL=${PUBLIC_STT_LLM_MODEL:-enotebook-local}
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-in-production}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-200}
+      - UPLOAD_RATE_LIMIT=${UPLOAD_RATE_LIMIT:-20}
+      - AI_BASE_URL=${AI_BASE_URL:-https://api.openai.com/v1}
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_MODEL=${AI_MODEL:-gpt-4.1-mini}
+      - CHROMA_URL=${CHROMA_URL:-http://chroma:8000}
+      - TRANSLATION_SERVICE_URL=${TRANSLATION_SERVICE_URL:-http://translation:2002}
+      - ENOTE_SECRET_KEY_FILE=/run/secrets/enote_secret_key
+      - TRANSLATION_SERVICE_TOKEN=${TRANSLATION_SERVICE_TOKEN:-}
+      # W00 (F-W00-03): bản chạy tự khai mình là bản nào. Lúc triển khai hãy export biến này bằng tag
+      # hoặc mã băm commit (xem docs/release-w00-version-2026-09-28.md); không đặt thì /health trả "dev".
+      - ENOTEBOOK_APP_VERSION=${ENOTEBOOK_APP_VERSION:-dev}
+      # Cửa sổ đếm lượt bấm (dụng cụ tạm, xem ui_click_handler.go). Đặt mốc RFC3339 để
+      # ĐÓNG cửa sổ ngay — biến này phải đi qua `environment:` mới tới được tiến trình;
+      # chỉ khai trong .env là KHÔNG đủ (đo được: đặt 01/11 mà máy chủ vẫn nhận now+7d).
+      - ENOTE_UI_CLICK_UNTIL=${ENOTE_UI_CLICK_UNTIL:-}
+    volumes:
+      - backend-data:/app/data
+      - backend-uploads:/app/uploads
+      - ${ENOTE_SECRET_FILE_HOST:-/dev/null}:/run/secrets/enote_secret_key:ro
+    depends_on:
+      cohere-asr:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+      translation:
+        condition: service_started
+    restart: unless-stopped
+
+  chroma:
+    image: chromadb/chroma:${CHROMA_VERSION:-1.4.0}
+    # F-W00-04: ảnh này KHÔNG có curl/wget/python nên không kiểm được bằng HTTP; chỉ kiểm được cổng
+    # TCP đã mở (bash /dev/tcp). Yếu hơn healthcheck HTTP — đã ghi rõ để không ai tưởng nó kiểm được
+    # cả tầng ứng dụng.
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    container_name: enotebook-chroma
+    environment:
+      - ANONYMIZED_TELEMETRY=FALSE
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/data
+    volumes:
+      - chroma-data:/data
+    restart: unless-stopped
+
+  cohere-asr:
+    build:
+      context: .
+      args:
+        HF_TOKEN: ${HF_TOKEN}
+    image: cohere-asr:v2.0.0
+    container_name: cohere-asr-v2
+    ports:
+      - "127.0.0.1:${ASR_PORT:-2001}:2001"
+    environment:
+      - FEATURE_USE_NEW_REALTIME=true
+      - FEATURE_USE_NEW_REALTIME_PERCENTAGE=100
+      # LocalAgreement-2 cho đường realtime (0 = tắt, dùng chính sách chốt cũ; 1 = bật).
+      # Chỉ để chạy A/B và triển khai dần — xem docs/do-chat-luong-realtime-2026-10-01.md.
+      - ENOTEBOOK_LA=${ENOTEBOOK_LA:-0}
+      # Bản vá 3: ghi vết văn bản theo từng tầng của đường realtime (0 = tắt, không chi phí).
+      - ENOTEBOOK_RT_TRACE=${ENOTEBOOK_RT_TRACE:-0}
+      - ENOTEBOOK_RT_TRACE_DIR=${ENOTEBOOK_RT_TRACE_DIR:-/app/logs/rt_trace}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-dev-token-change-in-production}
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-in-production}
+      - HF_TOKEN=${HF_TOKEN}
+      - MODEL_NAME=${MODEL_NAME:-CohereLabs/cohere-transcribe-03-2026}
+      - LANGUAGE=${LANGUAGE:-vi}
+      - DEVICE=cuda
+      - ASR_TASK_DB=/app/transcripts/tasks.sqlite
+      - MAX_SESSIONS=${MAX_SESSIONS:-50}
+      - MIN_CHUNK_SIZE=${MIN_CHUNK_SIZE:-2.0}
+      - VAD_THRESHOLD=${VAD_THRESHOLD:-0.25}
+      - SESSION_TIMEOUT=${SESSION_TIMEOUT:-300}
+      - WS_TIMEOUT=${WS_TIMEOUT:-300}
+      - USE_DIARIZATION=${USE_DIARIZATION:-true}
+      - PYANNOTE_MODEL=pyannote/speaker-diarization-community-1
+      - CHROMA_URL=http://chroma:8000
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      # Tầng xem trực tiếp: "cohere" = đường cũ (mặc định), "nemotron" = model streaming Nemotron 3.5.
+      # Bật/tắt theo từng phiên bằng khoá asr_engine trong metadata khung đầu (backend Go gửi lên).
+      - ENOTEBOOK_ASR_ENGINE=${ENOTEBOOK_ASR_ENGINE:-cohere}
+      - SHERPA_MODEL_DIR=${SHERPA_MODEL_DIR:-/models/nemotron/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-1120ms-int8-2026-06-11}
+      # Chẩn đoán: ghi lại audio mà server đưa cho bộ phiên âm (để trống = tắt).
+      - ENOTEBOOK_DUMP_PCM=${ENOTEBOOK_DUMP_PCM:-}
+    volumes:
+      - ${HF_CACHE_DIR:-.hf-cache}:/root/.cache/huggingface
+      - ./models/gipformer-65m:/models/gipformer-65m
+      # Model Nemotron streaming: CHỈ ĐỌC, đường dẫn thật đặt trong .env (SHERPA_MODEL_HOST_DIR).
+      - ${SHERPA_MODEL_HOST_DIR:-./models/sherpa-nemotron}:/models/nemotron:ro
+      - asr-transcripts:/app/transcripts
+      - asr-logs:/app/logs
+      - chroma-data:/data
+    depends_on:
+      chroma:
+        condition: service_started
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  translation:
+    build:
+      context: .
+      dockerfile: Dockerfile.translation
+      args:
+        HF_TOKEN: ${HF_TOKEN}
+    image: enotebook-translation:v1.0.0
+    container_name: enotebook-translation
+    ports:
+      - "${TRANSLATION_PORT:-2002}:2002"
+    environment:
+      - MODEL_NAME=${NLLB_MODEL:-facebook/nllb-200-distilled-600M}
+      - DEVICE=cpu
+      - PORT=2002
+      - SERVICE_TOKEN=${TRANSLATION_SERVICE_TOKEN:-}
+      # torch | onnx-int8 (nhanh hơn ~2-4x trên CPU; lỗi export thì tự fallback torch)
+      - NLLB_BACKEND=${NLLB_BACKEND:-onnx-int8}
+    volumes:
+      - ${HF_CACHE_DIR:-.hf-cache}:/root/.cache/huggingface
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:2002/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      # onnx-int8 lần đầu phải export + quantize model, lâu hơn load torch thuần
+      start_period: 300s
+
+  enotebook-https:
+    image: nginx:1.27-alpine
+    container_name: enotebook-https
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./deploy/nginx/enotebook-https.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+    # F-W00-04: kiểm qua chính đường HTTPS người dùng đi (nginx → backend), không chỉ kiểm tiến trình.
+    healthcheck:
+      test: ["CMD", "curl", "-fk", "https://127.0.0.1:8443/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      - enotebook-backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  backend-uploads:
+  chroma-data:
+  asr-transcripts:
+  asr-logs:

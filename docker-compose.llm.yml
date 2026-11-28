@@ -1,0 +1,76 @@
+# Standalone local LLM; joins the existing application's Docker network.
+# See docs/ubuntu-local-llm-2026-09-26.md. No source build or online model pull at startup.
+name: enotebook-llm
+services:
+  llm:
+    image: ${LOCAL_LLM_IMAGE:-vllm/vllm-openai@sha256:8a69ffad015f138d7170c4ddc429e230a3bc1c1719f67e14324749df200a4b90}
+    container_name: enotebook-llm
+    restart: unless-stopped
+    env_file:
+      - ${LOCAL_LLM_SECRET_FILE:?Set LOCAL_LLM_SECRET_FILE to the private runtime env file}
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      DO_NOT_TRACK: "1"
+    command:
+      - --model
+      - /models/qwen
+      - --served-model-name
+      - enotebook-local
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --max-model-len
+      - "8192"
+      - --max-num-seqs
+      - "4"
+      - --max-num-batched-tokens
+      - "4096"
+      - --gpu-memory-utilization
+      - "0.45"
+      - --language-model-only
+      - --default-chat-template-kwargs
+      - '{"enable_thinking":false}'
+      - --generation-config
+      - vllm
+      - --override-generation-config
+      - '{"max_new_tokens":2048,"temperature":0.2,"top_p":0.8}'
+    volumes:
+      - ${LOCAL_LLM_MODEL_DIR:?Set LOCAL_LLM_MODEL_DIR}:/models/qwen:ro
+      - llm-cache:/root/.cache/vllm
+    shm_size: 2gb
+    mem_limit: 16g
+    cpus: 6
+    ports:
+      - "0.0.0.0:8001:8000"
+    networks:
+      app:
+        aliases:
+          - enotebook-llm
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+networks:
+  app:
+    external: true
+    name: ${LOCAL_LLM_APP_NETWORK:-cohere_streaming_web_default}
+volumes:
+  llm-cache:
