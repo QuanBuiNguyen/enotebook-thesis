@@ -1,0 +1,12 @@
+fastapi>=0.118.0
+uvicorn[standard]>=0.38.0
+# optimum[onnxruntime] chưa hỗ trợ transformers 5.x (cần <4.49) — hạ pin cho tới khi nâng cấp được.
+transformers>=4.44.0,<4.49.0
+# optimum 1.27 export ONNX cần symbol torch.onnx bị xoá từ torch 2.6+ — cap <2.6 (đã verify venv).
+torch>=2.2,<2.6
+sentencepiece>=0.2.0
+python-multipart>=0.0.20
+pytesseract>=0.3.10
+Pillow>=10.0.0
+# Optional: chỉ cần khi NLLB_BACKEND=onnx-int8 (dynamic int8 ONNX Runtime).
+optimum[onnxruntime]>=1.24.0,<1.28

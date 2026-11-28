@@ -1,0 +1,61 @@
+# syntax=docker/dockerfile:1.7
+# CPU Dockerfile — mirrors the GPU builder pattern but uses CPU-only PyTorch wheels.
+# Based on the working Dockerfile (GPU) with adjustments for CPU-only environment.
+
+FROM python:3.10-slim as builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl git ffmpeg libsndfile1 && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+RUN pip install --upgrade pip
+
+COPY requirements-cpu.txt requirements.txt .
+RUN pip install -r requirements-cpu.txt
+
+ARG HF_TOKEN
+# Pre-cache models so they don't download at runtime
+RUN python -c "import torch; torch.hub.load('snakers4/silero-vad', 'silero_vad', trust_repo=True)"
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='welcomyou/vibert-capu-onnx')"
+RUN if [ -n "$HF_TOKEN" ]; then \
+      echo "HF_TOKEN provided, pre-caching tourmii model"; \
+      python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='tourmii/vietnamese-punc-cap-denorm-v1', token='$HF_TOKEN')" || \
+      echo "Warning: tourmii pre-cache failed (will download at runtime if needed)"; \
+    else \
+      echo "HF_TOKEN not provided, skipping tourmii model pre-cache (will download at runtime if needed)"; \
+    fi
+
+FROM python:3.10-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl ffmpeg libsndfile1 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY --from=builder /root/.cache/torch /root/.cache/torch
+COPY --from=builder /root/.cache/huggingface /root/.cache/huggingface
+
+COPY cohere_asr ./cohere_asr
+COPY server ./server
+COPY utils ./utils
+COPY web ./web
+
+RUN mkdir -p transcripts ssl logs
+
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 2001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=5 \
+  CMD curl -f http://localhost:2001/health || exit 1
+
+CMD ["/opt/venv/bin/python", "-m", "server.cohere_server", "--host", "0.0.0.0", "--port", "2001", "--device", "cpu"]

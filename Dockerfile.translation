@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1.7
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    tesseract-ocr \
+    tesseract-ocr-lao \
+    tesseract-ocr-khm \
+    tesseract-ocr-chi-sim \
+    tesseract-ocr-chi-tra \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY server/translation-requirements.txt .
+RUN pip install -r translation-requirements.txt
+
+COPY server/translation_server.py .
+
+EXPOSE 2002
+
+ENV MODEL_NAME=facebook/nllb-200-distilled-600M
+ENV DEVICE=cpu
+ENV PORT=2002
+ENV HOST=0.0.0.0
+
+# Pre-cache the NLLB model during build (if HF_TOKEN available)
+ARG HF_TOKEN
+RUN if [ -n "$HF_TOKEN" ]; then \
+        python3 -c "from transformers import AutoTokenizer, AutoModelForSeq2SeqLM; AutoTokenizer.from_pretrained('$MODEL_NAME'); AutoModelForSeq2SeqLM.from_pretrained('$MODEL_NAME')" || \
+        echo "Warning: NLLB model pre-cache failed (will download at runtime)"; \
+    else \
+        echo "HF_TOKEN not provided, model will download at startup (first run only)"; \
+    fi
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:2002/health')" || exit 1
+
+CMD ["python3", "-m", "uvicorn", "translation_server:app", "--host", "0.0.0.0", "--port", "2002"]
