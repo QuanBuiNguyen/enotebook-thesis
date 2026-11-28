@@ -1,0 +1,18 @@
+<div class="vp-page swap-mask">
+			<div class="page-head mb-3">
+				<div>
+					<h1 class="page-title-text">Giọng mẫu</h1>
+					<p class="page-sub">Giọng đã đăng ký cho đơn vị. Hệ thống dùng chúng để tự gán tên khi họp.</p>
+				</div>
+				<a class="btn btn-ghost btn-sm" href="#vp-list"
+				   hx-get="/api/speakers/rows" hx-target="#vp-list" hx-swap="innerHTML">
+					<i class="fas fa-rotate" aria-hidden="true"></i> Làm mới
+				</a>
+			</div>
+			<div class="card vp-card">
+				<div id="vp-list" hx-get="/api/speakers/rows" hx-trigger="load" hx-swap="innerHTML">
+					<div class="skeleton skeleton-bar"></div>
+				</div>
+			</div>
+			<audio id="vp-audio" preload="metadata" class="vp-audio" hidden></audio>
+		</div>

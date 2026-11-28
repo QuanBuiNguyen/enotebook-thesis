@@ -1,0 +1,37 @@
+
+		<div class="card max-w-36rem mx-auto-1">
+				<div class="card-header px-0 pt-0">
+					<div>
+						<span class="card-title"><i aria-hidden='true' class="fas fa-edit text-primary mr-15"></i> Chỉnh sửa cuộc họp</span>
+						<p class="preset-desc">Cập nhật thông tin hiển thị của biên bản.</p>
+					</div>
+					<span class="text-xs text-dim-mono">ID: %d</span>
+				</div>
+				<form hx-put="/api/meetings/%d" hx-target="#main-area" class="card-body flex flex-col gap-3">
+					<div>
+						<label class="card-label block mb-15">Tiêu đề cuộc họp</label>
+						<input type="text" name="title" value="%s" required class="input fw-700">
+					</div>
+					<div>
+						<label class="card-label block mb-15">Mô tả</label>
+						<textarea name="description" rows="4" class="input">%s</textarea>
+					</div>
+					<div class="info-grid">
+						<div class="info-card">
+							<p class="info-label">Bắt đầu</p>
+							<p class="info-value">%s</p>
+						</div>
+						<div class="info-card">
+							<p class="info-label">Trạng thái</p>
+							<p class="info-value">%s</p>
+						</div>
+					</div>
+					<div class="form-action-row gap-075">
+					<button type="button" hx-get="/api/meetings/%d/detail" hx-target="#main-area" class="btn btn-ghost flex-1 justify-center">Hủy</button>
+					<button type="submit" class="btn btn-primary flex-1 justify-center">
+						<i aria-hidden='true' class="fas fa-save mr-1"></i> Lưu
+						</button>
+					</div>
+				</form>
+			</div>
+	

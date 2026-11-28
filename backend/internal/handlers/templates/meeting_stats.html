@@ -1,0 +1,19 @@
+
+		<div class="stat-card stat-card-today">
+			<div class="stat-head">
+				<p class="card-label">Hôm nay</p>
+				%s
+				<a class="stat-link" href="#attention-area"
+				   hx-get="/api/meetings/attention?full=1" hx-target="#attention-area" hx-swap="innerHTML"
+				   title="Mở toàn bộ việc đến hạn trong 7 ngày ở khối Việc cần xử lý">%s việc trong tuần</a>
+			</div>
+			<p class="stat-value-lg">%d</p>
+		</div>
+		<div class="stat-card">
+			<p class="card-label">Tổng thời lượng</p>
+			<p class="stat-value-lg">%s</p>
+		</div>
+		<div class="stat-card">
+			<p class="card-label">Dung lượng dữ liệu</p>
+			<p class="stat-value-lg text-primary">%s</p>
+		</div>

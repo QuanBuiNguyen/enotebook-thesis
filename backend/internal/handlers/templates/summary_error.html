@@ -1,0 +1,34 @@
+
+		<div class="summary-wrap">
+			<div class="summary-alert-error">
+				<i aria-hidden='true' class="fas fa-triangle-exclamation gap-icon"></i>
+				Chưa gọi được AI provider. Vào Cài đặt AI để kiểm tra Base URL, API key, model hoặc quota.
+				%s
+				<div class="summary-error-detail">%s</div>
+			</div>
+			<div class="summary-section">
+				<p class="summary-section-label">Bản tóm tắt sơ bộ</p>
+				<p class="summary-text">%s</p>
+			</div>
+			<div class="summary-grid">
+				<div class="stat-card">
+					<p class="summary-stat-label">Quyết định</p>
+					<p class="summary-stat-value">Chưa có AI extractor thật.</p>
+				</div>
+				<div class="stat-card">
+					<p class="summary-stat-label">Việc cần làm</p>
+					<p class="summary-stat-value">Chưa trích xuất được việc cần làm.</p>
+				</div>
+				<div class="stat-card">
+					<p class="summary-stat-label">Nguồn</p>
+					<p class="summary-stat-value">Trích đoạn từ văn bản hiện có.</p>
+				</div>
+			</div>
+			<div class="summary-footer">
+				<span class="text-uppercase-mono text-xs text-dim">Không dùng dữ liệu mẫu.</span>
+				<button hx-get="/api/meetings/%d/summary" hx-target="#summary-content" hx-indicator="#summary-spinner" class="summary-refresh-btn">
+					<i aria-hidden='true' class="fas fa-sync-alt"></i> Làm mới
+				</button>
+			</div>
+		</div>
+	

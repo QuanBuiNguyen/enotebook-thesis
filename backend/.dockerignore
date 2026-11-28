@@ -1,0 +1,8 @@
+.env
+*.db
+server
+server.exe
+server.exe~
+uploads/
+tmp/
+.git/

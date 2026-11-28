@@ -1,0 +1,136 @@
+<div class="dashboard-page swap-mask">
+			<div class="page-head mb-3">
+				<div>
+					<h1 class="page-title-text page-date"><span class="page-date-dow">{{TODAY_DOW}}</span><span class="page-date-num">{{TODAY_NUM}}</span></h1>
+				</div>
+				<button onclick="htmx.trigger('#stats-area', 'load'); htmx.trigger('#attention-area', 'load')" class="btn btn-ghost text-xs">
+					<i class="fas fa-rotate" aria-hidden="true"></i> Làm mới
+				</button>
+			</div>
+			<div id="stats-area" hx-get="/api/meetings/stats" hx-trigger="load" class="stats-grid mb-3">
+				<div class="card skeleton-pad">
+					<div class="skeleton skeleton-bar-sm"></div>
+					<div class="skeleton skeleton-bar"></div>
+				</div>
+			</div>
+			<!-- W10: việc cần xử lý và việc gần hạn đứng TRƯỚC biểu đồ — người dùng mở trang
+			     chủ để biết hôm nay có gì chờ mình, không phải để xem biểu đồ. -->
+			<div id="attention-area" hx-get="/api/meetings/attention" hx-trigger="load" class="mb-3">
+				<div class="card skeleton-pad">
+					<div class="skeleton skeleton-bar-sm"></div>
+					<div class="skeleton skeleton-bar"></div>
+				</div>
+			</div>
+			<div class="charts-empty card {{CHARTS_EMPTY_CLASS}}">
+				<p class="charts-empty-text">Chưa có cuộc họp nào.</p>
+			</div>
+			<div class="charts-grid mb-3 {{CHARTS_CLASS}}">
+				<div class="chart-container {{ACTIVITY_CHART_CLASS}}">
+					<h3 class="card-title mb-3"><i class="fas fa-chart-line text-primary mr-15" aria-hidden="true"></i> Biểu đồ hoạt động</h3>
+					<div class="chart-h-12" id="activity-chart-wrap"><canvas id="activityChart"></canvas></div>
+				</div>
+				<!-- Khi chưa đủ ngày để vẽ đường hoạt động, đây là một THẺ GHI CHÚ nhỏ, không phải
+				     một khung biểu đồ rỗng: trước đây lưới kéo nó cao bằng biểu đồ bên cạnh
+				     (521×239 cho một câu) ⇒ chiếm chỗ mà không trả gì. -->
+				<div class="chart-container chart-note {{ACTIVITY_NOTE_CLASS}}">
+					<h3 class="card-title"><i class="fas fa-chart-line text-primary mr-15" aria-hidden="true"></i> Biểu đồ hoạt động</h3>
+					<p class="charts-empty-text">{{ACTIVITY_NOTE_TEXT}}</p>
+					<!-- Trạng thái rỗng phải mời một bước tiếp theo, không chỉ giải thích vì sao trống. -->
+					<button type="button" class="btn btn-ghost btn-sm chart-note-cta"
+						hx-get="/api/meetings/new" hx-target="#main-area" onclick="setActiveTab('dashboard')">
+						<i class="fas fa-plus" aria-hidden="true"></i> Tạo cuộc họp đầu tiên
+					</button>
+				</div>
+				<div class="chart-container">
+					<h3 class="card-title mb-3"><i class="fas fa-chart-pie text-primary mr-15" aria-hidden="true"></i> Phân bổ trạng thái</h3>
+					<div class="chart-h-12" id="resource-chart-wrap"><canvas id="resourceChart"></canvas></div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			(function() {
+				// Khối biểu đồ bị ẩn vì thiếu dữ liệu thì không dựng chart: canvas trong
+				// display:none đo được kích thước 0 và chart giữ chiều cao rỗng.
+				if (document.querySelector('.charts-grid.hidden')) { return; }
+				const activityContainer = document.querySelector('#activity-chart-wrap')?.closest('.chart-container');
+				const activityVisible = !(activityContainer && activityContainer.classList.contains('hidden'));
+				// Destroy previous chart instances (HTMX re-renders this script on every tab click)
+				if (window._activityChart) { window._activityChart.destroy(); }
+				if (window._resourceChart) { window._resourceChart.destroy(); }
+				// Chart.js với DPR phân số set canvas width/height attribute lớn hơn CSS
+				// (width × devicePixelRatio). Canvas giữ nguyên giữa các lần render khiến
+				// container đo theo intrinsic size cũ -> chart phình dần mỗi lần bấm
+				// Tổng quan. Fix: dựng lại canvas mới trước mỗi lần tạo chart.
+				function freshCanvas(containerId, chartId) {
+					const container = document.getElementById(containerId);
+					const old = document.getElementById(chartId);
+					if (old) old.remove();
+					const canvas = document.createElement('canvas');
+					canvas.id = chartId;
+					container.appendChild(canvas);
+					return canvas;
+				}
+				// Đọc màu từ design tokens để chart thích ứng light/dark theme
+				const css = getComputedStyle(document.body);
+				const gridColor = css.getPropertyValue('--chart-grid').trim() || '#eee4c4';
+				const textColor = css.getPropertyValue('--chart-ink').trim() || '#46505c';
+				const primary = css.getPropertyValue('--primary').trim();
+				// Trạng thái lấy từ token và PHẢI khớp nhãn trong bảng (meetingStatusTag)
+				const tonePrimary = css.getPropertyValue('--primary').trim();
+				const toneWarning = css.getPropertyValue('--warning').trim();
+				const toneMuted = css.getPropertyValue('--text-dim').trim();
+				const toneError = css.getPropertyValue('--error').trim();
+				const commonOptions = {
+					responsive: true,
+					maintainAspectRatio: false,
+					// Không animate khi container resize (scrollbar bật/tắt) —
+					// nếu không chart vẽ lại liên tục gây rung lúc mới vào
+					animation: { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400, easing: 'easeOutQuart' },
+					transitions: { resize: { animation: { duration: 0 } } },
+					plugins: { legend: { display: false } },
+					scales: {
+						y: { beginAtZero: true, border: { display: false }, grid: { color: gridColor, drawTicks: false }, ticks: { font: { size: 12, family: 'Be Vietnam Pro' }, color: textColor, padding: 8 } },
+						x: { grid: { display: false }, ticks: { font: { size: 12, family: 'Be Vietnam Pro' }, color: textColor } }
+					}
+				};
+
+				if (activityVisible) window._activityChart = new Chart(freshCanvas('activity-chart-wrap', 'activityChart'), {
+					type: 'line',
+					data: {
+						labels: {{ACTIVITY_LABELS}},
+						datasets: [{
+							label: 'Cuộc họp',
+							data: {{ACTIVITY_COUNTS}},
+							borderColor: primary,
+							backgroundColor: css.getPropertyValue('--primary-subtle').trim(),
+							fill: true,
+							tension: 0.35,
+							borderWidth: 2,
+							pointRadius: 0,
+							pointHoverRadius: 4,
+							pointBackgroundColor: primary,
+							pointBorderColor: css.getPropertyValue('--surface').trim(),
+							pointBorderWidth: 2
+						}]
+					},
+					options: commonOptions
+				});
+
+				window._resourceChart = new Chart(freshCanvas('resource-chart-wrap', 'resourceChart'), {
+					type: 'bar',
+					data: {
+						labels: {{STATUS_LABELS}},
+						datasets: [{
+							data: {{STATUS_COUNTS}},
+							backgroundColor: [tonePrimary, toneWarning, toneMuted, toneError],
+							borderRadius: 4,
+							borderSkipped: false,
+							barPercentage: 0.55,
+							categoryPercentage: 0.7
+						}]
+					},
+					options: commonOptions
+				});
+			})();
+		</script>

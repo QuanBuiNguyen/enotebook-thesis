@@ -1,0 +1,73 @@
+<div class="meetings-page swap-mask">
+			<div class="page-head mb-3">
+				<div>
+					<h1 class="page-title-text">Cuộc họp</h1>
+					<p class="text-dim text-xs page-subtext">{{SUBTITLE}}</p>
+				</div>
+				<button type="button" onclick="htmx.trigger('#meetings-table-region', 'load')" class="btn btn-ghost text-xs">
+					<i class="fas fa-rotate" aria-hidden="true"></i> Làm mới
+				</button>
+			</div>
+			<div class="card">
+				<div class="card-header card-header-wrap">
+					<div class="flex items-center gap-3" style="flex-wrap:wrap;min-width:0">
+						<span class="card-title">Danh sách cuộc họp</span>
+						<!-- Thư mục nằm trong URL, không phải trong ô nhập. Ẩn nó vào một vùng
+						     `hx-include` để đổi trạng thái / nguồn / từ khoá vẫn giữ nguyên thư mục;
+						     trước đây mỗi lần đổi bộ lọc là thư mục bị rơi mất (lọc đang xem lặng lẽ
+						     mở rộng ra toàn bộ). -->
+						<div id="meetings-filters" class="flex items-center gap-3" style="flex-wrap:wrap;min-width:0">
+						<input type="hidden" name="folder" value="{{FOLDER}}">
+						<select id="meeting-status-filter" name="status" class="input input-sm" aria-label="Lọc trạng thái cuộc họp" hx-get="/api/meetings/table" hx-include="#meetings-filters" hx-trigger="change" hx-target="#meetings-table-region">
+							<option value="">Mọi trạng thái</option>
+							<option value="processing">Đang xử lý / nâng cấp</option>
+							<option value="completed">Hoàn thành</option>
+							<option value="failed">Lỗi — cần thử lại</option>
+							<option value="pending">Chờ xử lý</option>
+						</select>
+						<div class="flex gap-1">
+							<button hx-get="/api/meetings/table?source=" hx-include="#meetings-filters" hx-target="#meetings-table-region" class="source-tab" data-source="">Tất cả</button>
+							<button hx-get="/api/meetings/table?source=meeting" hx-include="#meetings-filters" hx-target="#meetings-table-region" class="source-tab source-tab-active" data-source="meeting">Họp</button>
+							<button hx-get="/api/meetings/table?source=file_upload" hx-include="#meetings-filters" hx-target="#meetings-table-region" class="source-tab" data-source="file_upload">Tệp</button>
+						</div>
+						</div>
+					</div>
+					<div class="bulk-controls">
+						<div id="bulk-bar" class="bulk-bar hidden">
+							<span id="selected-count" class="text-muted">0</span>
+							<select id="bulk-folder-select" class="bulk-folder-select" aria-label="Thư mục để xếp cuộc họp"></select>
+							<button id="bulk-folder-btn" class="bulk-cancel-btn" type="button">
+								<i class="fas fa-folder-plus" aria-hidden="true"></i> Xếp vào thư mục
+							</button>
+							<span class="bulk-sep">|</span>
+							<button id="bulk-delete-btn" class="bulk-delete-btn">
+								<i class="fas fa-trash-can" aria-hidden="true"></i> Xóa
+							</button>
+							<span class="color-border">|</span>
+							<button id="bulk-cancel-btn" class="bulk-cancel-btn">Bỏ chọn</button>
+						</div>
+						<div class="search-wrapper">
+							<i class="fas fa-search search-icon" aria-hidden="true"></i>
+							<input type="search" name="search" hx-get="/api/meetings/table" hx-include="#meetings-filters" hx-trigger="input changed delay:350ms, search" hx-target="#meetings-table-region" class="input search-input" aria-label="Tìm cuộc họp theo tên" placeholder="Tìm tên cuộc họp…">
+						</div>
+					</div>
+				</div>
+				<!-- Vùng bảng: máy chủ trả về TRỌN một <table> (kèm vùng đếm và phân trang) trong
+				     một mảnh HTML hợp lệ, vì trình duyệt bỏ các thẻ <tr>/<td> trần. Xem
+				     meetingsTableRegion trong meeting_handler.go trước khi đổi hình dạng phản hồi. -->
+				<div id="meetings-table-region" hx-get="/api/meetings/table{{FOLDER_QUERY}}" hx-trigger="load" hx-swap="innerHTML">
+					<p class="empty-message">Đang tải dữ liệu…</p>
+				</div>
+			</div>
+			<script>
+				// Tab nguồn phải phản ánh request ĐANG chạy, không phải lần bấm trước.
+				document.body.addEventListener('htmx:beforeRequest', function(e) {
+					if (e.detail.target && e.detail.target.id === 'meetings-table-region') {
+						var source = new URL(e.detail.requestConfig.path, location.origin).searchParams.get('source') || '';
+						document.querySelectorAll('.source-tab').forEach(function(btn) {
+							btn.className = btn.getAttribute('data-source') === source ? 'source-tab active' : 'source-tab';
+						});
+					}
+				});
+			</script>
+		</div>

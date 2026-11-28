@@ -1,0 +1,783 @@
+
+		<div class="meeting-workspace flex-1 flex flex-col" x-data="{ activeWorkspaceTab: 'transcript', activeTranscriptView: 'document' }">
+			<div class="detail-header">
+				<div class="detail-header-left">
+					<button hx-get="/api/meetings/dashboard" hx-target="#main-area" class="detail-back-btn">
+						<i class="fas fa-chevron-left icon-sm" aria-hidden="true"></i>
+						<span class="detail-back-text">Quay lại</span>
+					</button>
+					<div class="doc-title-block">
+						<span class="doc-eyebrow">Biên bản cuộc họp</span>
+						<h1 class="meeting-title">%s</h1>
+					</div>
+				<span class="detail-info-code">Mã cuộc họp: %d</span>
+				</div>
+				<div class="detail-header-right">
+					<div id="save-status" role="status" aria-live="polite"></div>
+					<button hx-get="/api/meetings/%d/edit" hx-target="#main-area" class="btn btn-ghost btn-sm">
+						<i class="fas fa-edit gap-icon" aria-hidden="true"></i> Sửa
+					</button>
+					<a href="/api/meetings/%d/export" data-protected-href="/api/meetings/%d/export" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+						<i class="fas fa-file-word gap-icon" aria-hidden="true"></i> Xuất Word
+					</a>
+					<details class="header-menu">
+						<summary class="btn btn-ghost btn-sm header-menu-toggle" aria-label="Thao tác khác" title="Thao tác khác">
+							<i class="fas fa-ellipsis" aria-hidden="true"></i>
+						</summary>
+						<div class="header-menu-list">
+							<button id="upgrade-quality-btn" class="header-menu-item upgrade-btn hidden" title="Nhận dạng lại từ bản ghi âm gốc để có độ chính xác cao hơn" aria-label="Nhận dạng lại từ bản ghi âm gốc để có độ chính xác cao hơn">
+								<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Nâng cấp chất lượng
+							</button>
+							<button onclick="aiCorrectTranscript(%d)" class="header-menu-item">
+								<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> AI sửa bản ghi
+							</button>
+							<div class="header-menu-sep" role="separator"></div>
+							<button hx-delete="/api/meetings/%d" hx-confirm="Xóa cuộc họp này?" hx-target="#main-area" class="header-menu-item header-menu-item-danger">
+								<i class="fas fa-trash-alt" aria-hidden="true"></i> Xóa cuộc họp
+							</button>
+						</div>
+					</details>
+							</div>
+			</div>
+
+			<div class="detail-info-bar">
+				<div class="stage-rail" role="tablist" aria-label="Ba chặng của cuộc họp">
+					<div class="stage-group" :class="{ 'is-current': activeWorkspaceTab === 'metadata' }">
+						<span class="stage-label"><span class="stage-num">1</span>Chuẩn bị</span>
+						<div class="tab-switch">
+							<button @click="activeWorkspaceTab = 'metadata'" :aria-pressed="activeWorkspaceTab === 'metadata'" :class="{ 'is-active': activeWorkspaceTab === 'metadata' }" class="tab-btn">
+								<i class="fas fa-circle-info gap-icon" aria-hidden="true"></i> Thông tin
+							</button>
+						</div>
+					</div>
+
+					<div class="stage-group" :class="{ 'is-current': activeWorkspaceTab === 'transcript' }">
+						<span class="stage-label"><span class="stage-num">2</span>Trong cuộc họp</span>
+						<div class="tab-switch">
+							<button @click="activeWorkspaceTab = 'transcript'" :aria-pressed="activeWorkspaceTab === 'transcript'" :class="{ 'is-active': activeWorkspaceTab === 'transcript' }" class="tab-btn">
+								<i class="fas fa-align-left gap-icon" aria-hidden="true"></i> Văn bản
+							</button>
+						</div>
+					</div>
+
+					<div class="stage-group stage-group-wide" :class="{ 'is-current': activeWorkspaceTab === 'summary' || activeWorkspaceTab === 'actions' || activeWorkspaceTab === 'notes' }">
+						<span class="stage-label"><span class="stage-num">3</span>Sau cuộc họp</span>
+						{{SUMMARY_BADGE}}
+						<div class="tab-switch">
+							<button id="summary-tab-%d" @click="activeWorkspaceTab = 'summary'" :aria-pressed="activeWorkspaceTab === 'summary'" hx-get="/api/meetings/%d/summary" hx-target="#summary-content" hx-trigger="click once" hx-indicator="#summary-spinner" :class="{ 'is-active': activeWorkspaceTab === 'summary' }" class="tab-btn">
+								<i class="fas fa-brain gap-icon" aria-hidden="true"></i> Tóm tắt
+							</button>
+							<button id="action-tab-%d" @click="activeWorkspaceTab = 'actions'" :aria-pressed="activeWorkspaceTab === 'actions'" hx-get="/api/meetings/%d/action-items" hx-target="#action-items-content" hx-trigger="click once" hx-indicator="#action-items-spinner" :class="{ 'is-active': activeWorkspaceTab === 'actions' }" class="tab-btn">
+								<i class="fas fa-list-check gap-icon" aria-hidden="true"></i> Việc cần làm
+							</button>
+							<button @click="activeWorkspaceTab = 'notes'" :aria-pressed="activeWorkspaceTab === 'notes'" :class="{ 'is-active': activeWorkspaceTab === 'notes' }" class="tab-btn">
+								<i class="fas fa-sticky-note gap-icon" aria-hidden="true"></i> Ghi chú
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="workspace-content flex-1">
+				<div x-show="activeWorkspaceTab === 'transcript'" class="transcript-layout">
+					<div class="flex-1 flex flex-col flex-sep">
+						<div class="detail-section-header">
+							<div class="detail-section-left">
+								<span class="detail-section-title">Nội dung văn bản</span>
+								<div class="detail-view-toggle">
+									<button data-click-key="detail.view.document" @click="activeTranscriptView = 'document'" :class="{ 'is-active': activeTranscriptView === 'document' }" class="tab-btn-sm">
+										<i class="fas fa-file-lines gap-icon" aria-hidden="true"></i> Tổng hợp
+									</button>
+									<button data-click-key="detail.view.chunks" @click="activeTranscriptView = 'chunks'" :class="{ 'is-active': activeTranscriptView === 'chunks' }" class="tab-btn-sm">
+										<i class="fas fa-bars-staggered gap-icon" aria-hidden="true"></i> Đoạn nhỏ
+									</button>
+								</div>
+							</div>
+							<div class="detail-section-right">
+								<div class="detail-search-wrap">
+									<i class="fas fa-search detail-search-icon" aria-hidden="true"></i>
+									<input id="transcript-search-input-%d" type="search" aria-label="Tìm trong văn bản" placeholder="Tìm trong văn bản…" oninput="filterTranscriptWorkspace(%d)" class="input detail-search-input">
+								</div>
+								<span id="transcript-search-count-%d" class="detail-search-count">Tất cả</span>
+							</div>
+						</div>
+						<div class="flex-1 overflow-y-auto editor-bg">
+							<div x-show="activeTranscriptView === 'document'" id="editable-document-container" class="h-full">
+								%s
+							</div>
+							<div x-show="activeTranscriptView === 'chunks'" id="editable-transcript-container" class="border-top">
+								%s
+							</div>
+						</div>
+					</div>
+
+					<aside class="detail-sidebar">
+						<div class="detail-speaker-section" x-data="{ showRenameModal: false, editingSpeaker: '', newName: '' }">
+							<h3 class="detail-speaker-title">
+								<i class="fas fa-users icon-primary" aria-hidden="true"></i> Danh sách người nói
+							</h3>
+							<div id="speaker-list" hx-get="/api/meetings/%d/speakers" hx-trigger="load" class="flex-col-gap">
+								<div class="pulse-skeleton flex-col-gap">
+									<div class="skeleton-block"></div>
+									<div class="skeleton-block"></div>
+								</div>
+							</div>
+							%s
+							%s
+							%s
+
+							<div x-show="showRenameModal" class="modal-overlay" x-cloak>
+								<div class="card modal-card" @click.away="showRenameModal = false">
+									<div class="card-body">
+										<h4 class="detail-speaker-title speaker-title-mb">Đổi tên người nói</h4>
+										<p class="edit-label" x-text="editingSpeaker"></p>
+										<input type="text" x-model="newName" class="input input-sm mb-075">
+										<div class="flex-gap-05">
+											<button @click="showRenameModal = false" class="btn btn-ghost btn-flex-center">Hủy</button>
+											<button 
+												@click="
+													htmx.ajax('PUT', '/api/meetings/%d/speakers', {
+														target: '#speaker-list',
+														values: { label: editingSpeaker, name: newName }
+													});
+													setTimeout(() => htmx.ajax('GET', '/api/meetings/%d/detail', { target: '#main-area' }), 250);
+													showRenameModal = false;
+												" 
+												class="btn btn-primary btn-flex-center"
+											>Xác nhận</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="detail-status-section status-section">
+							<div class="status-label">Trạng thái</div>
+							<div class="fw-700 status-value status-color">%s</div>
+							<div class="status-footer">
+								<div class="status-date">Tạo lúc: %s</div>
+								<div class="fw-700 status-saved">Đã lưu</div>
+							</div>
+						</div>
+					</aside>
+				</div>
+
+				<div x-show="activeWorkspaceTab === 'summary'" class="h-full overflow-y-auto content-area">
+					<div class="content-card">
+						<div class="content-header">
+							<h3 class="content-title">
+								<i class="fas fa-brain icon-primary" aria-hidden="true"></i> Tóm tắt cuộc họp
+							</h3>
+							<i id="summary-spinner" class="fas fa-circle-notch fa-spin icon-primary-spin" aria-hidden="true"></i>
+						</div>
+						<!-- Công tắc tóm tắt TỰ ĐỘNG. Không đặt %d ở đây: mảnh này đi qua fmt.Sprintf với
+     hàng chục tham số, thêm một động từ là lệch toàn bộ — id cuộc họp đọc từ URL bằng JS. -->
+						<div class="ai-auto-bar" id="ai-auto-bar" hidden>
+							<label class="ai-auto-label">
+								<input type="checkbox" id="ai-auto-toggle">
+								<span>Tóm tắt tự động</span>
+							</label>
+							<p class="ai-auto-hint">Tắt sẽ dừng các tóm tắt tương lai. Phần đã gửi đi không thu hồi được.</p>
+							<p class="ai-auto-state" id="ai-auto-state"></p>
+						</div>
+						<div id="summary-content" class="content-box">
+							<div class="ai-pending" role="status" aria-live="polite">
+								<span class="sr-only">Đang phân tích…</span>
+								<span class="ai-pending-line ai-pending-90"></span>
+								<span class="ai-pending-line ai-pending-100"></span>
+								<span class="ai-pending-line ai-pending-70"></span>
+								<span class="ai-pending-line ai-pending-85"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div x-show="activeWorkspaceTab === 'actions'" class="h-full overflow-y-auto content-area">
+					<div class="card max-w-64">
+						<div class="card-header card-header-flex">
+							<h3 class="content-title">
+								<i class="fas fa-list-check icon-primary" aria-hidden="true"></i> Việc cần làm
+							</h3>
+							<div class="flex-center-gap">
+								<i id="action-items-spinner" class="fas fa-circle-notch fa-spin icon-primary-spin" aria-hidden="true"></i>
+								<span class="text-sm-dim">Trích xuất bằng AI</span>
+							</div>
+						</div>
+						<div class="action-grid-header">
+							<div class="action-grid-cell">Nội dung</div>
+							<div class="action-grid-cell">Người phụ trách</div>
+							<div class="action-grid-cell">Hạn</div>
+							<div class="action-grid-cell">Nguồn</div>
+						</div>
+						<div id="action-items-content">
+							<div class="card-body card-body-center">
+								<i class="fas fa-inbox empty-state-icon" aria-hidden="true"></i>
+								<p class="fw-700 text-sm-text">Bấm tab Việc cần làm để trích xuất từ văn bản.</p>
+								<p class="text-xs-mt">Kết quả lấy từ AI provider khi API key và quota sẵn sàng.</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div x-show="activeWorkspaceTab === 'metadata'" class="h-full overflow-y-auto content-area">
+					<div class="stat-grid max-w-48">
+						<div class="stat-card">
+							<p class="card-label">Mã cuộc họp</p>
+							<p class="stat-value-lg-mono">%d</p>
+						</div>
+						<div class="stat-card">
+							<p class="card-label">Trạng thái</p>
+							<p class="stat-value-primary">%s</p>
+						</div>
+						<div class="stat-card">
+							<p class="card-label">Số ký tự văn bản</p>
+							<p class="stat-value-lg-mono">%d</p>
+						</div>
+						<div class="stat-card">
+							<p class="card-label">Đoạn nói / Người nói</p>
+							<p class="stat-value-lg-mono">%d / %d</p>
+						</div>
+						<div class="stat-card">
+							<p class="card-label">Thời lượng</p>
+							<p class="stat-value-lg-mono">%s</p>
+						</div>
+						<div class="stat-card grid-col-span2">
+							<p class="card-label">Task ID</p>
+							<p class="stat-value-break">%s</p>
+						</div>
+					</div>
+				</div>
+
+				<div x-show="activeWorkspaceTab === 'notes'" class="h-full overflow-y-auto content-area">
+					<div class="content-card">
+						<div class="content-header">
+							<h3 class="content-title">
+								<i class="fas fa-sticky-note icon-primary" aria-hidden="true"></i> Ghi chú
+							</h3>
+						</div>
+						<div class="content-box">
+							%s
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<script>
+				function highlightSpeaker(speakerLabel) {
+					const segments = document.querySelectorAll('.transcript-segment');
+					segments.forEach(seg => {
+						seg.classList.remove('bg-cyan-50', 'border-cyan-400');
+					});
+					if (speakerLabel) {
+						segments.forEach(seg => {
+							if (seg.dataset.speaker === speakerLabel) {
+								seg.classList.add('bg-cyan-50', 'border-cyan-400');
+							}
+						});
+					}
+				}
+
+				function filterTranscriptWorkspace(meetingID) {
+					const input = document.getElementById('transcript-search-input-' + meetingID);
+					const counter = document.getElementById('transcript-search-count-' + meetingID);
+					const query = (input && input.value ? input.value : '').trim().toLowerCase();
+					const rows = Array.from(document.querySelectorAll('#editable-document-container .transcript-searchable, #editable-transcript-container .transcript-searchable, #editable-transcript-container .transcript-segment'));
+					let visible = 0;
+					rows.forEach(row => {
+						const matched = query === '' || row.innerText.toLowerCase().includes(query);
+						row.classList.toggle('hidden', !matched);
+						if (matched) visible++;
+					});
+					if (counter) {
+						counter.textContent = query === '' ? 'Tất cả' : visible + '/' + rows.length;
+					}
+				}
+
+				function enotePrimaryAudio() {
+					return document.querySelector('.enote-source-audio');
+				}
+
+				function enoteEnsureAudioSource(audio) {
+					if (!audio) return false;
+					const token = localStorage.getItem('enote_token') || '';
+					const sources = Array.from(audio.querySelectorAll('[data-audio-src]'));
+					let changed = false;
+					sources.forEach(source => {
+						const url = source.getAttribute('data-audio-src');
+						if (!url) return;
+						const resolved = token ? url + '?token=' + encodeURIComponent(token) : url;
+						if (source.getAttribute('src') !== resolved) {
+							source.setAttribute('src', resolved);
+							changed = true;
+						}
+					});
+					if (changed || audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+						audio.load();
+					}
+					return sources.length > 0 || !!audio.currentSrc || !!audio.src;
+				}
+
+				function enoteSetPlaybackRate(value) {
+					const rate = Number(value) || 1;
+					document.querySelectorAll('.enote-source-audio').forEach(audio => {
+						audio.playbackRate = rate;
+					});
+				}
+
+				function enotePlayerAudio(node) {
+					const wrap = node && node.closest ? node.closest('.audio-player') : null;
+					return (wrap && wrap.querySelector('.enote-source-audio')) || enotePrimaryAudio();
+				}
+
+				function enoteTogglePlay(btn) {
+					const audio = enotePlayerAudio(btn);
+					if (!audio || !enoteEnsureAudioSource(audio)) {
+						toast?.('Chưa có file âm thanh', 'warning');
+						return;
+					}
+					const icon = btn.querySelector('i');
+					if (audio.paused) {
+						audio.play().then(() => { if (icon) icon.className = 'fas fa-pause'; }).catch(() => { toast?.('Trình duyệt chặn tự phát', 'warning'); });
+					} else {
+						audio.pause();
+						if (icon) icon.className = 'fas fa-play';
+					}
+				}
+
+				function enoteSeekFromInput(input) {
+					const audio = enotePlayerAudio(input);
+					if (!audio) return;
+					const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+					if (dur > 0) audio.currentTime = (Number(input.value) / 100) * dur;
+				}
+
+				function enoteSyncPlayer(audio) {
+					document.querySelectorAll('.audio-player').forEach(wrap => {
+						if (enotePlayerAudio(wrap) !== audio) return;
+						const input = wrap.querySelector('.audio-seek');
+						const timeEl = wrap.querySelector('.audio-time');
+						const durEl = wrap.querySelector('.audio-duration');
+						const btn = wrap.querySelector('.audio-play-btn');
+						const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+						if (input) input.max = dur > 0 ? 100 : 0;
+						if (input && dur > 0) input.value = Math.min(100, (audio.currentTime / dur) * 100);
+						if (timeEl) timeEl.textContent = enoteFormatSeconds(audio.currentTime);
+						if (durEl) durEl.textContent = dur > 0 ? enoteFormatSeconds(dur) : '--:--';
+						const icon = btn && btn.querySelector('i');
+						if (icon) icon.className = audio.paused ? 'fas fa-play' : 'fas fa-pause';
+					});
+				}
+
+				function enoteSeekToTranscript(seconds) {
+					const audio = enotePrimaryAudio();
+					const label = document.getElementById('current-speaker-label');
+					if (!audio || !enoteEnsureAudioSource(audio)) {
+						if (label) label.textContent = 'Chưa có file âm thanh';
+						return;
+					}
+					const targetTime = Math.max(0, Number(seconds) || 0);
+					const seekAndPlay = () => {
+						try {
+							audio.currentTime = targetTime;
+						} catch (_) {}
+						const playPromise = audio.play();
+						if (playPromise && typeof playPromise.catch === 'function') {
+							playPromise.catch(() => {
+								if (label) label.textContent = 'Trình duyệt chặn tự phát, bấm nút Play';
+							});
+						}
+						enoteHighlightTranscriptAt(targetTime, true);
+					};
+					if (audio.readyState < 1) {
+						audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+						audio.load();
+					} else {
+						seekAndPlay();
+					}
+				}
+
+				function enoteHighlightTranscriptAt(seconds, scrollIntoView) {
+					const rows = Array.from(document.querySelectorAll('.transcript-segment[data-start][data-end]'));
+					let active = null;
+					rows.forEach(row => {
+						const start = Number(row.dataset.start || 0);
+						const end = Number(row.dataset.end || 0);
+						const isActive = seconds >= start && seconds <= end;
+						row.style.background = isActive ? 'var(--primary-subtle)' : '';
+						row.style.borderLeft = isActive ? '3px solid var(--primary)' : '';
+						if (isActive) active = row;
+					});
+					if (active) {
+						const speaker = active.dataset.speaker || '';
+						const label = document.getElementById('current-speaker-label');
+						if (label) label.textContent = speaker || 'Đang phát';
+						if (scrollIntoView) active.scrollIntoView({ block: 'center', behavior: 'smooth' });
+					}
+				}
+
+				function enoteJumpToSegment(index, start) {
+					const idx = Number(index);
+					const seconds = Number(start) || 0;
+					let row = null;
+					if (isFinite(idx) && idx >= 0) {
+						row = document.querySelector('.transcript-segment[data-segment-index="' + idx + '"]');
+					}
+					// Phát audio từ mốc thời gian của đoạn (nếu có) — hàm này tự tô sáng theo thời gian.
+					if (seconds > 0) {
+						enoteSeekToTranscript(seconds);
+					} else if (row) {
+						// Không có mốc thời gian: tô sáng đúng đoạn rồi cuộn tới.
+						document.querySelectorAll('.transcript-segment[data-start][data-end]').forEach(el => {
+							el.style.background = '';
+							el.style.borderLeft = '';
+						});
+						row.style.background = 'var(--primary-subtle)';
+						row.style.borderLeft = '3px solid var(--primary)';
+					}
+					if (row && typeof row.scrollIntoView === 'function') {
+						row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+					}
+					if (!row && seconds <= 0) {
+						const label = document.getElementById('current-speaker-label');
+						if (label) label.textContent = 'Không tìm thấy đoạn này trong bản ghi hiện tại';
+					}
+				}
+				window.enoteJumpToSegment = enoteJumpToSegment;
+
+				function enoteAttachAudioSync() {
+					document.querySelectorAll('.enote-source-audio').forEach(audio => {
+						enoteEnsureAudioSource(audio);
+						audio.addEventListener('timeupdate', () => {
+							enoteHighlightTranscriptAt(audio.currentTime, false);
+							enoteSyncPlayer(audio);
+						});
+						audio.addEventListener('loadedmetadata', () => enoteSyncPlayer(audio));
+						audio.addEventListener('play', () => enoteSyncPlayer(audio));
+						audio.addEventListener('pause', () => enoteSyncPlayer(audio));
+					});
+				}
+
+				window.enoteAttachProtectedLinks = function() {
+					const token = localStorage.getItem('enote_token') || '';
+					document.querySelectorAll('[data-audio-src]').forEach(node => {
+						const url = node.getAttribute('data-audio-src');
+						if (!url) return;
+						node.setAttribute('src', token ? url + '?token=' + encodeURIComponent(token) : url);
+						const audio = node.closest('audio');
+						if (audio) audio.load();
+					});
+					document.querySelectorAll('[data-download-src]').forEach(node => {
+						const url = node.getAttribute('data-download-src');
+						if (!url) return;
+						node.setAttribute('href', token ? url + '?token=' + encodeURIComponent(token) : url);
+					});
+					document.querySelectorAll('[data-protected-href]').forEach(node => {
+						const url = node.getAttribute('data-protected-href');
+						if (!url) return;
+						node.setAttribute('href', token ? url + '?token=' + encodeURIComponent(token) : url);
+					});
+				};
+				window.enoteAttachProtectedLinks();
+				enoteAttachAudioSync();
+
+				window.toast = function(msg, type) {
+					const el = document.getElementById('save-status');
+					if (el) { el.textContent = msg; el.style.color = type === 'error' ? '#dc2626' : type === 'warning' ? '#d97706' : '#059669'; setTimeout(() => { el.textContent = ''; }, 4000); }
+				};
+
+				// Nút "Nâng cấp chất lượng": hiện khi có file âm thanh + status completed
+				(function() {
+					const meetingId = %d; // MEETING_ID_PLACEHOLDER
+					const btn = document.getElementById('upgrade-quality-btn');
+					if (!btn) return;
+					const hasAudio = document.querySelector('.enote-source-audio');
+					const statusEl = document.querySelector('.status-value');
+					const status = statusEl ? statusEl.textContent.trim().toLowerCase() : '';
+					if (!hasAudio || (status !== 'completed' && status !== 'failed')) { return; }
+					btn.classList.remove('hidden');
+					btn.onclick = async function() {
+						btn.disabled = true;
+						btn.innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Đang bắt đầu…';
+						const token = localStorage.getItem('enote_token') || '';
+						try {
+							const resp = await fetch('/api/meetings/' + meetingId + '/retranscribe', {
+								method: 'POST',
+								headers: { 'Authorization': token ? 'Bearer ' + token : '' }
+							});
+							const data = await resp.json().catch(() => ({}));
+							if (!resp.ok) {
+								toast?.(data.error || 'Không bắt đầu được nâng cấp', 'error');
+								btn.disabled = false;
+								btn.innerHTML = '<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Nâng cấp chất lượng';
+								return;
+							}
+							// Chuyển sang banner tiến trình: reload detail, banner tự poll
+							toast?.('Đã bắt đầu nâng cấp chất lượng', 'success');
+							htmx.ajax('GET', '/api/meetings/' + meetingId + '/detail', { target: '#main-area' });
+						} catch (err) {
+							toast?.('Lỗi kết nối: ' + err.message, 'error');
+							btn.disabled = false;
+							btn.innerHTML = '<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Nâng cấp chất lượng';
+						}
+					};
+				})();
+
+				async function aiCorrectTranscript(meetingId) {
+					const text = getCurrentTranscriptText();
+					if (!text || text.length < 20) {
+						toast?.('Văn bản quá ngắn để AI sửa', 'warning');
+						return;
+					}
+					const btn = document.querySelector('button[onclick*="aiCorrectTranscript"]');
+					if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1" aria-hidden="true"></i> Đang sửa…'; }
+					// Progress timer: user thấy AI đang chạy, không tưởng là treo
+					const lineCount = text.split('\n').filter(l => l.trim()).length;
+					const t0 = Date.now();
+					const timer = setInterval(() => {
+						if (btn) btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1" aria-hidden="true"></i> Đang sửa ' + lineCount + ' dòng… ' + Math.round((Date.now() - t0) / 1000) + 's';
+					}, 500);
+
+					const token = localStorage.getItem('enote_token') || '';
+					try {
+						const resp = await fetch('/api/correction/ai-correct/' + meetingId, {
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json',
+								'Authorization': token ? 'Bearer ' + token : ''
+							},
+							body: JSON.stringify({ text: text })
+						});
+						const data = await resp.json();
+						if (!resp.ok) {
+							toast?.(data.error || 'Lỗi AI correction', 'error');
+							return;
+						}
+						if (data.corrected_text && data.corrected_text !== text) {
+							// Apply correction to the document view
+							const docContainer = document.getElementById('editable-document-container');
+							if (docContainer) {
+								const editor = docContainer.querySelector('[contenteditable]');
+								if (editor) {
+									editor.innerText = data.corrected_text;
+									editor.dispatchEvent(new Event('input', { bubbles: true }));
+								}
+							}
+							const corrections = data.corrections || [];
+							toast?.('AI đã sửa ' + corrections.length + '/' + lineCount + ' dòng trong ' + Math.round((Date.now() - t0) / 1000) + 's (' + data.confidence + ')', 'success');
+						} else {
+							toast?.('AI không phát hiện lỗi cần sửa', 'info');
+						}
+					} catch (err) {
+						toast?.('Lỗi kết nối: ' + err.message, 'error');
+					} finally {
+						clearInterval(timer);
+						if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-1" aria-hidden="true"></i> AI Sửa'; }
+					}
+				}
+
+				function getCurrentTranscriptText() {
+					const container = document.getElementById('editable-document-container');
+					if (!container) return '';
+					const editor = container.querySelector('[contenteditable]');
+					if (editor) return editor.innerText || '';
+					return container.innerText || '';
+				}
+
+				function enoteFormatSeconds(seconds) {
+					const total = Math.max(0, Math.floor(Number(seconds) || 0));
+					const h = Math.floor(total / 3600);
+					const m = Math.floor((total - h * 3600) / 60);
+					const s = total - h * 3600 - m * 60;
+					const mm = String(m).padStart(2, '0');
+					const ss = String(s).padStart(2, '0');
+					return h > 0 ? String(h).padStart(2, '0') + ':' + mm + ':' + ss : mm + ':' + ss;
+				}
+
+				function enoteCaptureNoteTime() {
+					const audio = enotePrimaryAudio();
+					const display = document.getElementById('note-time-display');
+					if (!audio || !enoteEnsureAudioSource(audio)) {
+						if (display) display.textContent = '--:--:--';
+						window.__enoteNoteTimestamp = 0;
+						toast?.('Chưa có file âm thanh', 'warning');
+						return;
+					}
+					window.__enoteNoteTimestamp = isFinite(audio.currentTime) ? audio.currentTime : 0;
+					if (display) display.textContent = enoteFormatSeconds(window.__enoteNoteTimestamp);
+					toast?.('Đã lấy mốc ' + enoteFormatSeconds(window.__enoteNoteTimestamp), 'success');
+				}
+
+				async function enoteAddNote(meetingId) {
+					const input = document.getElementById('note-content-input');
+					const content = (input && input.value ? input.value : '').trim();
+					if (!content) {
+						toast?.('Nhập nội dung ghi chú', 'warning');
+						return;
+					}
+					const audio = enotePrimaryAudio();
+					const timestamp = window.__enoteNoteTimestamp || (audio && isFinite(audio.currentTime) ? audio.currentTime : 0);
+					const token = localStorage.getItem('enote_token') || '';
+					try {
+						const resp = await fetch('/api/meetings/' + meetingId + '/notes', {
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json',
+								'Authorization': token ? 'Bearer ' + token : ''
+							},
+							body: JSON.stringify({ timestamp: timestamp, content: content })
+						});
+						const data = await resp.json();
+						if (!resp.ok) {
+							toast?.(data.error || 'Không thể thêm ghi chú', 'error');
+							return;
+						}
+						if (input) input.value = '';
+						window.__enoteNoteTimestamp = 0;
+						const display = document.getElementById('note-time-display');
+						if (display) display.textContent = '--:--:--';
+						appendNoteItem(data);
+						toast?.('Đã thêm ghi chú', 'success');
+					} catch (err) {
+						toast?.('Lỗi kết nối: ' + err.message, 'error');
+					}
+				}
+
+				function appendNoteItem(note) {
+					const list = document.getElementById('notes-list');
+					if (!list) return;
+					const empty = list.querySelector('.note-empty');
+					if (empty) empty.remove();
+					const div = document.createElement('div');
+					div.className = 'note-item';
+					div.id = 'note-item-' + note.id;
+					const head = document.createElement('div');
+					head.className = 'note-item-head';
+					const timeBtn = document.createElement('button');
+					timeBtn.type = 'button';
+					timeBtn.className = 'note-time-btn';
+					timeBtn.title = 'Nghe lại tại thời điểm này';
+					timeBtn.onclick = function() { enoteSeekToNote(note.timestamp); };
+					timeBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> ' + enoteFormatSeconds(note.timestamp);
+					const delBtn = document.createElement('button');
+					delBtn.type = 'button';
+					delBtn.className = 'btn-icon-sm';
+					delBtn.title = 'Xóa ghi chú';
+					delBtn.onclick = function() { enoteDeleteNote(note.id); };
+					delBtn.innerHTML = '<i class="fas fa-trash-can" aria-hidden="true"></i>';
+					head.appendChild(timeBtn);
+					head.appendChild(delBtn);
+					const content = document.createElement('p');
+					content.className = 'note-item-content';
+					content.textContent = note.content || '';
+					div.appendChild(head);
+					div.appendChild(content);
+					list.appendChild(div);
+				}
+
+				function enoteSeekToNote(seconds) {
+					enoteSeekToTranscript(seconds);
+				}
+
+				async function enoteDeleteNote(noteId) {
+					const ok = await confirmDialog('Xóa ghi chú này?', { confirmText: 'Xóa' });
+					if (!ok) return;
+					const token = localStorage.getItem('enote_token') || '';
+					try {
+						const resp = await fetch('/api/notes/' + noteId, {
+							method: 'DELETE',
+							headers: { 'Authorization': token ? 'Bearer ' + token : '' }
+						});
+						if (!resp.ok) {
+							const data = await resp.json().catch(() => ({}));
+							toast?.(data.error || 'Không thể xóa ghi chú', 'error');
+							return;
+						}
+						const item = document.getElementById('note-item-' + noteId);
+						if (item) item.remove();
+						const list = document.getElementById('notes-list');
+						if (list && !list.querySelector('.note-item')) {
+							list.innerHTML = '<p class="text-xs text-dim note-empty">Chưa có ghi chú.</p>';
+						}
+						toast?.('Đã xóa ghi chú', 'success');
+					} catch (err) {
+						toast?.('Lỗi kết nối: ' + err.message, 'error');
+					}
+				}
+
+				function enoteStartEditNote(noteId) {
+					const item = document.getElementById('note-item-' + noteId);
+					if (!item) return;
+					const contentEl = item.querySelector('.note-item-content');
+					if (!contentEl) return;
+					const current = contentEl.textContent;
+					contentEl.classList.add('hidden');
+					const editWrap = document.createElement('div');
+					editWrap.className = 'note-edit-wrap';
+					editWrap.innerHTML = '<textarea class="input input-sm note-edit-textarea" rows="3"></textarea>' +
+						'<div class="note-edit-actions">' +
+						'<button type="button" class="btn btn-primary btn-sm" onclick="enoteSaveNote(' + noteId + ')"><i class="fas fa-check gap-icon" aria-hidden="true"></i> Lưu</button>' +
+						'<button type="button" class="btn btn-ghost btn-sm" onclick="enoteCancelEditNote(' + noteId + ')"><i class="fas fa-xmark gap-icon" aria-hidden="true"></i> Hủy</button>' +
+						'</div>';
+					editWrap.querySelector('textarea').value = current;
+					item.appendChild(editWrap);
+				}
+
+				function enoteSaveNote(noteId) {
+					const item = document.getElementById('note-item-' + noteId);
+					if (!item) return;
+					const wrap = item.querySelector('.note-edit-wrap');
+					const textarea = wrap && wrap.querySelector('.note-edit-textarea');
+					const content = textarea ? textarea.value.trim() : '';
+					if (!content) {
+						toast?.('Nội dung ghi chú không được trống', 'warning');
+						return;
+					}
+					const token = localStorage.getItem('enote_token') || '';
+					fetch('/api/notes/' + noteId, {
+						method: 'PUT',
+						headers: {
+							'Content-Type': 'application/json',
+							'Authorization': token ? 'Bearer ' + token : ''
+						},
+						body: JSON.stringify({ content: content })
+					}).then(resp => resp.json().then(data => ({ ok: resp.ok, data: data }))).then(result => {
+						if (!result.ok) {
+							toast?.(result.data.error || 'Không thể lưu ghi chú', 'error');
+							return;
+						}
+						enoteRenderNoteContent(noteId, content);
+						toast?.('Đã lưu ghi chú', 'success');
+					}).catch(err => {
+						toast?.('Lỗi kết nối: ' + err.message, 'error');
+					});
+				}
+
+				function enoteCancelEditNote(noteId) {
+					const item = document.getElementById('note-item-' + noteId);
+					if (!item) return;
+					const contentEl = item.querySelector('.note-item-content');
+					const wrap = item.querySelector('.note-edit-wrap');
+					if (contentEl) contentEl.classList.remove('hidden');
+					if (wrap) wrap.remove();
+				}
+
+				function enoteRenderNoteContent(noteId, content) {
+					const item = document.getElementById('note-item-' + noteId);
+					if (!item) return;
+					const contentEl = item.querySelector('.note-item-content');
+					const wrap = item.querySelector('.note-edit-wrap');
+					if (wrap) wrap.remove();
+					if (contentEl) {
+						contentEl.textContent = content;
+						contentEl.classList.remove('hidden');
+					}
+				}
+
+				document.addEventListener('dblclick', function(e) {
+					const seg = e.target.closest && e.target.closest('.transcript-segment[data-start]');
+					if (!seg) return;
+					if (e.target.closest('.ts-text')) return;
+					enoteSeekToTranscript(Number(seg.dataset.start || 0));
+				});
+			</script>
+		</div>

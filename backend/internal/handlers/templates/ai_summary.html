@@ -1,0 +1,34 @@
+
+		<div class="summary-card">
+			%s
+			<div class="summary-body">
+				<p class="label label-sm mb-2">Tóm tắt từ AI</p>
+				<p>%s</p>
+			</div>
+			<div class="summary-grid">
+				<div class="stat-card">
+					<p class="card-label mb-2">Ý chính</p>
+					%s
+				</div>
+				<div class="stat-card">
+					<p class="card-label mb-2">Quyết định</p>
+					%s
+				</div>
+				<div class="stat-card">
+					<p class="card-label mb-2">Việc cần làm</p>
+					%s
+				</div>
+			</div>
+			%s
+			<div class="summary-footer">
+				<span class="summary-source">%s</span>
+				<div class="flex items-center gap-3">
+					%s
+					<button hx-get="/api/meetings/%d/summary?refresh=1" hx-target="#summary-content" hx-indicator="#summary-spinner" class="btn-text">
+						<i aria-hidden='true' class="fas fa-sync-alt"></i> Gọi lại AI
+					</button>
+				</div>
+			</div>
+			%s
+		</div>
+	
