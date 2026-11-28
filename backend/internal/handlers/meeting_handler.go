@@ -1562,8 +1562,46 @@ func (h *MeetingHandler) GetEditMeetingForm(c *fiber.Ctx) error {
 	}
 
 	html := fmt.Sprintf(editMeetingFormHTML,
-		meeting.ID, meeting.ID, htmlpkg.EscapeString(meeting.Title), htmlpkg.EscapeString(meeting.Description), meeting.StartTime.Format("02/01/2006 15:04"), htmlpkg.EscapeString(meeting.Status), meeting.ID)
+		meeting.ID, meeting.ID,
+		htmlpkg.EscapeString(meeting.Title),
+		htmlpkg.EscapeString(meeting.Description),
+		meetingStatusSelectOptions(meeting.Status),
+		meeting.StartTime.Format("02/01/2006 15:04"),
+		meeting.ID)
 	return c.SendString(html)
+}
+
+// meetingStatusSelectOptions — option cho form sửa; giá trị khớp meetingStatusTag.
+func meetingStatusSelectOptions(current string) string {
+	cur := strings.TrimSpace(current)
+	if cur == "" {
+		cur = "pending"
+	}
+	options := []struct {
+		value string
+		label string
+	}{
+		{"pending", "Chờ xử lý"},
+		{"processing", "Đang xử lý"},
+		{"upgrading", "Đang nâng cấp"},
+		{"completed", "Hoàn thành"},
+		{"failed", "Lỗi"},
+	}
+	var b strings.Builder
+	known := false
+	for _, opt := range options {
+		selected := ""
+		if opt.value == cur {
+			selected = " selected"
+			known = true
+		}
+		b.WriteString(fmt.Sprintf(`<option value="%s"%s>%s</option>`, opt.value, selected, opt.label))
+	}
+	if !known {
+		b.WriteString(fmt.Sprintf(`<option value="%s" selected>%s</option>`,
+			htmlpkg.EscapeString(cur), htmlpkg.EscapeString(cur)))
+	}
+	return b.String()
 }
 
 func (h *MeetingHandler) GetDashboard(c *fiber.Ctx) error {
@@ -2727,6 +2765,14 @@ func (h *MeetingHandler) UpdateMeeting(c *fiber.Ctx) error {
 	var req Request
 	if err := h.parseBody(c, &req); err != nil {
 		return err
+	}
+	if status := strings.TrimSpace(req.Status); status != "" {
+		switch status {
+		case "pending", "processing", "upgrading", "completed", "failed":
+			req.Status = status
+		default:
+			return h.errorResponse(c, fiber.StatusBadRequest, "Trạng thái không hợp lệ")
+		}
 	}
 
 	endTime, _ := time.Parse(time.RFC3339, req.EndTime)
@@ -5299,6 +5345,33 @@ func (h *MeetingHandler) renderSpeakerList(c *fiber.Ctx, meetingID uint, notice 
 	}
 	embeddingsByLabel := speakerEmbeddingsMap(transcript.Speakers)
 
+	// "Có mẫu giọng" = đã lưu vào hồ sơ giọng mẫu (SpeakerEmbedding), KHÔNG phải
+	// vector tạm từ pyannote trên transcript (hầu như luôn có → badge luôn xanh).
+	enrolledByLabel := map[string]bool{}
+	var enrolledRows []models.SpeakerEmbedding
+	if err := h.service.GetDB().Select("source_label").
+		Where("source_meeting_id = ?", id).
+		Find(&enrolledRows).Error; err == nil {
+		for _, row := range enrolledRows {
+			if label := strings.TrimSpace(row.SourceLabel); label != "" {
+				enrolledByLabel[label] = true
+			}
+		}
+	}
+	profileNames := map[string]bool{}
+	if orgID := currentOrgID(c); orgID > 0 {
+		var profiles []models.SpeakerProfile
+		if err := h.service.GetDB().Select("display_name").
+			Where("org_id = ?", orgID).
+			Find(&profiles).Error; err == nil {
+			for _, p := range profiles {
+				if n := strings.TrimSpace(p.DisplayName); n != "" {
+					profileNames[strings.ToLower(n)] = true
+				}
+			}
+		}
+	}
+
 	seenSpeakers := make(map[string]bool)
 	var labels []string
 	for _, seg := range segments {
@@ -5326,12 +5399,24 @@ func (h *MeetingHandler) renderSpeakerList(c *fiber.Ctx, meetingID uint, notice 
 			name = speakerDisplayName(label)
 		}
 		hasEmbedding := len(embeddingsByLabel[label]) > 0
+		hasSavedSample := enrolledByLabel[label] || (named && profileNames[strings.ToLower(strings.TrimSpace(name))])
 		memoryText := "Chưa có mẫu giọng"
 		memoryClass := "text-warning"
 		enrollButton := `<button disabled title="Chưa có mẫu giọng từ pyannote để lưu nhận diện" class="btn-enroll disabled"><i aria-hidden='true' class="fas fa-fingerprint fingerprint-icon"></i></button>`
-		if hasEmbedding {
+		if hasSavedSample {
 			memoryText = "Có mẫu giọng"
 			memoryClass = "text-success"
+			if hasEmbedding && !enrolledByLabel[label] {
+				// Đã khớp hồ sơ theo tên nhưng chưa lưu vector từ cuộc họp này — vẫn cho enroll.
+				enrollButton = fmt.Sprintf(`<button hx-post="/api/meetings/%d/speakers/enroll" hx-target="#speaker-list" hx-vals='%s' title="Bổ sung mẫu từ cuộc họp này" class="btn-enroll"><i aria-hidden='true' class="fas fa-fingerprint fingerprint-icon"></i></button>`,
+					id,
+					htmlpkg.EscapeString(speakerEnrollValues(label, name)))
+			} else {
+				enrollButton = `<button disabled title="Đã có mẫu giọng trong hồ sơ" class="btn-enroll disabled"><i aria-hidden='true' class="fas fa-check fingerprint-icon"></i></button>`
+			}
+		} else if hasEmbedding {
+			memoryText = "Chưa lưu mẫu"
+			memoryClass = "text-warning"
 			enrollButton = fmt.Sprintf(`<button hx-post="/api/meetings/%d/speakers/enroll" hx-target="#speaker-list" hx-vals='%s' title="Lưu giọng nói để tự nhận diện về sau" class="btn-enroll"><i aria-hidden='true' class="fas fa-fingerprint fingerprint-icon"></i></button>`,
 				id,
 				htmlpkg.EscapeString(speakerEnrollValues(label, name)))

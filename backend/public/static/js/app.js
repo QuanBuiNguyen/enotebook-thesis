@@ -1430,18 +1430,29 @@ function addChipByText(prefix, text) {
 
 // Fix audio source and download URLs with auth token for media elements
 document.addEventListener('htmx:afterSwap', function(e) {
+    var token = getToken();
+    var audioChanged = false;
     document.querySelectorAll('source[data-audio-src]').forEach(function(el) {
-        var token = getToken();
-        if (token) {
-            el.setAttribute('src', el.getAttribute('data-audio-src') + '?token=' + token);
+        if (!token) return;
+        var resolved = el.getAttribute('data-audio-src') + '?token=' + encodeURIComponent(token);
+        if (el.getAttribute('src') !== resolved) {
+            el.setAttribute('src', resolved);
+            audioChanged = true;
         }
     });
     document.querySelectorAll('[data-download-src]').forEach(function(el) {
-        var token = getToken();
-        if (token) {
-            el.setAttribute('href', el.getAttribute('data-download-src') + '?token=' + token);
-        }
+        if (!token) return;
+        el.setAttribute('href', el.getAttribute('data-download-src') + '?token=' + encodeURIComponent(token));
     });
+    if (audioChanged) {
+        document.querySelectorAll('audio.enote-source-audio').forEach(function(audio) {
+            try { audio.load(); } catch (_) {}
+        });
+    }
+    // Select thư mục nằm trong mảnh HTMX — mỗi lần đổi #main-area / bảng là select mới rỗng.
+    if (typeof fillBulkFolderSelect === 'function') {
+        fillBulkFolderSelect();
+    }
 });
 
 // Sau khi đổi mảnh LỚN, đưa tiêu điểm vào vùng mới để người dùng bàn phím/trình đọc màn hình

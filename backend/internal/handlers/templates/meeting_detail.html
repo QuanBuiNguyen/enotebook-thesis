@@ -2,7 +2,7 @@
 		<div class="meeting-workspace flex-1 flex flex-col" x-data="{ activeWorkspaceTab: 'transcript', activeTranscriptView: 'document' }">
 			<div class="detail-header">
 				<div class="detail-header-left">
-					<button hx-get="/api/meetings/dashboard" hx-target="#main-area" class="detail-back-btn">
+					<button hx-get="/api/meetings/page" hx-target="#main-area" class="detail-back-btn">
 						<i class="fas fa-chevron-left icon-sm" aria-hidden="true"></i>
 						<span class="detail-back-text">Quay lại</span>
 					</button>
@@ -170,8 +170,8 @@
 							</h3>
 							<i id="summary-spinner" class="fas fa-circle-notch fa-spin icon-primary-spin" aria-hidden="true"></i>
 						</div>
-						<!-- Công tắc tóm tắt TỰ ĐỘNG. Không đặt %d ở đây: mảnh này đi qua fmt.Sprintf với
-     hàng chục tham số, thêm một động từ là lệch toàn bộ — id cuộc họp đọc từ URL bằng JS. -->
+						<!-- Cong tac tom tat TU DONG. Khong dat %%d o day: manh nay di qua fmt.Sprintf voi
+     hang chuc tham so, them mot dong tu la lech toan bo — id cuoc hop doc tu URL bang JS. -->
 						<div class="ai-auto-bar" id="ai-auto-bar" hidden>
 							<label class="ai-auto-label">
 								<input type="checkbox" id="ai-auto-toggle">
@@ -311,8 +311,8 @@
 							changed = true;
 						}
 					});
-					if (changed || audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
-						audio.load();
+					if (changed || audio.networkState === HTMLMediaElement.NETWORK_EMPTY || !audio.currentSrc) {
+						try { audio.load(); } catch (_) {}
 					}
 					return sources.length > 0 || !!audio.currentSrc || !!audio.src;
 				}
@@ -326,7 +326,21 @@
 
 				function enotePlayerAudio(node) {
 					const wrap = node && node.closest ? node.closest('.audio-player') : null;
-					return (wrap && wrap.querySelector('.enote-source-audio')) || enotePrimaryAudio();
+					if (wrap) {
+						const nested = wrap.querySelector('.enote-source-audio');
+						if (nested) return nested;
+						// Player UI sits next to <audio>, not inside it.
+						const sibling = wrap.previousElementSibling;
+						if (sibling && sibling.classList && sibling.classList.contains('enote-source-audio')) {
+							return sibling;
+						}
+						const card = wrap.closest('.card');
+						if (card) {
+							const inCard = card.querySelector('.enote-source-audio');
+							if (inCard) return inCard;
+						}
+					}
+					return enotePrimaryAudio();
 				}
 
 				function enoteTogglePlay(btn) {
@@ -337,7 +351,12 @@
 					}
 					const icon = btn.querySelector('i');
 					if (audio.paused) {
-						audio.play().then(() => { if (icon) icon.className = 'fas fa-pause'; }).catch(() => { toast?.('Trình duyệt chặn tự phát', 'warning'); });
+						const playPromise = audio.play();
+						if (playPromise && typeof playPromise.then === 'function') {
+							playPromise.then(() => { if (icon) icon.className = 'fas fa-pause'; }).catch(() => { toast?.('Trình duyệt chặn tự phát', 'warning'); });
+						} else if (icon) {
+							icon.className = 'fas fa-pause';
+						}
 					} else {
 						audio.pause();
 						if (icon) icon.className = 'fas fa-play';
@@ -346,7 +365,7 @@
 
 				function enoteSeekFromInput(input) {
 					const audio = enotePlayerAudio(input);
-					if (!audio) return;
+					if (!audio || !enoteEnsureAudioSource(audio)) return;
 					const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
 					if (dur > 0) audio.currentTime = (Number(input.value) / 100) * dur;
 				}
@@ -417,16 +436,16 @@
 
 				function enoteJumpToSegment(index, start) {
 					const idx = Number(index);
-					const seconds = Number(start) || 0;
+					const seconds = Number(start);
+					const hasTime = isFinite(seconds) && seconds >= 0;
 					let row = null;
 					if (isFinite(idx) && idx >= 0) {
 						row = document.querySelector('.transcript-segment[data-segment-index="' + idx + '"]');
 					}
-					// Phát audio từ mốc thời gian của đoạn (nếu có) — hàm này tự tô sáng theo thời gian.
-					if (seconds > 0) {
+					// Phát audio từ mốc thời gian của đoạn (kể cả 0s) — hàm này tự tô sáng theo thời gian.
+					if (hasTime) {
 						enoteSeekToTranscript(seconds);
 					} else if (row) {
-						// Không có mốc thời gian: tô sáng đúng đoạn rồi cuộn tới.
 						document.querySelectorAll('.transcript-segment[data-start][data-end]').forEach(el => {
 							el.style.background = '';
 							el.style.borderLeft = '';
@@ -437,12 +456,17 @@
 					if (row && typeof row.scrollIntoView === 'function') {
 						row.scrollIntoView({ block: 'center', behavior: 'smooth' });
 					}
-					if (!row && seconds <= 0) {
+					if (!row && !hasTime) {
 						const label = document.getElementById('current-speaker-label');
 						if (label) label.textContent = 'Không tìm thấy đoạn này trong bản ghi hiện tại';
 					}
 				}
 				window.enoteJumpToSegment = enoteJumpToSegment;
+				window.enoteSeekToTranscript = enoteSeekToTranscript;
+				window.enoteTogglePlay = enoteTogglePlay;
+				window.enoteSeekFromInput = enoteSeekFromInput;
+				window.enoteSetPlaybackRate = enoteSetPlaybackRate;
+				window.enoteEnsureAudioSource = enoteEnsureAudioSource;
 
 				function enoteAttachAudioSync() {
 					document.querySelectorAll('.enote-source-audio').forEach(audio => {
@@ -479,6 +503,33 @@
 				};
 				window.enoteAttachProtectedLinks();
 				enoteAttachAudioSync();
+				// Click đoạn văn bản → nghe từ mốc bắt đầu đoạn.
+				(function wireSegmentClickPlay() {
+					const roots = [
+						document.getElementById('editable-document-container'),
+						document.getElementById('editable-transcript-container')
+					];
+					roots.forEach(root => {
+						if (!root || root.dataset.seekWired === '1') return;
+						root.dataset.seekWired = '1';
+						root.addEventListener('click', (event) => {
+							if (event.target && event.target.closest && (
+								event.target.closest('button') ||
+								event.target.closest('a') ||
+								event.target.closest('[contenteditable="true"]')
+							)) {
+								return;
+							}
+							const row = event.target && event.target.closest
+								? event.target.closest('.transcript-segment[data-start]')
+								: null;
+							if (!row) return;
+							const start = Number(row.dataset.start);
+							if (!isFinite(start) || start < 0) return;
+							enoteSeekToTranscript(start);
+						});
+					});
+				})();
 
 				window.toast = function(msg, type) {
 					const el = document.getElementById('save-status');

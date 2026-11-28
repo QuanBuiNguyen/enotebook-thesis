@@ -523,7 +523,7 @@ func main() {
 	app.Get("/settings", uiPage(settingsHandler.GetSettingsPage))
 	app.Get("/users", uiAdminPage(userHandler.GetUsersPage))
 	app.Get("/orgs", uiAdminPage(orgHandler.GetOrgsPage))
-	app.Get("/meetings", uiPage(meetingHandler.GetDashboard))
+	app.Get("/meetings", uiPage(meetingHandler.GetMeetingsPage))
 	app.Get("/trash", uiPage(trashHandler.GetTrashPage))
 	// Màn giọng mẫu dưới nhóm Cấu hình: có địa chỉ riêng để mở, F5 và copy URL được.
 	app.Get("/voiceprints", uiPage(meetingHandler.GetVoiceprintsPage))
