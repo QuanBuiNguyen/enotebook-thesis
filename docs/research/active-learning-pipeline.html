@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Active Learning & Data Pipeline - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+        <div class="doc-status-not-implemented"><strong>❌ NOT IMPLEMENTED</strong> — Chưa có code. Cần research ROI trước.</div>
+
+<h1 id="active-learning-pipeline">Active Learning &amp; Data Pipeline — Research &amp; Design cho E-Notebook</h1>
+
+<p><strong>Mục tiêu</strong>: Thiết kế vòng lặp tự động thu thập user corrections → phân tích lỗi → fine-tune Cohere ASR model định kỳ để cải thiện độ chính xác theo thời gian.</p>
+
+<hr>
+
+<h2 id="concept">1. Tổng Quan — Tại Sao Cần Active Learning?</h2>
+
+<p>ASR production luôn gặp vấn đề domain shift: từ viết tắt, tên riêng, từ chuyên ngành, giọng địa phương không có trong training data. Cách tiếp cận "fine-tune 1 lần rồi thôi" không đủ.</p>
+
+<p><strong>Vòng lặp lý tưởng</strong> (Continuous Improvement Pipeline):</p>
+
+<pre><code>User corrects transcript
+    → Lưu correction + audio segment
+    → Phân tích error patterns (WER tracking)
+    → Khi đủ lượng data → tự động fine-tune
+    → Deploy model mới → WER giảm
+</code></pre>
+
+<p><strong>Lợi ích</strong>:
+- WER giảm dần theo thời gian trên domain thực tế
+- Tự động thích nghi với từ vựng doanh nghiệp
+- Giảm chi phí thu thập dữ liệu thủ công
+- Tăng độ tin cậy cho người dùng</p>
+
+<hr>
+
+<h2 id="existing">2. Hiện Trạng E-Notebook — Những Gì Đã Có</h2>
+
+<table>
+<thead>
+<tr><th>Component</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Inline transcript editor</td><td>✅ Sprint 12.1</td><td>User có thể sửa transcript trực tiếp</td></tr>
+<tr><td>Correction API + DB</td><td>✅ Sprint 12.2 + AL foundation</td><td>Lưu correction vào SQLite kèm original/corrected, segment index, speaker, timestamp, error type, delta chars/words</td></tr>
+<tr><td>Audio gốc lưu trữ</td><td>✅ Sprint 11.9+10.7</td><td>Có audio gốc để fine-tune</td></tr>
+<tr><td>WER benchmark dataset</td><td>⚠️ my_dataset/ (30 files)</td><td>Dùng được cho evaluation, cần mở rộng</td></tr>
+<tr><td>Vietnamese text post-processing</td><td>✅ text_postprocess.py</td><td>Có normalization, phonetic fixes</td></tr>
+</tbody>
+</table>
+
+<p><strong>Những gì còn thiếu</strong>:
+- ✅ Pipeline thu thập corrections theo cặp (segment metadata, original_text, corrected_text) — đã có nền tảng trong Correction DB
+- ✅ Error pattern analysis mức cơ bản — punctuation/capitalization/word_count/wording + panel thống kê trong meeting detail
+- ❌ Extract audio segment WAV riêng cho từng correction
+- ❌ Fine-tuning script (PhoWhisper-style hoặc LoRA)
+- ❌ Auto-trigger retraining khi đủ data
+- ❌ Model versioning + A/B testing</p>
+
+<hr>
+
+<h2 id="research">3. Công Nghệ &amp; Research 2025-2026</h2>
+
+<h3 id="papers">3.1 Papers &amp; Frameworks Tiêu Biểu</h3>
+
+<table>
+<thead>
+<tr><th>Research</th><th>Year</th><th>Approach</th><th>Áp dụng cho E-Notebook</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Adapt4Me</strong></td><td>2026</td><td>Bayesian AL + VI-LoRA, 3-stage HITL: profiling → personalization → continuous improvement</td><td>Phù hợp pattern, VI-LoRA cho incremental update</td></tr>
+<tr><td><strong>IEEE TASLP: X-Vectors + Bayesian AL</strong></td><td>2025</td><td>Two-stage: x-vectors clustering (diversity) → MC dropout (uncertainty)</td><td>Batch selection strategy tham khảo</td></tr>
+<tr><td><strong>ReHear: Audio LLM Corrector</strong></td><td>2026</td><td>ASR + Audio LLM iterative loop: correct pseudo-labels → fine-tune ASR → repeat</td><td><strong>Cao</strong>: dùng LLM để tự động correct pseudo-labels</td></tr>
+<tr><td><strong>TopIPL: Unified Semi-Supervised</strong></td><td>2025</td><td>Student-teacher + dynamic cache, data collection từ CC sources</td><td>Data collection pipeline tham khảo</td></tr>
+<tr><td><strong>LESS: LLM Enhanced Semi-Supervised</strong></td><td>2025</td><td>LLM corrects ASR hypotheses → filter → fine-tune → iterate</td><td><strong>Cao</strong>: khớp với use case E-Notebook (đã có LLM)</td></tr>
+</tbody>
+</table>
+
+<h3 id="open-source">3.2 Open-Source Pipelines</h3>
+
+<table>
+<thead>
+<tr><th>Project</th><th>Stars</th><th>Approach</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Listenr</strong> (Rebreda/listenr)</td><td>Mới</td><td>Record → LLM correct → LoRA fine-tune → deploy. Privacy-first, Podman container</td><td>Pipeline hoàn chỉnh nhất, có thể tham khảo toàn bộ</td></tr>
+<tr><td><strong>Adaptive Self-Learning Agentic AI</strong> (GAInTheHouse)</td><td>Mới</td><td>8+ error heuristics, correction tracking, fine-tuning dataset prep với quality control</td><td><strong>Cao</strong>: Error detection heuristics + dataset versioning</td></tr>
+<tr><td><strong>finetune-whisper-pl</strong> (farisalasmary)</td><td>-</td><td>PyTorch Lightning pipeline, encoder freezing, spectrogram caching</td><td>Production-ready training script</td></tr>
+<tr><td><strong>Whisper Advanced Course</strong> (theneuralbase)</td><td>-</td><td>WER tracking → error clustering → threshold retraining trigger</td><td>Continuous improvement loop đơn giản</td></tr>
+<tr><td><strong>fine-tune-whisper-vi</strong> (phineas-pta)</td><td>20</td><td>Jupyter notebooks fine-tune Whisper cho tiếng Việt, Kaggle/Colab</td><td>Vietnamese-specific, LoRA + int8</td></tr>
+<tr><td><strong>whisper-vi</strong> (hunghn)</td><td>-</td><td>Standard PyTorch trainer, union multi-dataset, early stopping</td><td>Vietnamese datasets: VIVOS, FOSD, VLSP</td></tr>
+</tbody>
+</table>
+
+<h3 id="vietnamese-data">3.3 Vietnamese Datasets Có Thể Dùng Cho Fine-Tuning</h3>
+
+<table>
+<thead>
+<tr><th>Dataset</th><th>Duration</th><th>Nguồn</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>VIVOS</strong></td><td>15h</td><td>Kaggle</td><td>Reading speech, 69 speakers</td></tr>
+<tr><td><strong>Common Voice Vietnamese</strong></td><td>~30h</td><td>Mozilla</td><td>Community-contributed, nhiều accent</td></tr>
+<tr><td><strong>FOSD</strong></td><td>~50h</td><td>FPT</td><td>Open speech, đa dạng chủ đề</td></tr>
+<tr><td><strong>VLSP 2020/2021</strong></td><td>~180-280h</td><td>VLSP</td><td>ASR challenge data</td></tr>
+<tr><td><strong>VietSpeech</strong></td><td>1100h</td><td>NhutP</td><td>Social voice, YouTube</td></tr>
+<tr><td><strong>PhoAudioBook</strong></td><td>~100h</td><td>VinAI</td><td>Audiobook, clean speech</td></tr>
+</tbody>
+</table>
+
+<p><strong>Initial supervised fine-tune</strong> (Phase 1): Kết hợp VIVOS + Common Voice + FOSD + VLSP (~300-400h) → Whisper-small hoặc Whisper-base.</p>
+
+<hr>
+
+<h2 id="architecture">4. Kiến Trúc Đề Xuất</h2>
+
+<h3 id="overview">4.1 Tổng Thể</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                    E-Notebook System                          │
+│                                                              │
+│  User corrects transcript (inline editor)                     │
+│         │                                                    │
+│         ▼                                                    │
+│  ┌─────────────────┐      ┌──────────────────────┐          │
+│  │ Correction DB    │─────▶│ Active Learning       │          │
+│  │ (audio_segment,  │      │ Engine                │          │
+│  │  original,       │      │ ┌──────────────────┐ │          │
+│  │  corrected)      │      │ │ Error Analyzer    │ │          │
+│  └─────────────────┘      │ │ - WER tracking     │ │          │
+│         │                 │ │ - Error clustering  │ │          │
+│         ▼                 │ │ - Domain stats      │ │          │
+│  ┌─────────────────┐      │ └──────────────────┘ │          │
+│  │ Audio Store      │      │ ┌──────────────────┐ │          │
+│  │ (speaker-seg     │─────▶│ │ Dataset Builder   │ │          │
+│  │  audio files)    │      │ │ - Extract segment │ │          │
+│  └─────────────────┘      │ │ - Normalize text   │ │          │
+│                           │ │ - Train/dev/test   │ │          │
+│         │                 │ └──────────────────┘ │          │
+│         ▼                 │ ┌──────────────────┐ │          │
+│  ┌─────────────────┐      │ │ Retrain Trigger   │ │          │
+│  │ LLM Corrector    │─────▶│ │ - Threshold check │ │          │
+│  │ (pseudo-label    │      │ │ - A/B evaluation  │ │          │
+│  │  unlabeled audio)│      │ └──────────────────┘ │          │
+│  └─────────────────┘      └──────────────────────┘          │
+│                                      │                       │
+│                                      ▼                       │
+│                           ┌──────────────────┐               │
+│                           │ Fine-tune Pipeline │             │
+│                           │ (PEFT LoRA +      │             │
+│                           │  Docker container) │             │
+│                           └──────────────────┘               │
+│                                      │                       │
+│                                      ▼                       │
+│                           ┌──────────────────┐               │
+│                           │ Model Registry    │              │
+│                           │ (HF Hub / local   │              │
+│                           │  versioned)       │              │
+│                           └──────────────────┘               │
+│                                      │                       │
+│                                      ▼                       │
+│                           ASR Config → "PhoWhisper-v2"        │
+│                           User chọn model trong Settings      │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+
+<h3 id="correction-flow">4.2 Data Collection — Từ User Correction</h3>
+
+<p><strong>Hiện tại</strong>: Correction API đã lưu cặp <code>original_text</code>/<code>corrected_text</code> cùng <code>segment_index</code>, speaker, timestamp, error type cơ bản, delta chars/words và WER/CER per-correction. Dashboard chính đã hiển thị WER/CER trend 7 ngày gần nhất. App cũng đã export được correction dataset dạng ZIP gồm <code>manifest.json</code>, <code>train.jsonl</code>, <code>dev.jsonl</code>, <code>test.jsonl</code>. Phần chưa có là cắt audio segment WAV riêng.</p>
+
+<p><strong>Cần thêm</strong>:</p>
+<ul>
+<li>Khi user sửa transcript → đã lưu <code>(transcript_id, segment_index, speaker, start, end, original_text, corrected_text, error_type)</code></li>
+<li>Extract audio segment tương ứng (dùng timestamp) và lưu thành file WAV riêng</li>
+<li>Normalize cả original và corrected text (dùng <code>text_postprocess.py</code> hiện tại)</li>
+<li>Tính WER/CER per segment đã có ở mức correction log; dashboard đã có trend 7 ngày gần nhất</li>
+</ul>
+
+<h3 id="error-analysis">4.3 Error Analysis Engine</h3>
+
+<p><strong>Error heuristics</strong> (tham khảo Adaptive Self-Learning Agentic AI):</p>
+
+<table>
+<thead>
+<tr><th>Heuristic</th><th>Mô tả</th><th>Ví dụ tiếng Việt</th></tr>
+</thead>
+<tbody>
+<tr><td>Low confidence</td><td>Model confidence &lt; threshold</td><td>Từ có confidence &lt; 0.5</td></tr>
+<tr><td>High WER segment</td><td>WER &gt; threshold (e.g., &gt;20%)</td><td>Câu bị sai nhiều từ</td></tr>
+<tr><td>Named entity</td><td>Tên riêng, tổ chức bị sai</td><td>"Nguyễn Văn A" → "Nguyễn Văn A"</td></tr>
+<tr><td>Domain term</td><td>Từ chuyên ngành không có trong vocab</td><td>"transfer learning" → "tranh phê học"</td></tr>
+<tr><td>Acoustic confusion</td><td>Phone confusion pattern</td><td>"điều" → "diều", "chín" → "chín"</td></tr>
+<tr><td>Repeated error</td><td>Cùng lỗi xuất hiện nhiều lần</td><td>"của" always → "của"</td></tr>
+</tbody>
+</table>
+
+<h3 id="pseudo-label">4.4 Pseudo-Labeling với LLM (ReHear/LESS Pattern)</h3>
+
+<p>E-Notebook <strong>đã có LLM</strong> (OpenAI-compatible, dùng cho AI Summary). Có thể dùng LLM để:</p>
+<ol>
+<li>Transcribe audio gốc với Cohere → raw text</li>
+<li>Gửi raw text + audio context (optional) cho LLM → corrected text</li>
+<li>Dùng corrected text làm pseudo-label nếu LLM confidence cao</li>
+<li>Filter: chỉ giữ các segment WER(original, corrected) &gt; threshold (ít thay đổi → không cần)</li>
+</ol>
+
+<p><strong>Prompt mẫu cho Vietnamese</strong>:</p>
+<pre><code>Bạn là chuyên gia chỉnh sửa transcript tiếng Việt. 
+Sửa lỗi chính tả, dấu câu, và từ ngữ trong đoạn transcript sau.
+Chỉ sửa lỗi, KHÔNG thay đổi nội dung hoặc viết lại.
+Giữ nguyên speaker labels và timestamps.
+
+Transcript gốc: {raw_text}
+</code></pre>
+
+<p><strong>Lưu ý</strong>: LLM correction chỉ nên dùng cho pseudo-labeling, không thay thế hoàn toàn user correction. Kết hợp cả 2 nguồn.</p>
+
+<h3 id="retrain-trigger">4.5 Retrain Trigger Strategy</h3>
+
+<table>
+<thead>
+<tr><th>Điều kiện</th><th>Hành động</th></tr>
+</thead>
+<tbody>
+<tr><td>Có &gt;500 user-corrected segments</td><td>Build dataset từ corrections → fine-tune LoRA</td></tr>
+<tr><td>Có &gt;2000 pseudo-labeled segments (LLM)</td><td>Build dataset + filter quality → fine-tune LoRA</td></tr>
+<tr><td>WER benchmark tăng &gt;5% so với baseline</td><td>Trigger retraining + cảnh báo</td></tr>
+<tr><td>Lịch định kỳ (hàng tuần/tháng)</td><td>Retrain theo schedule</td></tr>
+</tbody>
+</table>
+
+<h3 id="fine-tune-strategy">4.6 Fine-Tune Strategy</h3>
+
+<p><strong>Khuyến nghị</strong>: PEFT LoRA (Low-Rank Adaptation) trên Whisper-small hoặc Whisper-base.</p>
+
+<table>
+<thead>
+<tr><th>Parameter</th><th>Giá trị</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Base model</td><td>PhoWhisper-small (244M)</td><td>Đã fine-tune cho tiếng Việt sẵn</td></tr>
+<tr><td>Method</td><td>LoRA + int8 quantization</td><td>Giảm VRAM, chạy được trên 1 GPU 24GB</td></tr>
+<tr><td>Batch size</td><td>16</td><td>Tuỳ chỉnh theo GPU</td></tr>
+<tr><td>Learning rate</td><td>1e-4 (LoRA) / 1e-5 (full)</td><td>Theo phineas-pta whisper-vi</td></tr>
+<tr><td>Epochs</td><td>5-10</td><td>Early stopping based on validation WER</td></tr>
+<tr><td>Target modules</td><td>q_proj, v_proj (attention)</td><td>LoRA target</td></tr>
+<tr><td>LoRA rank</td><td>8-16</td><td>Cân bằng quality/speed</td></tr>
+<tr><td>Dataset split</td><td>80/10/10 (train/val/test)</td><td>User corrections + pseudo-labels</td></tr>
+</tbody>
+</table>
+
+<p><strong>Deploy chiến lược</strong>:
+- Merge LoRA adapter vào base model → upload lên HuggingFace Hub (private repo)
+- Tạo ASR Config mới trong E-Notebook (VD: "PhoWhisper v2 - Fine-tuned Q1 2026")
+- User chọn model trong Settings page (Sprint 14)
+- A/B test: cho phép so sánh WER giữa model cũ và mới</p>
+
+<hr>
+
+<h2 id="implementation">5. Kế Hoạch Implement</h2>
+
+<h3 id="phase1">Phase 1: Correction Collection (1-2 tuần)</h3>
+<ul>
+<li><input type="checkbox" checked disabled> Thêm correction tracking vào Correction API: lưu segment metadata + original_text + corrected_text</li>
+<li><input type="checkbox" disabled> Extract audio segments theo timestamp từ audio gốc</li>
+<li><input type="checkbox" checked disabled> Mở rộng bảng <code>corrections</code> trong SQLite thành correction log cho active learning</li>
+<li><input type="checkbox" checked disabled> Meeting detail: thống kê số corrections và loại lỗi cơ bản</li>
+<li><input type="checkbox" checked disabled> WER/CER per-correction: tự tính khi user sửa transcript/segment</li>
+<li><input type="checkbox" checked disabled> Dashboard: WER/CER trend 7 ngày gần nhất</li>
+<li><input type="checkbox" checked disabled> Export correction dataset: ZIP train/dev/test JSONL cho fine-tune/evaluation</li>
+</ul>
+
+<h3 id="phase2">Phase 2: Error Analysis (1 tuần)</h3>
+<ul>
+<li><input type="checkbox" checked disabled> Xây dựng Error Analyzer mức cơ bản: punctuation/capitalization/word_count/wording</li>
+<li><input type="checkbox" disabled> Từ điển lỗi phổ biến, confusion matrix</li>
+<li><input type="checkbox" disabled> Thống kê theo domain/từ/câu</li>
+<li><input type="checkbox" disabled> Visualize trong dashboard (Word Error Rate chart)</li>
+</ul>
+
+<h3 id="phase3">Phase 3: Fine-Tuning Pipeline (2-3 tuần)</h3>
+<ul>
+<li><input type="checkbox" disabled> Xây dựng <code>scripts/finetune.py</code> (PEFT LoRA + whisper-vi pattern)</li>
+<li><input type="checkbox" disabled> Docker container cho training (GPU)</li>
+<li><input type="checkbox" checked disabled> Dataset builder: correction → train/dev/test splits</li>
+<li><input type="checkbox" disabled> Model versioning + registry (HuggingFace Hub / local)</li>
+<li><input type="checkbox" disabled> ASR Config mới sau khi fine-tune thành công</li>
+</ul>
+
+<h3 id="phase4">Phase 4: Pseudo-Labeling + Auto Loop (2 tuần)</h3>
+<ul>
+<li><input type="checkbox" disabled> LLM corrector integration (dùng AI provider hiện tại)</li>
+<li><input type="checkbox" disabled> Pseudo-labeling pipeline cho unlabeled audio</li>
+<li><input type="checkbox" disabled> Auto-retrain trigger + notification</li>
+<li><input type="checkbox" disabled> A/B evaluation: old model vs new model trên benchmark</li>
+</ul>
+
+<hr>
+
+<h2 id="references">6. Tham Khảo</h2>
+
+<ul>
+<li><strong>Adapt4Me</strong>: arxiv 2603.20112 — Bayesian AL + VI-LoRA personalization</li>
+<li><strong>X-Vectors + Bayesian AL</strong>: IEEE TASLP 2025, doi: 10.1109/TASLPRO.2025.3565216</li>
+<li><strong>ReHear</strong>: arxiv 2602.18721 — Audio LLM corrector iterative loop</li>
+<li><strong>TopIPL</strong>: arxiv 2506.07659 — Semi-supervised pipeline + data collection</li>
+<li><strong>LESS</strong>: arxiv 2506.04586 — LLM enhanced semi-supervised learning</li>
+<li><strong>Listenr</strong>: <a href="https://github.com/Rebreda/listenr">github.com/Rebreda/listenr</a> — Full pipeline record → correct → fine-tune → deploy</li>
+<li><strong>Adaptive Self-Learning Agentic AI</strong>: <a href="https://github.com/GAInTheHouse/Adaptive-Self-Learning-Agentic-AI-System">github.com/GAInTheHouse/...</a> — Error heuristics, quality control</li>
+<li><strong>Continuous Improvement Pipeline</strong>: <a href="https://theneuralbase.com/whisper/learn/advanced/continuous-improvement-pipeline/">theneuralbase.com</a></li>
+<li><strong>fine-tune-whisper-vi</strong>: <a href="https://github.com/phineas-pta/fine-tune-whisper-vi">github.com/phineas-pta/fine-tune-whisper-vi</a> — Vietnamese LoRA</li>
+<li><strong>whisper-vi</strong>: <a href="https://github.com/hunghn/whisper-vi">github.com/hunghn/whisper-vi</a> — PyTorch trainer for Vietnamese</li>
+<li><strong>finetune-whisper-pl</strong>: <a href="https://github.com/farisalasmary/finetune-whisper-pl">github.com/farisalasmary/finetune-whisper-pl</a> — Lightning pipeline</li>
+<li><strong>PhoWhisper</strong>: <a href="https://github.com/VinAIResearch/PhoWhisper">github.com/VinAIResearch/PhoWhisper</a> — Vietnamese Whisper fine-tune blueprint</li>
+<li><strong>VLSP 2025 ASR-SER</strong>: aclanthology.org/2025.vlsp-1.5 — Two-phase training strategy</li>
+</ul>
+
+        <div class="doc-footer">Nguồn: research từ OpenCode + web, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation Home - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+<div class="doc-meta"><span>Static HTML</span><span>Updated 2026-07-23</span></div>
+<h1 id="e-notebook-documentation">E-Notebook Documentation</h1>
+<p>This folder is intentionally small. Keep only documents that explain the current design, operating context, and active progress.</p>
+<h2 id="read-first">Read First</h2>
+<ul>
+<li><a href="context.html">Project Context</a> - Current product and engineering context.</li>
+<li><a href="architecture.html">Architecture</a> - Current system architecture and data flow.</li>
+<li><a href="tracking.html">Tracking</a> - Compact checklist of completed and remaining work (includes sprint history).</li>
+</ul>
+<h2 id="build-and-operate">Build And Operate</h2>
+<ul>
+<li><a href="e2e-test-guide.html">E2E Test Guide</a> - Windows, Docker, and smoke-test workflow.</li>
+<li><a href="tech-stack-decision.html">Tech Stack Decision</a> - Why the project uses Go/Fiber + HTMX + Python ASR.</li>
+</ul>
+<h2 id="reference">Reference</h2>
+<ul>
+<li><a href="api-contracts.html">API Contracts</a> - API contracts and integration notes.</li>
+<li><a href="ui-design-system.html">UI Design System</a> - UI conventions for the app.</li>
+</ul>
+<h2 id="research">Research</h2>
+<ul>
+<li><a href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a> - Upgrade plan for diarization, speaker embeddings, and speaker memory.</li>
+<li><a href="research/ui-ux-patterns.html">UI/UX Patterns</a> - Research notes for AI notetaker workflows, review, correction, and dashboard UX.</li>
+<li><a href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a> - Active learning foundation with correction dataset export.</li>
+<li><a href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a> - Dual-model engine (Cohere + Gipformer) with quality scoring.</li>
+<li><a href="research/vietnamese-text-post-processing.html">Text Post-Processing</a> - Vietnamese text normalization and punctuation.</li>
+<li><a href="research/deep-research-june-2026.html">Deep Research Brief</a> - Deep research summary June 2026.</li>
+<li><a href="research/asr-benchmarking.html">ASR Benchmarking</a> - Benchmarking framework for WER/CER/latency.</li>
+<li><a href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a> - Audio preprocessing and custom vocabulary.</li>
+<li><a href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a> - Custom vocabulary model research.</li>
+<li><a href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a> - OpenASR custom vocabulary.</li>
+<li><a href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a> - Offline mode feasibility and post-processing.</li>
+<li><a href="research/asr-landscape-2026.html">ASR Landscape 2026</a> - ASR landscape overview 2026.</li>
+<li><a href="research/correction-dataset-export.html">Correction Dataset Export</a> - Deep research: audio extraction, fine-tuning pipeline, ROI.</li>
+<li><a href="research/improvement-opportunities.html">Improvement Opportunities</a> - System-wide improvement audit &amp; priority matrix.</li>
+</ul>
+<h2 id="archive-policy">Archive Policy</h2>
+<p>Outdated sprint notes, research outputs, and old plans live in <a href=".archive">.archive</a>. They are kept for provenance, but should not be treated as current instructions unless linked from the files above.</p>
+<p>Last cleaned: 2026-07-24. Last updated: 2026-07-24.</p>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

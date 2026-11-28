@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E2E Test Guide - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-06-11</span></div>
+<h1 id="e2e-test-guide-go-app-layer-python-asr-server">E2E Test Guide - Go App Layer ↔ Python ASR Server</h1>
+<p>Go + HTMX/Alpine.js handles the application UI and backend workflow. Realtime audio uses Browser AudioWorklet + WebSocket, then Go proxies frames to Python ASR.</p>
+<p><strong>Python ASR Server</strong>: <code>http://localhost:2001</code> <strong>Go Backend</strong>: <code>http://localhost:8080</code> (default)</p>
+<hr>
+<h2 id="prerequisites">Prerequisites</h2>
+<h3 id="option-a-start-everything-on-windows-without-docker">Option A. Start everything on Windows without Docker</h3>
+<pre><code class="language-bat">cd E:\Prj\2.Enote\cohere_streaming_web
+scripts\start_windows.bat</code></pre>
+<p>For a non-browser readiness check run:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File scripts\start_windows.ps1 -NoBrowser</code></pre>
+<p>The launcher opens:</p>
+<ul>
+<li>Python ASR server: <code>http://localhost:2001</code></li>
+<li>Go backend: <code>http://localhost:8080</code></li>
+</ul>
+<p>When launched by double-clicking <code>start_windows.bat</code>, the terminal stays open after success and prints the service URLs plus log paths. Closing that launcher window does not stop the already-started background services.</p>
+<p>To use an NVIDIA GPU:</p>
+<pre><code class="language-bat">set DEVICE=cuda
+scripts\start_windows.bat</code></pre>
+<p>To stop both services:</p>
+<pre><code class="language-bat">scripts\stop_windows.bat</code></pre>
+<p>Local logs:</p>
+<ul>
+<li><code>logs/local_asr_stderr.log</code></li>
+<li><code>logs/local_backend_stdout.log</code></li>
+<li><code>logs/local_backend_stderr.log</code></li>
+</ul>
+<h3 id="option-b-manual-startup">Option B. Manual startup</h3>
+<h3 id="1-python-asr-server-localhost-2001">1. Python ASR Server (localhost:2001)</h3>
+<pre><code class="language-bash">cd E:\Prj\2.Enote\cohere_streaming_web
+python -m server.cohere_server --host 0.0.0.0 --port 2001</code></pre>
+<h3 id="2-go-backend">2. Go Backend</h3>
+<pre><code class="language-bash">cd E:\Prj\2.Enote\cohere_streaming_web\backend
+go run cmd/main.go
+# Backend will run on http://localhost:8080</code></pre>
+<h3 id="option-c-ubuntu-cpu-docker">Option C. Ubuntu CPU Docker</h3>
+<pre><code class="language-bash">cp .env.example .env
+# Set HF_CACHE_DIR=/home/&lt;user&gt;/.cache/huggingface after huggingface-cli login.
+docker compose -f docker-compose.cpu.yml up -d --build</code></pre>
+<p>For small backend/UI changes on a running CPU server, avoid rebuilding the 10GB ASR image:</p>
+<pre><code class="language-bash">bash scripts/deploy_cpu_fast.sh backend</code></pre>
+<p>Use <code>bash scripts/deploy_cpu_fast.sh asr</code> only when Python ASR code or dependencies changed, and <code>bash scripts/deploy_cpu_fast.sh all</code> when the whole stack needs a fresh rebuild.</p>
+<hr>
+<h2 id="test-scenarios">Test Scenarios</h2>
+<h3 id="test-1-health-check">🔴 Test 1: Health Check</h3>
+<p><strong>Step</strong>: Open browser → <code>http://localhost:8080/health</code></p>
+<p><strong>Expected</strong>:</p>
+<pre><code class="language-json">{&quot;status&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;Go backend running&quot;}</code></pre>
+<p><strong>Python health</strong>:</p>
+<pre><code class="language-">curl http://localhost:2001/health</code></pre>
+<p><strong>Python health via Go proxy</strong>:</p>
+<pre><code class="language-">curl http://localhost:8080/api/system/stt/health \
+  -H &quot;Authorization: Bearer &lt;JWT&gt;&quot;</code></pre>
+<hr>
+<h3 id="test-2-login">🔴 Test 2: Login</h3>
+<p><strong>Step</strong>: Open <code>http://localhost:8080</code> → Login form</p>
+<p><strong>Credentials</strong> (default):</p>
+<ul>
+<li>Username: <code>admin</code></li>
+<li>Password: <code>admin</code></li>
+</ul>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li>JWT token stored in localStorage</li>
+<li>Redirected to dashboard</li>
+</ul>
+<hr>
+<h3 id="test-3-create-meeting">🔴 Test 3: Create Meeting</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Click &quot;Tạo cuộc họp mới&quot; button</li>
+<li>Fill in meeting title: &quot;E2E Test Meeting&quot;</li>
+<li>Submit</li>
+</ol>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li>Meeting created in SQLite DB</li>
+<li>UI shows new meeting in list</li>
+</ul>
+<hr>
+<h3 id="test-4-recording-real-time-transcription-critical-path">🔴 Test 4: Recording → Real-time Transcription (Critical Path)</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Click on a meeting to open recorder</li>
+<li>Click &quot;Bắt đầu ghi âm&quot; (Start Recording)</li>
+<li>Speak for 10-15 seconds</li>
+</ol>
+<p><strong>Expected Flow</strong>:</p>
+<pre><code class="language-">Browser AudioWorklet → Go WebSocket (/ws/transcribe) → Python ASR (/asr) → Response → Browser Display</code></pre>
+<p><strong>Verification Checklist</strong>:</p>
+<ul>
+<li>[ ] WebSocket connects successfully (status shows green)</li>
+<li>[ ] Audio captured (mic indicator active)</li>
+<li>[ ] Binary frames sent to Go WS: <code>[4-byte len][JSON metadata][PCM audio]</code></li>
+<li>[ ] Go WS injects config flags (use_vad, use_dedup, etc.)</li>
+<li>[ ] Python receives audio and processes</li>
+<li>[ ] Transcription appears in real-time (lines + buffer)</li>
+<li>[ ] Speakers displayed in sidebar</li>
+<li>[ ] Transcript segments saved to DB</li>
+</ul>
+<hr>
+<h3 id="test-5-config-id-injection">🔴 Test 5: Config ID Injection</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Create a custom ASR config (VAD threshold = 0.5, use_diarization = true)</li>
+<li>Assign config to meeting</li>
+<li>Start recording</li>
+</ol>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li>WebSocket URL includes <code>?config_id=X</code></li>
+<li>Go WS fetches config from DB</li>
+<li>Config flags injected into metadata before proxying to Python</li>
+</ul>
+<p><strong>Check Go logs</strong>:</p>
+<pre><code class="language-go">log.Printf(&quot;Injecting ASR config: use_vad=%v, vad_threshold=%v&quot;, asrConfig.UseVAD, asrConfig.VadThreshold)</code></pre>
+<hr>
+<h3 id="test-5b-upload-file-async-asr-saved-transcript">🔴 Test 5b: Upload File → Async ASR → Saved Transcript</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Login as <code>admin/admin</code></li>
+<li>Click <code>TẠO CUỘC HỌP</code></li>
+<li>Select tab <code>TẢI TỆP</code></li>
+<li>Choose an audio file</li>
+<li>Submit</li>
+</ol>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li>UI shows a polling card with the ASR config name and task id.</li>
+<li><code>GET /api/meetings/:id/status</code> updates progress every 3 seconds.</li>
+<li>When complete, the meeting status becomes <code>completed</code>.</li>
+<li>Transcript text and segments are stored in SQLite.</li>
+</ul>
+<p><strong>Smoke result 2026-06-05</strong>:</p>
+<ul>
+<li>File: <code>logs/smoke_20s.wav</code></li>
+<li>Endpoint: <code>POST /api/meetings/transcribe-async</code></li>
+<li>Result: HTTP 200, poll completed, transcript saved with 330 characters.</li>
+</ul>
+<hr>
+<h3 id="test-6-stop-recording-finalization">🔴 Test 6: Stop Recording &amp; Finalization</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Click &quot;Dừng ghi âm&quot; (Stop Recording)</li>
+<li>Wait 2-3 seconds</li>
+</ol>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li><code>finalized: true</code> frame sent</li>
+<li><code>adapter.finish()</code> called on Python side</li>
+<li>Final transcript flushes to DB</li>
+<li>Page reloads to dashboard</li>
+</ul>
+<hr>
+<h3 id="test-7-view-saved-transcript">🔴 Test 7: View Saved Transcript</h3>
+<p><strong>Step</strong>:</p>
+<ol>
+<li>Go to meeting history</li>
+<li>Open the recorded meeting</li>
+</ol>
+<p><strong>Expected</strong>:</p>
+<ul>
+<li>Full transcript displayed with speakers</li>
+<li>Speaker segments in DB</li>
+</ul>
+<hr>
+<h2 id="binary-frame-format">Binary Frame Format</h2>
+<h3 id="browser-go-ws">Browser → Go WS</h3>
+<pre><code class="language-">[4 bytes LE uint32] = metadata length
+[JSON bytes] = metadata
+[Int16 PCM] = audio data</code></pre>
+<h3 id="metadata-structure">Metadata Structure</h3>
+<pre><code class="language-json">{
+  &quot;sampleRate&quot;: 16000,
+  &quot;user_id&quot;: &quot;admin&quot;,
+  &quot;record_id&quot;: &quot;rec_1234567890&quot;,
+  &quot;finalized&quot;: false,
+  &quot;language&quot;: &quot;vi&quot;,
+  &quot;use_vad&quot;: true,
+  &quot;use_dedup&quot;: true,
+  &quot;use_enhancement&quot;: false,
+  &quot;use_diarization&quot;: true,
+  &quot;vad_threshold&quot;: 0.25
+}</code></pre>
+<hr>
+<h2 id="expected-response-format-python-go-browser">Expected Response Format (Python → Go → Browser)</h2>
+<pre><code class="language-json">{
+  &quot;lines&quot;: [
+    {&quot;speaker&quot;: &quot;SPEAKER_1&quot;, &quot;text&quot;: &quot;Xin chào&quot;, &quot;beg&quot;: &quot;00:00.000&quot;, &quot;end&quot;: &quot;00:01.500&quot;},
+    {&quot;speaker&quot;: &quot;SPEAKER_2&quot;, &quot;text&quot;: &quot;Chào bạn&quot;, &quot;beg&quot;: &quot;00:01.600&quot;, &quot;end&quot;: &quot;00:02.200&quot;}
+  ],
+  &quot;buffer_transcription&quot;: &quot;đang nói...&quot;,
+  &quot;speakers&quot;: [
+    {&quot;speaker&quot;: &quot;SPEAKER_1&quot;, &quot;id&quot;: 1},
+    {&quot;speaker&quot;: &quot;SPEAKER_2&quot;, &quot;id&quot;: 2}
+  ],
+  &quot;latency_ms&quot;: 120.5
+}</code></pre>
+<hr>
+<h2 id="common-issues-fixes">Common Issues &amp; Fixes</h2>
+<h3 id="issue-websocket-connection-refused">Issue: WebSocket connection refused</h3>
+<p><strong>Fix</strong>: Check Go backend is running on port 8080</p>
+<h3 id="issue-no-transcription-appearing">Issue: No transcription appearing</h3>
+<p><strong>Fix</strong>:</p>
+<ul>
+<li>Check Python server is running at localhost:2001</li>
+<li>If using Docker Compose, check service <code>cohere-asr</code> is healthy</li>
+<li>Verify firewall allows connection to Python port</li>
+<li>Check browser console for errors</li>
+</ul>
+<h3 id="issue-duplicate-segments">Issue: Duplicate segments</h3>
+<p><strong>Fix</strong>: Check <code>use_dedup</code> flag is being injected correctly</p>
+<h3 id="issue-speakers-not-showing">Issue: Speakers not showing</h3>
+<p><strong>Fix</strong>: Verify <code>enable_diarization</code> is true in config</p>
+<hr>
+<h2 id="test-data">Test Data</h2>
+<h3 id="users">Users</h3>
+<table><thead><tr><th>Username</th><th>Password</th><th>Role</th></tr></thead><tbody><tr><td>admin</td><td>admin</td><td>Admin</td></tr></tbody></table>
+<h3 id="default-asr-config-user-id-1">Default ASR Config (user_id=1)</h3>
+<pre><code class="language-json">{
+  &quot;language&quot;: &quot;vi&quot;,
+  &quot;use_vad&quot;: true,
+  &quot;use_dedup&quot;: true,
+  &quot;use_enhancement&quot;: false,
+  &quot;use_diarization&quot;: true,
+  &quot;vad_threshold&quot;: 0.25
+}</code></pre>
+<hr>
+<h2 id="log-locations">Log Locations</h2>
+<table><thead><tr><th>Component</th><th>Log Output</th></tr></thead><tbody><tr><td>Go Backend</td><td>stdout (terminal)</td></tr><tr><td>Python ASR</td><td><code>E:\Prj\2.Enote\cohere_streaming_web\logs\</code></td></tr><tr><td>Browser</td><td>Developer Tools → Console</td></tr></tbody></table>
+<hr>
+<h2 id="quick-test-commands">Quick Test Commands</h2>
+<pre><code class="language-bash"># 1. Test Go backend
+curl http://localhost:8080/health
+
+# 2. Test Python health
+curl http://localhost:2001/health
+
+# 3. Test login
+curl -X POST http://localhost:8080/api/login \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;username&quot;:&quot;admin&quot;,&quot;password&quot;:&quot;admin&quot;}'
+
+# 4. Check database
+sqlite3 meeting.db &quot;SELECT * FROM transcripts;&quot;</code></pre>
+<hr>
+<h2 id="success-criteria">Success Criteria</h2>
+<p>✅ All 7 test scenarios pass ✅ Real-time transcription works (&lt; 500ms latency) ✅ Speakers correctly identified ✅ Transcripts saved to database ✅ Config injection verified in logs</p>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

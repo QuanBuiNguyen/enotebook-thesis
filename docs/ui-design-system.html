@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Design System - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-08-21</span></div>
+<h1 id="ui-design-system-tactical-warmth">UI Design System: Tactical Warmth (v4)</h1>
+<p>Spec đầy đủ: <code>backend/public/static/css/DESIGN.md</code> · CSS thật: <code>backend/public/static/css/app.css</code>. Tài liệu này tóm tắt hệ thống <strong>đang chạy</strong> (light-first), thay cho bản "Tactical Intelligence Interface" cũ vốn mô tả dark-first đã lỗi thời.</p>
+<h2 id="1-triet-ly">1. Triết lý</h2>
+<ul>
+<li><strong>Reliability &gt; intelligence</strong>, <strong>latency &gt; animation</strong> — giữ từ TII.</li>
+<li><strong>Tactical Warmth</strong>: bỏ "AI slop" — không uppercase tràn lan, không mono everywhere, card sạch không gradient accent.</li>
+<li>Tiếng Việt có dấu → mọi UI text viết <strong>sentence case</strong>; uppercase chỉ dành cho tag/badge metadata ngắn.</li>
+</ul>
+<h2 id="2-typography">2. Typography</h2>
+<ul>
+<li><strong>Sans/Display:</strong> <code>Be Vietnam Pro</code> (UI labels, buttons, headings). <strong>Mono:</strong> <code>JetBrains Mono</code> chỉ cho dữ liệu (timestamp, metrics, thuật ngữ VAD/DEDUP).</li>
+<li>Type scale: 11 / 12 / <strong>13 (body)</strong> / 14 / 16 / 20 / 24 / 32 px. Headings có negative tracking + <code>text-wrap: balance</code>.</li>
+</ul>
+<h2 id="3-mau-sac">3. Màu sắc</h2>
+<p>Light-first; dark mode là override qua <code>.theme-dark</code> (toggle system/light/dark).</p>
+<ul>
+<li><code>Base</code>: <code>#f1f5f9</code> sáng · <code>#0f172a</code> tối. <code>Surface</code>: trắng / <code>#1e293b</code>.</li>
+<li><code>Primary</code>: cyan <code>#06b6d4</code> (identity) · <code>Accent</code>: amber <code>#f59e0b</code> dùng tiết chế.</li>
+<li>Semantic: success <code>#10b981</code>, warning <code>#f59e0b</code>, error <code>#ef4444</code>.</li>
+<li>Shadows tint theo slate; dark mode đậm hơn (alpha .40–.55) để elevation thấy được.</li>
+<li>Data colors qua CSS vars: <code>--vu-1..5</code> (VU meter), <code>--speaker-1..8</code> (palette người nói) — JS đọc qua <code>getComputedStyle</code> nên tự thích ứng theme.</li>
+<li><strong>Hero image</strong>: ảnh landscape tối giản (hồ núi silhouette, Alpha Coders #1192293, free license) làm nền login (overlay gradient theo theme + glass card) và texture mờ 7% ở đáy sidebar — điểm nhấn cá nhân mà không phá tính năng.</li>
+</ul>
+<h2 id="4-border-layout">4. Border &amp; Layout</h2>
+<ul>
+<li>Radius: <code>--radius-sm:6px</code>, <code>--radius:8px</code>, <code>--radius-lg:12px</code>, <code>--radius-xl:16px</code>.</li>
+<li>Cards 3 cấp: thường (shadow-sm) → stat card → elevated modal/toast (shadow-lg/xl). Không gradient hairline mặc định.</li>
+<li>Grids responsive bằng <code>repeat(auto-fit, minmax(...))</code>, không cột cứng.</li>
+<li>Sidebar <code>13.5rem</code> (collapse 3rem), header sticky 48px với glass blur + shadow khi scroll (<code>.scrolled</code>).</li>
+</ul>
+<h2 id="5-components">5. Components chính</h2>
+<ul>
+<li><strong>Buttons:</strong> sans sentence case; variants primary/secondary/ghost/danger; disabled state CSS thật (<code>.btn:disabled</code>).</li>
+<li><strong>Toasts:</strong> component CSS <code>.toast</code>, click-to-dismiss, stack tối đa 4, auto-dismiss 3.2s.</li>
+<li><strong>Confirm dialog:</strong> <code>confirmDialog()</code> dựng modal từ design system thay <code>window.confirm()</code>; Escape/click-away để đóng.</li>
+<li><strong>Loading/empty/error states:</strong> skeleton shimmer, empty-message, error-message, status processing ring — phủ khắp các view.</li>
+</ul>
+<h2 id="6-triet-ly-htmx-realtime">6. Triết lý HTMX &amp; Realtime</h2>
+<ul>
+<li><strong>No Layout Shift</strong>: fragment trả về phải giữ nguyên cấu trúc DOM hiện có.</li>
+<li><strong>Deterministic UI</strong>: tránh hiệu ứng tự động nhảy không do người dùng kích hoạt.</li>
+<li><strong>Realtime Logs</strong>: Latency, VAD Prob hiển thị liên tục để minh bạch; VU meter màu theo token theme.</li>
+</ul>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

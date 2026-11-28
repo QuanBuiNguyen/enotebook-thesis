@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Deep Research Brief — June 2026 - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+
+<h1 id="deep-research">Deep Research Brief — June 2026</h1>
+<p>Comprehensive research across 4 topics using WebSearch + specialized research skills.</p>
+
+<hr>
+
+<h2 id="topic1">Topic 1: Vietnamese Text Post-Processing Tools (2025–2026 Update)</h2>
+
+<h3 id="t1-vfastpunct">VFastPunct — Status: Abandoned</h3>
+<ul>
+  <li>Last commit June 2022, PyPI v2.0.2 — no forks with improvements</li>
+  <li>De facto replacement: <strong>dragonSwing</strong> models (see below)</li>
+  <li>New student project: <code>Marcoh05P/bartpho-vn-punc-cap-recovery</code> (May 2025, not production-ready)</li>
+</ul>
+
+<h3 id="t1-vietnormalizer">VietNormalizer — Major New Release</h3>
+<ul>
+  <li>arXiv 2603.04145 (Mar 2026), PyPI <code>pip install vietnormalizer</code> v0.2.3</li>
+  <li>GitHub <code>nghimestudio/vietnormalizer</code> — 65 stars, MIT</li>
+  <li>Zero-dependency, rule-based: numbers, dates, currency, acronyms, loanwords, Unicode, emoji</li>
+  <li>~0.6ms/call, no GPU needed</li>
+</ul>
+
+<h3 id="t1-nom-vn">nom-vn — Most Active New Toolkit</h3>
+<ul>
+  <li>PyPI v0.2.37 (May 2026), v0.3.0a1 in progress</li>
+  <li>GitHub <code>nrl-ai/nom-vn</code> — Neural Research Lab (Viet-Anh Nguyen)</li>
+  <li>New HF models:
+    <ul>
+      <li><code>nrl-ai/vn-diacritic-vit5-base</code> — 99.43% word acc on formal text (SOTA)</li>
+      <li><code>nrl-ai/vn-diacritic-small</code> (BARTpho 115M) — fast tier, ~2-3x faster</li>
+      <li><code>nrl-ai/vn-spell-correction-base</code> — diacritic + spelling in one pass</li>
+    </ul>
+  </li>
+  <li>Full pipeline: STT (PhoWhisper), Unicode NFC, diacritic restoration, spell correction, text normalization — but <strong>no built-in punctuation restoration</strong> (uses LLM fallback)</li>
+</ul>
+
+<h3 id="t1-dragonswing">dragonSwing HF Models — Updated Aug 2025</h3>
+<table>
+<thead><tr><th>Model</th><th>Updated</th><th>F1 Upper</th><th>F1 .</th><th>F1 ,</th><th>F1 ?</th></tr></thead>
+<tbody>
+<tr><td><code>dragonSwing/vibert-capu</code></td><td>Aug 2025</td><td>0.89</td><td>0.82</td><td>0.71</td><td>0.78</td></tr>
+<tr><td><code>dragonSwing/xlm-roberta-capu</code></td><td>Aug 2025</td><td>0.89</td><td>0.82</td><td>0.72</td><td>0.78</td></tr>
+</tbody>
+</table>
+<p>Both model cards updated Aug 2025 with new documentation. ~340-390 downloads/month each.</p>
+
+<h3 id="t1-new-packages">New PyPI Packages (2025–2026)</h3>
+<table>
+<thead><tr><th>Package</th><th>pip command</th><th>Description</th><th>Latest</th></tr></thead>
+<tbody>
+<tr><td><strong>vietnormalizer</strong></td><td><code>pip install vietnormalizer</code></td><td>Rule-based text normalization (zero deps)</td><td>v0.2.3 (Feb 2026)</td></tr>
+<tr><td><strong>nom-vn</strong></td><td><code>pip install nom-vn</code></td><td>Full VN AI toolkit: diacritic, spell, STT, RAG</td><td>v0.2.37 (May 2026)</td></tr>
+<tr><td><strong>soe-vinorm</strong></td><td><code>pip install soe-vinorm</code></td><td>TTS-oriented text normalization, 18 NSW types</td><td>v0.3.2 (Oct 2025)</td></tr>
+<tr><td><strong>visonorm</strong></td><td><code>pip install visonorm</code></td><td>Social media lexical normalization</td><td>v0.1.4 (Mar 2026)</td></tr>
+<tr><td><strong>vi-fix</strong></td><td><code>pip install vi-fix</code></td><td>Ultra-light diacritic, number, CCCD utilities</td><td>v1.0.0 (Apr 2026)</td></tr>
+</tbody>
+</table>
+
+<h3 id="t1-recommendation">Recommendation</h3>
+<p><strong>Key gap</strong>: No dedicated punctuation restoration model trained on ASR-specific Vietnamese data (most trained on OSCAR/news, not transcript-style text).</p>
+<p><strong>Recommended pipeline</strong>:</p>
+<pre><code>ASR → vietnormalizer (text norm) → dragonSwing/xlm-roberta-capu (punct+cap) → nrl-ai/vn-spell-correction-base (diacritic+spell fix)
+</code></pre>
+<p>Or all-in-one via nom-vn (but note: no built-in punctuation — uses LLM fallback).</p>
+
+<hr>
+
+<h2 id="topic2">Topic 2: Code-Switching EN-VI — Latest Developments</h2>
+
+<h3 id="t2-adacs">AdaCS — Current SOTA for VN Code-Switching Normalization</h3>
+<ul>
+  <li>Paper: arXiv 2501.07102, accepted <strong>ICASSP 2025</strong></li>
+  <li>Authors: VinBrain research team</li>
+  <li>Core idea: Bias Attention Module (BAM) in encoder-decoder; uses bias word list at inference</li>
+  <li>Results: <strong>56.2% / 36.8% WER reduction</strong> on general/medical test sets vs prior SOTA (AdapITN)</li>
+  <li>Code: <a href="https://github.com/dtrgkien/adacs-project.github.io">github.com/dtrgkien/adacs-project.github.io</a> — inference script, demo, dataset</li>
+  <li><strong>No PyPI package</strong> — research code only, Apache-2.0</li>
+</ul>
+
+<h3 id="t2-datasets">Datasets</h3>
+<table>
+<thead><tr><th>Dataset</th><th>Hours</th><th>Domain</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><strong>ViMedCSS</strong></td><td>34h</td><td>Medical</td><td>VinUniversity, arXiv 2602.12911 (Feb 2026)</td></tr>
+<tr><td><strong>AdaCS dataset</strong></td><td>~N/A</td><td>General + Medical</td><td>Released with AdaCS repo</td></tr>
+</tbody>
+</table>
+
+<h3 id="t2-papers">Recent Papers (2024–2026)</h3>
+<ul>
+  <li><strong>AdaCS</strong> (ICASSP 2025) — CS normalization for VN — arXiv:2501.07102</li>
+  <li><strong>TSPC</strong> (Sep 2025) — Two-Stage Phoneme-Centric for VI-EN CS ASR, 20.8% WER — arXiv:2509.05983</li>
+  <li><strong>ViMedCSS</strong> (Feb 2026) — First dedicated EN-VI CS speech benchmark — arXiv:2602.12911</li>
+  <li><strong>Whisper Encoding Refining</strong> (ICASSP 2025) — Whisper CS via encoder refiner + language adapters</li>
+  <li><strong>CS-ASR Under the Lens</strong> (2025) — TTS augmentation + SECT prompt for CS generation</li>
+  <li><strong>Synthetic CS for SE Asian</strong> (2025) — Phrase-level mixing for low-resource — arXiv:2506.14177</li>
+</ul>
+
+<h3 id="t2-hf-models">HuggingFace Models</h3>
+<ul>
+  <li><code>rinhoooo/phowhisper-large-vien-cs-asr</code> — LoRA fine-tuned PhoWhisper for VI-EN CS, <strong>4.56% WER-N</strong> (78.2% relative reduction)</li>
+  <li><code>vinai/PhoWhisper-large</code> — 5.9K downloads/month</li>
+</ul>
+
+<h3 id="t2-recommendation">Recommendation</h3>
+<p><strong>Tier 1 (inmediate)</strong>: Use <strong>rinhoooo/phowhisper-large-vien-cs-asr</strong> as backbone + AdaCS normalization with domain-specific bias list + VietNormalizer for cleaning.</p>
+<p><strong>Tier 2</strong>: Contextual biasing with English proper names/product terms, lightweight LID for segment tagging.</p>
+<p><strong>Tier 3</strong>: Evaluate <strong>Qwen3-ASR</strong> (Jan 2026, 52 languages including VI, native language ID) as alternative.</p>
+
+<hr>
+
+<h2 id="topic3">Topic 3: Zalo AI ASR — Latest Developments (2025–2026)</h2>
+
+<h3 id="t3-tsca">Time-Shifted Contextual Attention (TSCA) — Evolution</h3>
+<ul>
+  <li>TSCA: Interspeech 2024, arXiv Feb 2025 (2502.15158)</li>
+  <li>Deployed in Zalo Dictation since late 2023 (edit rate 6.4% → 4.8%)</li>
+  <li>Evolved into <strong>ChunkFormer</strong> (ICASSP 2025) — masked chunking Conformer for long-form transcription</li>
+  <li><strong>SegAug</strong> (ICASSP 2025) — alignment-based augmentation reducing deletion errors by 45.4%</li>
+</ul>
+
+<h3 id="t3-chunkformer">ChunkFormer-RNNT-Large-Vie — New SOTA</h3>
+<p>113M params RNN-T — best publicly benchmarked Vietnamese ASR model:</p>
+<table>
+<thead><tr><th>Dataset</th><th>WER</th></tr></thead>
+<tbody>
+<tr><td>VIVOS</td><td><strong>2.49%</strong> (beats PhoWhisper-large 1.55B)</td></tr>
+<tr><td>Common Voice VI</td><td><strong>5.18%</strong></td></tr>
+<tr><td>VLSP 2020 Task 1</td><td><strong>12.75%</strong></td></tr>
+<tr><td>Average</td><td><strong>10.22%</strong></td></tr>
+</tbody>
+</table>
+<p>Code/weights: <a href="https://huggingface.co/khanhld/chunkformer-rnnt-large-vie">huggingface.co/khanhld/chunkformer-rnnt-large-vie</a></p>
+
+<h3 id="t3-new-products">New Products &amp; Stats</h3>
+<ul>
+  <li><strong>Video Call Captioning</strong> (May 2026) — real-time STT subtitles during Zalo video calls</li>
+  <li><strong>Dictation users</strong>: 3.2M (Jun 2024) → 8M+ (May 2026) monthly active users</li>
+  <li><strong>80.2M</strong> total Zalo users have access to STT features</li>
+  <li><strong>Screen Reading</strong> (Apr 2026) — VoiceOver-style accessibility</li>
+  <li><strong>100K+ hours</strong> of training data for ASR models (May 2026 milestone)</li>
+</ul>
+
+<h3 id="t3-new-papers">New Papers</h3>
+<ul>
+  <li><strong>ChunkFormer</strong> (ICASSP 2025) — arXiv:2502.14673</li>
+  <li><strong>SegAug</strong> (ICASSP 2025) — arXiv:2502.14685</li>
+  <li><strong>Dynamic Context-Aware Streaming ITN</strong> (Interspeech 2025) — streaming ITN for ASR post-processing</li>
+  <li><strong>ViP-VL</strong> (arXiv:2606.10360, Jun 2026) — Vietnamese SSL pretraining, 17K hours unlabeled, 78M params, SOTA across 4 tasks</li>
+</ul>
+
+<h3 id="t3-researcher">Key Researcher</h3>
+<p><strong>Khanh Le (Le Duy Khanh)</strong> — GenZ engineer b. 2000 — lead author on TSCA, ChunkFormer, SegAug, ViP-VL — core ASR contributor at Zalo AI. Advisor: Dr. Chau Thanh Duc (Head of R&amp;D).</p>
+
+<hr>
+
+<h2 id="topic4">Topic 4: Samsung Galaxy AI / SRV Vietnam — 2025–2026 Update</h2>
+
+<h3 id="t4-language">Vietnamese Support Status</h3>
+<ul>
+  <li>Vietnamese among first 13 languages at Galaxy AI launch (Jan 2024)</li>
+  <li>Now supports <strong>22 languages</strong> (Oct 2025), Vietnamese included</li>
+  <li>Features: Live Translate, Interpreter, Transcript Assist, Note Assist, Chat Assist, Browsing Assist, Photo Assist, Now Brief</li>
+  <li><strong>Bixby still does NOT support Vietnamese</strong></li>
+  <li>~93% of Galaxy S24 users in Vietnam actively use Galaxy AI features</li>
+</ul>
+
+<h3 id="t4-srv">SRV Team</h3>
+<ul>
+  <li>~3,000 researchers and engineers at Hanoi R&amp;D Center ($220M investment)</li>
+  <li><strong>No new SRV-authored papers</strong> in 2025–2026 — focused on product delivery</li>
+  <li><strong>Vietnamese Sign Language app</strong> (Jan 2025) with PTIT — non-ASR speech project</li>
+  <li><strong>University partnerships</strong> with VNU-UET, PTIT, HUST (2026–2028) — $646K scholarships</li>
+  <li>Key personnel: Bui Ngoc Tung (ASR Lead), Ngo Hong Thai (NMT Lead), Nguyen Manh Duy (TTS Lead)</li>
+</ul>
+
+<h3 id="t4-20ms">On-Device ASR (20ms frame-level)</h3>
+<ul>
+  <li><strong>No technical updates since May 2024</strong> — 20ms frame-level architecture unchanged</li>
+  <li>Handles 6 tones, 3 accents (Northern, Central, Southern)</li>
+  <li>On-device, offline capable</li>
+  <li><strong>No published WER benchmarks</strong> on any standard test set</li>
+  <li>Only public claim: "95% speech-to-text accuracy" (marketing, not WER)</li>
+</ul>
+
+<h3 id="t4-competitive">Competitive Landscape</h3>
+<table>
+<thead><tr><th>System</th><th>Params</th><th>WER VIVOS</th><th>WER Common Voice</th><th>WER VLSP Task 1</th></tr></thead>
+<tbody>
+<tr><td><strong>ChunkFormer-RNNT</strong> (Zalo AI)</td><td>113M</td><td><strong>2.49%</strong></td><td><strong>5.18%</strong></td><td><strong>12.75%</strong></td></tr>
+<tr><td><strong>GipFormer-65M</strong> (G-Group)</td><td>65M</td><td>4.12%</td><td>—</td><td>13.39%</td></tr>
+<tr><td><strong>PhoWhisper-large</strong> (VinAI)</td><td>1.55B</td><td>4.67%</td><td>8.14%</td><td>13.75%</td></tr>
+<tr><td><strong>VietASR-68M</strong> (Tencent)</td><td>68M</td><td>—</td><td>11.46%</td><td>—</td></tr>
+<tr><td><strong>Samsung Galaxy AI</strong></td><td>Proprietary</td><td>Not published</td><td>Not published</td><td>Not published</td></tr>
+<tr><td><strong>Zalo AI Dictation</strong></td><td>Proprietary</td><td>Not published</td><td>Not published</td><td>Not published</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="key-insights">Key Insights for E-Notebook</h2>
+
+<ol>
+  <li><strong>Re-evaluate Gipformer</strong>: ChunkFormer-RNNT-113M from Zalo AI now beats Gipformer on VIVOS (2.49% vs 4.12%). However ChunkFormer may not have ONNX int8 / sherpa-onnx support. Need to check deployment feasibility.</li>
+  <li><strong>Punctuation gap confirmed</strong>: No ASR-specific VN punctuation model. dragonSwing/xlm-roberta-capu (Aug 2025 update) is the best available — still the recommendation.</li>
+  <li><strong>nom-vn is the rising star</strong>: Most active VN NLP toolkit (v0.2.37, May 2026). Worth evaluating as unified post-processing layer despite lack of built-in punctuation.</li>
+  <li><strong>Code-switching is viable now</strong>: AdaCS + <code>rinhoooo/phowhisper-large-vien-cs-asr</code> offers a practical path for EN-VI CS in meetings.</li>
+  <li><strong>Samsung/SRV provide no benchmarks</strong>: Can't evaluate against competition. ChunkFormer and Gipformer are the only seriously benchmarked Vietnamese ASR models.</li>
+  <li><strong>Zalo AI is aggressive</strong>: 8M+ Dictation users, Video Call Captioning (May 2026), 100K+ hours training — major ecosystem competitor.</li>
+</ol>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch + specialized research skills, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "drawer_open": "true",
+  "drawer_closed": "false",
+  "focus_restored": true,
+  "create": 201,
+  "note_create": 201,
+  "note_update": 200,
+  "note_list": 200,
+  "note_delete": 200,
+  "meeting_cleanup": 204,
+  "playback_8s": {
+    "time": 6.770419,
+    "paused": false,
+    "readyState": 4,
+    "networkState": 1,
+    "error": null
+  }
+}

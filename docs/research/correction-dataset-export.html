@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Correction Dataset Export & Fine-Tuning Pipeline - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a>
+<a class="nav-link" href="correction-dataset-export.html">Correction Dataset Export</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-07-25</span></div>
+        <div class="doc-status-not-implemented"><strong>🕐 DEFERRED</strong> — Đã research nhưng tạm gác. Fine-tuning không phải ưu tiên hiện tại: chi phí GPU cao, chưa chắc tốt hơn (có nhiều phương pháp khác rẻ hơn). Ghi lại để sau đánh giá lại.</div>
+
+<h1 id="correction-dataset-export">Correction Dataset Export &amp; Fine-Tuning Pipeline — Deep Research</h1>
+
+<hr>
+
+<h2 id="executive-summary">Executive Summary</h2>
+
+<p><strong>Quyết định: DEFERRED.</strong> Không implement ở thời điểm này.</p>
+
+<p>
+Hệ thống <strong>đã có đầy đủ nền tảng</strong> để thu thập correction data:
+Correction DB (segment metadata, original/corrected text, WER/CER),
+ground truth upload, benchmark runner, dashboard WER/CER chart,
+và export dataset dạng ZIP + JSONL (80/10/10 train/dev/test).
+Tuy nhiên export hiện tại <strong>chỉ có text</strong>, không có audio segments.
+</p>
+
+<p>
+Khám phá chính: <strong>Cohere Transcribe có thể fine-tune được</strong>.
+Community đã publish repo fine-tuning script (<code>txya900619/cohere-transcribe-finetune</code>)
+dùng HuggingFace Seq2SeqTrainer + LoRA. Cohere Transcribe hỗ trợ tiếng Việt.
+Dataset format yêu cầu: HuggingFace AudioFolder (thư mục audio + metadata.jsonl).
+Vì vậy pipeline export cần bổ sung audio segment extraction là đã có thể fine-tune.
+</p>
+
+<p><strong>ROI sơ bộ</strong>: Với 500-1000 corrections chất lượng, fine-tune LoRA trên Cohere Transcribe
+có thể giảm WER 15-25% cho domain-specific terms. Chi phí: ~$50-100 GPU / lần fine-tune (A10G, 4h).</p>
+
+<hr>
+
+<h2 id="current-state">Current State — Đã Có Gì Rồi?</h2>
+
+<table>
+<thead>
+<tr><th>Component</th><th>Status</th><th>File</th></tr>
+</thead>
+<tbody>
+<tr><td>Correction DB model</td><td>✅</td><td><code>backend/internal/models/correction.go</code></td></tr>
+<tr><td>Submit correction API</td><td>✅</td><td><code>POST /api/correction</code> + <code>POST /api/correction/segment</code></td></tr>
+<tr><td>Auto error classification</td><td>✅</td><td>capitalization/punctuation/word_count/wording</td></tr>
+<tr><td>Auto WER/CER per correction</td><td>✅</td><td>Levenshtein on normalized strings</td></tr>
+<tr><td>Dataset export (text-only)</td><td>✅</td><td><code>GET /api/corrections/dataset/export</code> → ZIP + JSONL</td></tr>
+<tr><td>Ground truth upload</td><td>✅</td><td><code>POST /api/corrections/ground-truth</code></td></tr>
+<tr><td>Benchmark runner</td><td>✅</td><td><code>POST /api/benchmark/batch</code></td></tr>
+<tr><td>Dashboard WER/CER chart</td><td>✅</td><td>7-day trend, correction count, avg WER/CER</td></tr>
+<tr><td>Inline transcript editor</td><td>✅</td><td>HTMX contenteditable</td></tr>
+<tr><td>Audio file storage</td><td>✅</td><td><code>File</code> model có <code>MeetingID</code>, <code>Path</code></td></tr>
+<tr><td><strong>Audio segment extraction</strong></td><td><strong>❌</strong></td><td>Chưa cắt WAV từ original audio</td></tr>
+<tr><td><strong>Fine-tuning script</strong></td><td><strong>❌</strong></td><td>Chưa có <code>scripts/finetune.py</code></td></tr>
+<tr><td><strong>Auto-retrain trigger</strong></td><td><strong>❌</strong></td><td>Chưa có threshold-based trigger</td></tr>
+<tr><td><strong>Model versioning</strong></td><td><strong>❌</strong></td><td>Chưa có registry / A/B testing</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="cohere-finetune">Cohere Transcribe Fine-Tuning — Khả Thi</h2>
+
+<h3 id="key-discovery">Key Discovery</h3>
+
+<p>
+<strong>Cohere Transcribe có thể fine-tune được</strong> (tháng 5/2026, community repo
+<a href="https://github.com/txya900619/cohere-transcribe-finetune">txya900619/cohere-transcribe-finetune</a>):
+</p>
+<ul>
+  <li>Dùng HuggingFace <code>Seq2SeqTrainer</code> (giống Whisper)</li>
+  <li>LoRA + bf16 mixed precision</li>
+  <li>Dataset format: HuggingFace <code>Audio</code> feature + text column</li>
+  <li>Training trên 4 GPU A10G, batch=4, grad_accum=32 → effective batch=512</li>
+  <li>Metric: CER (có thể thêm WER cho tiếng Việt)</li>
+  <li>Hỗ trợ <code>--language vi</code></li>
+</ul>
+
+<h3 id="format">Dataset Format HuggingFace AudioFolder</h3>
+
+<pre><code>dataset/
+  train/
+    audio_001.wav
+    audio_002.wav
+    ...
+  dev/
+    audio_099.wav
+    ...
+  test/
+    audio_199.wav
+    ...
+  metadata.jsonl  # hoặc metadata.csv
+</code></pre>
+
+<p>metadata.jsonl format:</p>
+<pre><code>{"file_name": "train/audio_001.wav", "sentence": "nội dung đã được user sửa"}
+{"file_name": "train/audio_002.wav", "sentence": "văn bản chuẩn sau correction"}
+</code></pre>
+
+<p>Load bằng HuggingFace:</p>
+<pre><code>from datasets import load_dataset
+
+dataset = load_dataset("audiofolder", data_dir="dataset/")
+# dataset["train"], dataset["dev"], dataset["test"]
+# mỗi split có cột "audio" (Audio feature) + "sentence" (str)
+</code></pre>
+
+<h3 id="fine-tune-command">Fine-Tune Command</h3>
+<pre><code>torchrun --nproc_per_node=4 finetune.py \
+  --model_name CohereLabs/cohere-transcribe-03-2026 \
+  --language vi \
+  --train_datasets e-notebook/corrections-train \
+  --eval_datasets e-notebook/corrections-dev \
+  --sampling_rate 16000 \
+  --num_proc 8 \
+  --train_strategy epoch \
+  --learning_rate 2e-4 \
+  --num_epochs 5 \
+  --output_dir outputs/cohere-vn-v1
+</code></pre>
+
+<hr>
+
+<h2 id="architecture">Architecture: Bổ Sung Audio Segment Extraction</h2>
+
+<h3 id="flow">Data Flow</h3>
+
+<pre><code>User corrects segment (inline editor)
+        │
+        ▼
+POST /api/correction/segment
+  → Lưu Correction DB (original/corrected text, start/end timestamps, transcript_id)
+  → Correction.transcript_id → Transcript.meeting_id → File.MeetingID → File.Path
+
+        │
+        ▼
+GET /api/corrections/dataset/export
+  → Query corrections + join transcript → meeting → file → audio path
+  → Với mỗi correction có start/end:
+      FFmpeg cut audio: ffmpeg -i input.wav -ss start -to end -c copy segment.wav
+  → Build ZIP với cấu trúc:
+      manifest.json
+      train/
+        meeting-1-correction-5.wav
+        ...
+      dev/
+        ...
+      test/
+        ...
+      train.jsonl   # file_name → corrected_text
+      dev.jsonl
+      test.jsonl
+  → Return ZIP download
+</code></pre>
+
+<h3 id="go-changes">Go Backend Changes</h3>
+
+<table>
+<thead>
+<tr><th>File</th><th>Change</th></tr>
+</thead>
+<tbody>
+<tr><td><code>meeting_handler.go:buildCorrectionDatasetRows</code></td><td>Join File (audio path) qua MeetingID</td></tr>
+<tr><td><code>meeting_handler.go:buildCorrectionDatasetZip</code></td><td>Add FFmpeg audio cut step, AudioFolder layout</td></tr>
+<tr><td>New: FFmpeg wrapper</td><td>Cut segment <code>ffmpeg -i path -ss start -to end -c copy segment.wav</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="ffmpeg">Audio Segment Extraction</h3>
+
+<p><strong>Why FFmpeg in Go rather than Python</strong>:</p>
+<ul>
+  <li>Export là Go endpoint, tránh gọi Python subprocess</li>
+  <li>FFmpeg binary đã available trong Docker container</li>
+  <li><code>exec.Command("ffmpeg", "-i", input, "-ss", start, "-to", end, "-c", "copy", output)</code></li>
+  <li>Stream copy (-c copy) = không re-encode, latency ~10ms/segment</li>
+</ul>
+
+<p>Cần handle edge cases:</p>
+<ul>
+  <li>start/end nullable → skip correction, fallback text-only</li>
+  <li>audio file không tồn tại → skip, log warning</li>
+  <li>segment quá ngắn (&lt;0.3s) → skip hoặc pad</li>
+</ul>
+
+<hr>
+
+<h2 id="roi">ROI Analysis</h2>
+
+<h3 id="data-needs">How Many Samples Needed?</h3>
+
+<table>
+<thead>
+<tr><th>Scenario</th><th>Samples</th><th>Expected WER Improvement</th><th>GPU Time</th><th>Cost (A10G)</th></tr>
+</thead>
+<tbody>
+<tr><td>Domain-specific terms (tên riêng, thuật ngữ)</td><td>200-500</td><td>15-25%</td><td>~2-3h</td><td>~$30-50</td></tr>
+<tr><td>Accent adaptation</td><td>500-1000</td><td>10-20%</td><td>~3-5h</td><td>~$50-80</td></tr>
+<tr><td>General quality boost</td><td>1000-3000</td><td>5-15%</td><td>~5-10h</td><td>~$80-150</td></tr>
+</tbody>
+</table>
+
+<h3 id="current-baseline">Current Baseline</h3>
+<ul>
+  <li>Cohere Transcribe Vietnamese WER: ~9-12% (FLEURS benchmark)</li>
+  <li>Với meeting domain (boardroom, nhiều speaker, overlapping): WER có thể 15-25%</li>
+  <li>Target setelah fine-tune: WER &lt;10% cho meeting domain</li>
+  <li>So sánh: PhoWhisper-large đạt 8.97% N-WER trên Vietnamese ASR benchmark</li>
+</ul>
+
+<h3 id="cost-vs-benefit">Cost vs Benefit</h3>
+
+<table>
+<thead>
+<tr><th>Item</th><th>Cost</th></tr>
+</thead>
+<tbody>
+<tr><td>Dev time audio extraction (Go)</td><td>~3-5 days</td></tr>
+<tr><td>Fine-tuning script adaptation</td><td>~2-3 days</td></tr>
+<tr><td>GPU per fine-tune run</td><td>~$50-150</td></tr>
+<tr><td>Ongoing: scheduled retrain (1x/tuần)</td><td>~$200-600/tháng</td></tr>
+<tr><td><strong>Total initial investment</strong></td><td><strong>~$2,000-3,000</strong></td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="implementation-plan">Implementation Plan</h2>
+
+<h3 id="phase-1">Phase 1: Audio Segment trong Dataset Export</h3>
+<p><em>Effort: 3-5 days</em></p>
+<ul>
+  <li>Join File audio path trong <code>buildCorrectionDatasetRows</code></li>
+  <li>Thêm FFmpeg wrapper: cut segment WAV từ original audio</li>
+  <li>Chuyển ZIP layout từ flat JSONL → AudioFolder (metadata.jsonl + audio files)</li>
+  <li>Test: export dataset, load bằng <code>datasets.load_dataset("audiofolder")</code></li>
+</ul>
+
+<h3 id="phase-2">Phase 2: Fine-Tuning Script</h3>
+<p><em>Effort: 2-3 days</em></p>
+<ul>
+  <li>Adapt <code>txya900619/cohere-transcribe-finetune</code> → <code>scripts/finetune_cohere.py</code></li>
+  <li>Add WER metric (bên cạnh CER)</li>
+  <li>Add Vietnamese text normalization (số, ngày, viết hoa)</li>
+  <li>Docker GPU container: <code>Dockerfile.gpu</code> với torch + transformers</li>
+  <li>Smoke test: fine-tune 5 epochs trên 200 corrections</li>
+</ul>
+
+<h3 id="phase-3">Phase 3: Đưa Vào Production</h3>
+<p><em>Effort: 5-7 days</em></p>
+<ul>
+  <li>Model versioning: lưu checkpoint path → ASR Config DB</li>
+  <li>ASR Config selector: user chọn model (Cohere gốc / fine-tuned v1 / v2...)</li>
+  <li>Auto-retrain trigger: khi correction_count &gt; N (configurable)</li>
+  <li>A/B testing: deploy fine-tuned model cho 10% traffic</li>
+  <li>Scheduled job: weekly retrain</li>
+</ul>
+
+<h3 id="phase-4">Phase 4: Pseudo-Labeling (Optional)</h3>
+<p><em>Effort: 5-7 days</em></p>
+<ul>
+  <li>Dùng LLM (đã có AI provider) để correct ASR hypotheses → pseudo-labels</li>
+  <li>Quality filter: WER giữa ASR và LLM output &lt; 30%</li>
+  <li>Combine user corrections + pseudo-labels → dataset larger</li>
+  <li>Iterative loop: train → evaluate → deploy hoặc discard</li>
+</ul>
+
+<hr>
+
+<h2 id="why-not-finetune">Fine-Tuning Có Thực Sự Tốt Hơn?</h2>
+
+<p><strong>Chưa chắc.</strong> Fine-tuning ASR model (dù là LoRA) có những vấn đề sau:</p>
+
+<table>
+<thead>
+<tr><th>Vấn đề</th><th>Chi tiết</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Catastrophic forgetting</strong></td><td>Model giỏi domain-specific terms nhưng quên benchmark chung. Cần evaluation liên tục.</td></tr>
+<tr><td><strong>Data quality > quantity</strong></td><td>Paper PhoASR (Qualcomm 2026) chứng minh: 469h sạch → WER 8.69% tốt hơn 844h nhiễu → WER 8.97%. Correction data của app chưa chắc đủ sạch.</td></tr>
+<tr><td><strong>Overfitting</strong></td><td>Vài trăm corrections rất dễ overfit, đặc biệt với model 2B tham số.</td></tr>
+<tr><td><strong>Evaluation cost</strong></td><td>Cần ground truth dataset riêng để đo WER trước/sau fine-tune. Chưa có quy trình này.</td></tr>
+<tr><td><strong>Maintenance</strong></td><td>Mỗi lần update base model (Cohere phát hành phiên bản mới) phải fine-tune lại.</td></tr>
+</tbody>
+</table>
+
+<h2 id="alternatives">Phương Pháp Thay Thế — Rẻ Hơn, An Toàn Hơn</h2>
+
+<p>Có nhiều cách cải thiện transcript quality <strong>mà không cần fine-tune model gốc</strong>:</p>
+
+<h3 id="alt-llm">1. LLM Post-Correction (đã có sẵn AI provider)</h3>
+<p>Dùng LLM (đã có trong app) để correct ASR output dựa trên context cuộc họp.
+Không cần GPU, không cần dataset, deploy ngay được.</p>
+<pre><code>Prompt: "Transcript sau từ ASR có lỗi. Hãy sửa dựa trên ngữ cảnh cuộc họp:
+{transcript}
+
+Chỉ sửa lỗi rõ ràng, không thay đổi ý nghĩa."
+</code></pre>
+<ul>
+  <li>Chi phí: ~$0.001/cuộc họp (LLM inference)</li>
+  <li>Hiệu quả: tốt cho named entities, domain terms, formatting</li>
+  <li>Rủi ro: hallucination, thay đổi ý nghĩa — cần confidence threshold</li>
+</ul>
+
+<h3 id="alt-adapter">2. Speaker Adapter / Personality Weights</h3>
+<p>Đúng như user đề cập — có phương pháp thêm <strong>extra adapter weights</strong> cho từng speaker:</p>
+<ul>
+  <li><strong>Speaker-conditioned adapters</strong>: Adapter nhỏ (~1-5M params/speaker) học giọng riêng, không ảnh hưởng model chính</li>
+  <li><strong>Hypernetworks</strong>: Mạng nhỏ sinh ra adapter weights từ speaker embedding</li>
+  <li><strong>Style-Adaptive ASR</strong>: Adapt accent/speaking style qua feature transformation</li>
+  <li>Không catastrophic forgetting, deploy song song nhiều adapter</li>
+</ul>
+<p>Paper tham khảo: <em>Adapt4Me</em> (2026) — VI-LoRA cho incremental personalization, <em>ReHear</em> (2026) — Audio LLM iterative correction loop.</p>
+
+<h3 id="alt-hotwords">3. Custom Vocabulary / Hotwords (đã research)</h3>
+<ul>
+  <li>Gipformer-65M (sherpa-onnx) có sẵn hotwords/contextual biasing</li>
+  <li>Cohere Transcribe: có thể dùng decoder prompt (language + punctuation tokens) để bias output</li>
+  <li>Không cần training, chỉ cần danh sách tên riêng/thuật ngữ</li>
+</ul>
+
+<h3 id="alt-postprocess">4. Post-Processing Rules Engine</h3>
+<ul>
+  <li>Dictionary-based replacement cho tên riêng, địa danh</li>
+  <li>Regex patterns cho số, ngày tháng, đơn vị</li>
+  <li>Đã có <code>postprocess_text()</code> + Tourmii/ViBert — mở rộng thêm domain rules</li>
+</ul>
+
+<h3 id="comparison">So Sánh Các Phương Pháp</h3>
+
+<table>
+<thead>
+<tr><th>Phương pháp</th><th>Chi phí</th><th>Rủi ro</th><th>Hiệu quả domain terms</th><th>Hiệu quả accent</th><th>Deploy speed</th></tr>
+</thead>
+<tbody>
+<tr><td>LLM post-correction</td><td>Thấp</td><td>Thấp</td><td>✅ Cao</td><td>⚠️ Trung bình</td><td>✅ Ngay</td></tr>
+<tr><td>Speaker adapter</td><td>Trung bình</td><td>Thấp</td><td>⚠️ TB</td><td>✅ Cao</td><td>⚠️ Cần train</td></tr>
+<tr><td>Hotwords/contextual biasing</td><td>Rất thấp</td><td>Rất thấp</td><td>✅ Cao</td><td>❌ Không</td><td>✅ Ngay</td></tr>
+<tr><td>Post-processing rules</td><td>Rất thấp</td><td>Rất thấp</td><td>✅ Cao</td><td>❌ Không</td><td>✅ Ngay</td></tr>
+<tr><td>Fine-tune Cohere/PhoWhisper</td><td>Cao ($GPU)</td><td>Cao</td><td>✅ Cao</td><td>✅ Cao</td><td>❌ Chậm</td></tr>
+</tbody>
+</table>
+
+<h2 id="recommendations">Recommendations</h2>
+
+<ol>
+  <li><strong>Làm Phase 1 ngay</strong>: Audio segment extraction là gap duy nhất để có dataset fine-tune hoàn chỉnh. Export base format đã OK, chỉ cần thêm audio.</li>
+  <li><strong>Fine-tune chạy riêng biệt</strong>: Không deploy automatic retrain ngay. Chạy thử nghiệm thủ công 1-2 lần, đo WER improvement, rồi mới auto.</li>
+  <li><strong>Bắt đầu với PhoWhisper-small</strong> (244M) thay vì Cohere Transcribe (2B) vì GPU cost thấp hơn, có tiếng Việt sẵn. Khi domain fine-tune chứng minh hiệu quả mới nâng lên Cohere.</li>
+  <li><strong>Không cần A/B testing phức tạp</strong>: Simple rollout: deploy model mới → compare WER trên ground truth benchmark → rollback nếu WER tăng.</li>
+  <li><strong>Monitor correction count + WER trend</strong>: Dashboard đã có. Thêm alert khi WER spike.</li>
+</ol>
+
+<hr>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://github.com/txya900619/cohere-transcribe-finetune">txya900619/cohere-transcribe-finetune</a> — Fine-tuning Cohere Transcribe community repo</li>
+  <li><a href="https://huggingface.co/CohereLabs/cohere-transcribe-03-2026">CohereLabs/cohere-transcribe-03-2026</a> — Model card, 14 languages including Vietnamese</li>
+  <li><a href="https://arxiv.org/abs/2406.02555">PhoWhisper: Automatic Speech Recognition for Vietnamese</a> — VinAI, fine-tuned Whisper for VI</li>
+  <li><a href="https://huggingface.co/docs/datasets/audio_dataset">HuggingFace Audio Dataset</a> — AudioFolder format docs</li>
+  <li><a href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a> — Previous research (Phase 1-4 plan)</li>
+  <li><a href="../api-contracts.html">API Contracts</a> — Current export endpoint contract</li>
+</ul>
+
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

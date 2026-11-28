@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: ASR Benchmarking - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+        <div class="doc-status-partial"><strong>⚠️ PARTIAL</strong> — Benchmark scripts exist, dataset <code>my_dataset/</code> missing.</div>
+
+<h1 id="asr-benchmarking">ASR Benchmarking — Đo Lường Tiến Độ Nghiên Cứu</h1>
+
+<p><strong>Mục tiêu</strong>: Research toàn diện về benchmarking cho ASR tiếng Việt — metrics, datasets, tools, methodology, và benchmark harness cụ thể cho E-Notebook (dual-model Cohere + Gipformer).</p>
+
+<hr>
+
+<h2 id="overview">1. Tổng Quan</h2>
+<p>Benchmark là cách duy nhất để biết nghiên cứu có tiến độ hay không. Với E-Notebook, cần đo:</p>
+<table>
+<thead><tr><th>Metric</th><th>Đo gì</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><strong>WER</strong> (Word Error Rate)</td><td>Độ chính xác transcript — insertion, deletion, substitution</td><td>P0</td></tr>
+<tr><td><strong>CER</strong> (Character Error Rate)</td><td>Độ chính xác cấp ký tự — quan trọng với tiếng Việt (dấu)</td><td>P0</td></tr>
+<tr><td><strong>RTF</strong> (Real-Time Factor)</td><td>Tốc độ inference — &lt;1 là nhanh hơn real-time</td><td>P1</td></tr>
+<tr><td><strong>Latency</strong> (P50/P95)</td><td>Độ trễ end-to-end — streaming critical</td><td>P1</td></tr>
+<tr><td><strong>DER</strong> (Diarization Error Rate)</td><td>Độ chính xác gán speaker</td><td>P2</td></tr>
+<tr><td><strong>Correction Rate</strong></td><td>% lúc dual-model cần fallback từ Gipformer → Cohere</td><td>P2</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="metrics">2. Core Metrics — Định Nghĩa &amp; Cách Tính</h2>
+
+<h3 id="wer">WER (Word Error Rate)</h3>
+<pre><code>WER = (S + I + D) / N
+</code></pre>
+<p>Trong đó: S = substitutions, I = insertions, D = deletions, N = số từ trong reference.</p>
+<ul>
+  <li><strong>Substitution</strong>: từ sai (VD: "sinh" → "xinh")</li>
+  <li><strong>Insertion</strong>: thêm từ không có trong reference ("tôi là sinh viên năm")</li>
+  <li><strong>Deletion</strong>: thiếu từ ("tôi sinh viên")</li>
+  <li><strong>WER có thể &gt;100%</strong> nếu insertions nhiều</li>
+</ul>
+
+<h4>Vietnamese nuance</h4>
+<ul>
+  <li><strong>Tone errors</strong> (huyền/sắc/hỏi/ngã/nặng) nên được tính riêng — 1 substitution sai dấu ≠ 1 substitution sai hẳn từ</li>
+  <li><strong>TER</strong> (Tone Error Rate): % từ bị sai dấu — metric phụ hữu ích</li>
+  <li><strong>Compound words</strong>: tiếng Việt dùng space-separated syllables. "sinh viên" là 2 tokens nhưng 1 nghĩa. WER cổ điển không phân biệt — có thể dùng BLEU hoặc semantic similarity cho đánh giá bổ sung</li>
+</ul>
+
+<pre><code class="language-python">import jiwer
+
+ref = "sinh viên hôm nay đi học"
+hyp = "sinh viên hôm nay đi học"
+
+out = jiwer.process_words(ref, hyp)
+print(f"WER={out.wer:.3f}, S={out.substitutions}, I={out.insertions}, D={out.deletions}")
+</code></pre>
+
+<h3 id="cer">CER (Character Error Rate)</h3>
+<pre><code>CER = (S_c + I_c + D_c) / N_c
+</code></pre>
+<p>Cấp ký tự — quan trọng cho tiếng Việt vì sai 1 dấu = sai 1-2 ký tự trong 1 từ. CER thường thấp hơn WER. Dùng <code>jiwer.cer()</code>.</p>
+
+<h3 id="rtf">RTF (Real-Time Factor)</h3>
+<pre><code>RTF = Inference_Time / Audio_Duration
+</code></pre>
+<ul>
+  <li>RTF &lt; 1: nhanh hơn real-time</li>
+  <li>RTF = 0.5: xử lý 1 phút audio trong 30 giây</li>
+  <li>Streaming: RTF thường 0.1–0.3 cho edge models, 0.05–0.1 cho server GPU</li>
+</ul>
+
+<h3 id="latency">Latency Metrics</h3>
+<table>
+<thead><tr><th>Metric</th><th>Đo</th><th>Streaming</th><th>Batch</th></tr></thead>
+<tbody>
+<tr><td><strong>TTFW</strong> (Time To First Word)</td><td>Từ speech onset → text hiển thị đầu tiên</td><td>✅</td><td>❌</td></tr>
+<tr><td><strong>E2E Latency</strong></td><td>Speech onset → full transcript visible</td><td>P50/P95</td><td>Total time</td></tr>
+<tr><td><strong>Chunk Latency</strong></td><td>Mỗi chunk audio → text cho chunk đó</td><td>✅</td><td>❌</td></tr>
+<tr><td><strong>P50/P95/P99</strong></td><td>Percentile distribution</td><td>✅</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="datasets">3. Vietnamese ASR Datasets</h2>
+
+<h3 id="dataset-table">Bảng So Sánh</h3>
+<table>
+<thead><tr><th>Dataset</th><th>Hours</th><th>Domain</th><th>License</th><th>Download</th><th>SOTA WER</th></tr></thead>
+<tbody>
+<tr><td><strong>VIVOS</strong></td><td>15</td><td>Read speech</td><td>CC BY-NC-SA 4.0</td><td><a href="https://zenodo.org/records/7068130">Zenodo</a></td><td>2.49% (ChunkFormer)</td></tr>
+<tr><td><strong>Common Voice VI v25</strong></td><td>~1,500 validated</td><td>Read (crowdsourced)</td><td>CC0</td><td><a href="https://huggingface.co/datasets/modelscope/speech_asr_commonvoice_vi_trainsets">HF</a></td><td>5.18% (ChunkFormer)</td></tr>
+<tr><td><strong>VLSP 2020 Task 1</strong></td><td>~250</td><td>Read + spontaneous</td><td>Research</td><td><a href="https://huggingface.co/datasets/doof-ferb/vlsp2020_vinai_100h">HF</a></td><td>12.29% (Zipformer-30M)</td></tr>
+<tr><td><strong>FLEURS VI</strong></td><td>~12</td><td>Read (FLoRes)</td><td>CC-BY-4.0</td><td><code>google/fleurs</code> vi_vn</td><td>~10% (Whisper v3)</td></tr>
+<tr><td><strong>GigaSpeech 2 VI</strong></td><td>~6,000</td><td>YouTube multi-domain</td><td>Research (Apache 2.0 planned)</td><td><a href="https://huggingface.co/datasets/speechcolab/gigaspeech2">HF</a></td><td>6.88% (VietASR-68M)</td></tr>
+<tr><td><strong>Bud500</strong></td><td>~500</td><td>Podcasts, travel</td><td>Apache-2.0</td><td><a href="https://huggingface.co/datasets/linhtran92/viet_bud500">HF</a></td><td>(training only)</td></tr>
+<tr><td><strong>VietSpeech</strong></td><td>~1,100</td><td>Social media</td><td>Apache-2.0 (gated)</td><td><a href="https://huggingface.co/datasets/NhutP/VietSpeech">HF</a></td><td>(training only)</td></tr>
+<tr><td><strong>VietMed</strong></td><td>16 labeled</td><td>Medical</td><td>CC-BY-4.0</td><td><a href="https://huggingface.co/datasets/leduckhai/VietMed">HF</a></td><td>29.6% (XLSR-53)</td></tr>
+<tr><td><strong>ViVoice</strong></td><td>~1,000</td><td>Multi-source cleaned</td><td>CC BY-NC-SA (gated)</td><td><a href="https://huggingface.co/datasets/capleaf/viVoice">HF</a></td><td>(training only)</td></tr>
+<tr><td><strong>VietSuperSpeech</strong></td><td>103 public</td><td>Conversational (vlog)</td><td>MIT</td><td><a href="https://huggingface.co/datasets/thanhnew2001/VietSuperSpeech">HF</a></td><td>(training only)</td></tr>
+</tbody>
+</table>
+
+<h3 id="dataset-gap">Critical Gap: No Vietnamese Meeting Dataset</h3>
+<p><strong>Không có dataset meeting tiếng Việt public nào</strong>. Tất cả datasets hiện tại là:</p>
+<ul>
+  <li>Read speech (VIVOS, Common Voice, FLEURS)</li>
+  <li>Podcast/vlog (Bud500, GigaSpeech 2, VietSuperSpeech)</li>
+  <li>Medical dyadic (VietMed)</li>
+  <li>Call center (INFOR E1)</li>
+</ul>
+<p><strong>Không có</strong> dataset với multi-party meetings (3+ speakers), overlapping speech, turn-taking tự nhiên. Đây là gap lớn nhất cần giải quyết.</p>
+
+<h3 id="dataset-recommend">Recommendation cho E-Notebook</h3>
+<ul>
+  <li><strong>Eval core</strong>: VIVOS + Common Voice VI → benchmark WER cơ bản</li>
+  <li><strong>Conversational</strong>: VietSuperSpeech → gần nhất với use case meeting</li>
+  <li><strong>Custom</strong>: Tạo benchmark từ recordings của chính mình → quan trọng nhất</li>
+  <li><strong>Đóng góp</strong>: Cân nhắc publish Vietnamese meeting benchmark nếu timeline cho phép</li>
+</ul>
+
+<hr>
+
+<h2 id="tools">4. Benchmark Tools</h2>
+
+<h3 id="tool-stack">Python Tool Stack</h3>
+<table>
+<thead><tr><th>Tool</th><th>Cài đặt</th><th>Use case</th></tr></thead>
+<tbody>
+<tr><td><strong>jiwer</strong></td><td><code>pip install jiwer</code></td><td>WER/CER chính, transform pipeline, alignment visualization</td></tr>
+<tr><td><strong>evaluate</strong> (HF)</td><td><code>pip install evaluate</code></td><td>Wrapper quanh jiwer, dùng trong HF ecosystem</td></tr>
+<tr><td><strong>whisperx</strong></td><td><code>pip install whisperx</code></td><td>Word timestamps + forced alignment</td></tr>
+<tr><td><strong>pyannote-metrics</strong></td><td><code>pip install pyannote.metrics</code></td><td>DER calculation cho diarization</td></tr>
+<tr><td><strong>wandb</strong></td><td><code>pip install wandb</code></td><td>Tracking benchmark runs, visualization</td></tr>
+</tbody>
+</table>
+
+<h3 id="recommendation">Khuyến Nghị: jiwer + Custom Pipeline</h3>
+<pre><code class="language-python">import jiwer
+
+# Vietnamese-specific normalization
+vn_normalizer = jiwer.Compose([
+    jiwer.RemoveMultipleSpaces(),
+    jiwer.Strip(),
+    jiwer.ToLowerCase(),
+    # Giữ lại ký tự tiếng Việt
+    jiwer.SubstituteRegex({r'[^\w\sàáảãạâầấẩẫậăằắẳẵặèéẻẽẹêềếểễệđìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]': ' '}),
+    jiwer.ReduceToListOfListOfWords(),
+])
+
+ref = "hôm nay trời đẹp quá"
+hyp = "hôm nay trời đẹp quá"
+
+out = jiwer.process_words(ref, hyp,
+    reference_transform=vn_normalizer,
+    hypothesis_transform=vn_normalizer)
+
+print(f"WER: {out.wer:.2%}")
+print(f"CER: {jiwer.cer(ref, hyp):.2%}")
+print(f"Alignment:\n{jiwer.visualize_alignment(out)}")
+</code></pre>
+
+<hr>
+
+<h2 id="harness">5. Benchmark Harness Cho E-Notebook</h2>
+
+<h3 id="harness-architecture">Architecture</h3>
+<pre><code>data/test_manifest.json   # ground truth: {audio_path, text, metadata}
+         │
+         ▼
+┌─────────────────────────────┐
+│ Benchmark Harness           │
+│ - Load manifest             │
+│ - Run ASR (batch/stream)    │
+│ - Compute WER/CER/latency   │
+│ - Log to wandb              │
+└─────────────────────────────┘
+         │
+         ├── cohere_asr (batch + streaming)
+         ├── gipformer (edge model)
+         └── cohere + gipformer (dual-model)
+</code></pre>
+
+<p><strong>Đã tích hợp bước nền</strong>: mỗi bản sửa ASR trong app hiện tự lưu WER/CER per-correction vào bảng <code>corrections</code>. App cũng đã có <code>scripts/asr_benchmark.py</code> để đánh giá output từ Cohere/Gipformer/dual-ASR bằng WER, CER, latency và RTF từ manifest JSON/JSONL/CSV. DER vẫn là bước riêng vì cần ground-truth diarization label.</p>
+
+<h3 id="harness-manifest">Manifest Format</h3>
+<pre><code class="language-json">{
+  "dataset": "e-notebook-custom",
+  "version": "1.0",
+  "samples": [
+    {
+      "id": "meeting-001-seg-01",
+      "audio_path": "data/meeting-001/seg-01.wav",
+      "text": "theo đó chúng ta sẽ triển khai dự án trong quý hai",
+      "metadata": {
+        "duration_s": 8.5,
+        "speaker": "SPEAKER_01",
+        "domain": "meeting",
+        "noise_level": "low"
+      }
+    }
+  ]
+}
+</code></pre>
+
+<h3 id="harness-core">Core Evaluation Loop</h3>
+<pre><code class="language-python">import json, time, jiwer, wandb
+from pathlib import Path
+from dataclasses import dataclass, asdict
+import pandas as pd
+
+@dataclass
+class Sample:
+    audio_path: str
+    reference: str
+    id: str = ""
+
+@dataclass
+class Result:
+    id: str; reference: str; hypothesis: str
+    wer: float; cer: float; latency_s: float
+    substitutions: int; insertions: int; deletions: int
+
+def load_manifest(path: str) -> list[Sample]:
+    data = json.loads(Path(path).read_text())
+    return [Sample(audio_path=s["audio_path"],
+                   reference=s["text"], id=s["id"])
+            for s in data["samples"]]
+
+def evaluate(model_fn, samples: list[Sample]) -> list[Result]:
+    results = []
+    for s in samples:
+        t0 = time.perf_counter()
+        hypothesis = model_fn(s.audio_path)
+        latency = time.perf_counter() - t0
+
+        out = jiwer.process_words(s.reference, hypothesis)
+        results.append(Result(
+            id=s.id, reference=s.reference, hypothesis=hypothesis,
+            wer=out.wer, cer=jiwer.cer(s.reference, hypothesis),
+            latency_s=latency,
+            substitutions=out.substitutions,
+            insertions=out.insertions, deletions=out.deletions,
+        ))
+    return results
+
+def report(df: pd.DataFrame):
+    print(f"WER: mean={df['wer'].mean()*100:.2f}% "
+          f"median={df['wer'].median()*100:.2f}% "
+          f"P95={df['wer'].quantile(0.95)*100:.2f}%")
+    print(f"CER: {df['cer'].mean()*100:.2f}%")
+    print(f"Latency: mean={df['latency_s'].mean()*1000:.0f}ms "
+          f"P95={df['latency_s'].quantile(0.95)*1000:.0f}ms")
+    # Top 5 worst
+    for _, r in df.nlargest(5, 'wer').iterrows():
+        print(f"  {r['id']}: WER={r['wer']*100:.1f}%")
+        print(f"    Ref: {r['reference']}")
+        print(f"    Hyp: {r['hypothesis']}")
+</code></pre>
+
+<hr>
+
+<h2 id="dual-model">6. Dual-Model Benchmarking Strategy</h2>
+
+<h3 id="dm-scenarios">Các Scenario Cần Đo</h3>
+<table>
+<thead><tr><th>Scenario</th><th>Mô tả</th><th>Metric chính</th></tr></thead>
+<tbody>
+<tr><td><strong>Cohere-only (baseline)</strong></td><td>Batch inference qua Cohere API</td><td>WER, Latency</td></tr>
+<tr><td><strong>Gipformer-only (edge)</strong></td><td>ONNX int8 qua sherpa-onnx</td><td>WER, RTF</td></tr>
+<tr><td><strong>Cohere streaming</strong></td><td>WebSocket streaming</td><td>WER, TTFW, P50/P95</td></tr>
+<tr><td><strong>Dual-model (speculative)</strong></td><td>Gipformer cho interim, Cohere sửa final</td><td>Correction Rate, WER delta</td></tr>
+</tbody>
+</table>
+
+<h3 id="dm-correction">Correction Rate Metric</h3>
+<pre><code class="language-python">def benchmark_dual_model(samples, gipformer_fn, cohere_fn):
+    results = []
+    for s in samples:
+        fast_text = gipformer_fn(s.audio_path)
+        quality_text = cohere_fn(s.audio_path)
+        drift = jiwer.wer(fast_text, quality_text)
+
+        results.append({
+            "id": s.id,
+            "fast_wer": jiwer.wer(s.reference, fast_text),
+            "quality_wer": jiwer.wer(s.reference, quality_text),
+            "drift": drift,  # disagreement between 2 models
+            "needs_correction": drift > 0.10,  # threshold
+        })
+
+    df = pd.DataFrame(results)
+    print(f"Cohere WER: {df['quality_wer'].mean()*100:.2f}%")
+    print(f"Gipformer WER: {df['fast_wer'].mean()*100:.2f}%")
+    print(f"Correction rate: {df['needs_correction'].mean()*100:.1f}%")
+    print(f"Avg drift: {df['drift'].mean()*100:.1f}%")
+    return df
+</code></pre>
+
+<hr>
+
+<h2 id="methodology">7. Benchmark Methodology</h2>
+
+<h3 id="significance">Statistical Significance</h3>
+<pre><code class="language-python">from scipy.stats import chi2
+
+def mcnemar_test(model_a_correct, model_b_correct):
+    """McNemar's test — compare 2 models on same samples.
+    Returns: (chi2_stat, p_value)"""
+    n01 = sum(~model_a_correct & model_b_correct)  # A wrong, B right
+    n10 = sum(model_a_correct & ~model_b_correct)   # A right, B wrong
+    chi2 = (abs(n01 - n10) - 1)**2 / (n01 + n10) if (n01 + n10) > 0 else 0
+    p = 1 - chi2.cdf(chi2, df=1)
+    return chi2, p
+
+# Example
+a_correct = [w == 0 for w in df["model_a_wer"]]
+b_correct = [w == 0 for w in df["model_b_wer"]]
+chi2, p = mcnemar_test(a_correct, b_correct)
+print(f"p={p:.4f} {'significant' if p &lt; 0.05 else 'not significant'}")
+</code></pre>
+
+<h3 id="bootstrap">Confidence Intervals (Bootstrap)</h3>
+<pre><code class="language-python">import numpy as np
+
+def bootstrap_ci(wers, n_iterations=10000, ci=0.95):
+    """Bootstrap confidence interval for mean WER."""
+    means = []
+    for _ in range(n_iterations):
+        sample = np.random.choice(wers, size=len(wers), replace=True)
+        means.append(np.mean(sample))
+    alpha = (1 - ci) / 2
+    return np.percentile(means, [alpha*100, (1-alpha)*100])
+
+ci_low, ci_high = bootstrap_ci(df["wer"])
+print(f"WER: {df['wer'].mean()*100:.2f}% CI: [{ci_low*100:.2f}%, {ci_high*100:.2f}%]")
+</code></pre>
+
+<hr>
+
+<h2 id="diarization">8. Diarization Metrics</h2>
+<p>Diarization Error Rate (DER) = % thời gian speaker assignment sai.</p>
+<ul>
+  <li><strong>Collar tolerance</strong>: typically 0.25s (250ms) — bỏ qua transition errors</li>
+  <li><strong>Components</strong>: False Alarm (non-speech → speech), Miss (speech → non-speech), Confusion (wrong speaker)</li>
+  <li><strong>Purity &amp; Coverage</strong>: đo chất lượng clustering</li>
+</ul>
+
+<pre><code class="language-python">from pyannote.core import Segment, Annotation
+from pyannote.metrics.diarization import DiarizationErrorRate
+
+ref = Annotation()
+ref[Segment(0.0, 3.5)] = "A"
+ref[Segment(3.5, 8.0)] = "B"
+
+hyp = Annotation()
+hyp[Segment(0.2, 4.0)] = "1"
+hyp[Segment(4.0, 7.5)] = "2"
+
+metric = DiarizationErrorRate(collar=0.25)
+der = metric(ref, hyp)
+print(f"DER = {der:.3f}")
+</code></pre>
+
+<hr>
+
+<h2 id="pipeline">9. Benchmark Pipeline Đề Xuất</h2>
+
+<h3 id="pipeline-steps">Các Bước</h3>
+<ol>
+  <li><strong>Collect dataset</strong>: VIVOS + Common Voice VI + custom meeting recordings</li>
+  <li><strong>Format manifest</strong>: JSON với audio_path + text + metadata</li>
+  <li><strong>Run baseline</strong>: Cohere batch (openai/whisper hoặc phowhisper)</li>
+  <li><strong>Run edge model</strong>: Gipformer qua sherpa-onnx</li>
+  <li><strong>Run dual-model</strong>: Simulate speculative decoding pipeline</li>
+  <li><strong>Compute metrics</strong>: WER, CER, RTF, Latency, Correction Rate</li>
+  <li><strong>Statistical test</strong>: So sánh models với McNemar + bootstrap CI</li>
+  <li><strong>Log &amp; visualize</strong>: wandb cho tracking theo thời gian</li>
+</ol>
+
+<h3 id="pipeline-file">File Structure Đề Xuất</h3>
+<pre><code>benchmark/
+├── data/
+│   ├── vivos/          # VIVOS test set
+│   ├── common_voice/   # Common Voice VI test
+│   └── custom/         # Custom meeting recordings
+├── manifests/
+│   ├── vivos.json
+│   ├── common_voice.json
+│   └── custom.json
+├── harness.py          # Core evaluation loop
+├── models.py           # ASR model wrappers
+├── report.py           # W&B logging + charts
+├── results/            # Benchmark results (CSV/JSON)
+└── README.md
+</code></pre>
+
+<hr>
+
+<h2 id="summary">10. Tổng Kết &amp; Next Steps</h2>
+
+<h3 id="summary-action">Actions Cho E-Notebook</h3>
+<table>
+<thead><tr><th>Action</th><th>Priority</th><th>Effort</th></tr></thead>
+<tbody>
+<tr><td>Download VIVOS + Common Voice VI test sets</td><td>P0</td><td>1h</td></tr>
+<tr><td>Viết benchmark harness (<code>scripts/asr_benchmark.py</code>)</td><td>✅ Done</td><td>Đã hỗ trợ JSON/JSONL/CSV, WER/CER/latency/RTF</td></tr>
+<tr><td>Chạy baseline Cohere batch → WER</td><td>P0</td><td>1h</td></tr>
+<tr><td>Record custom meeting test set</td><td>P1</td><td>2h (ghi âm) + 4h (transcribe reference)</td></tr>
+<tr><td>Benchmark Gipformer (sherpa-onnx)</td><td>P1</td><td>4h</td></tr>
+<tr><td>Benchmark dual-model speculative</td><td>P2</td><td>2h</td></tr>
+<tr><td>W&B dashboard setup</td><td>P2</td><td>1h</td></tr>
+</tbody>
+</table>
+
+<p><strong>Tóm lại</strong>: Benchmark là bước P0 để biết research có tiến độ. Harness offline đã có, bước tiếp theo là tạo manifest từ VIVOS/Common Voice hoặc correction dataset, chạy baseline Cohere, rồi so sánh Gipformer/dual-model bằng cùng report.</p>
+
+<hr>
+
+<h2 id="references">11. Tham Khảo</h2>
+<ul>
+  <li><a href="https://github.com/nvidia/NeMo">NVIDIA NeMo ASR benchmarking</a></li>
+  <li><a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">HuggingFace Open ASR Leaderboard</a></li>
+  <li><a href="https://github.com/jitsi/jiwer">jiwer — WER/CER Python library</a></li>
+  <li><a href="https://github.com/pyannote/pyannote-metrics">pyannote-metrics — DER calculation</a></li>
+  <li><a href="https://github.com/khanhld/chunkformer">ChunkFormer benchmarks</a></li>
+  <li><a href="https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h">Zipformer-30M VLSP 2025 winner benchmarks</a></li>
+  <li><a href="https://arxiv.org/abs/2505.21527">VietASR — Interspeech 2025 benchmarks</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch + specialized research skills, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

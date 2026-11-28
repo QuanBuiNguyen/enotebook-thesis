@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Offline Mode & Post-Processing - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-12</span></div>
+        <div class="doc-status-partial"><strong>⚠️ PARTIAL</strong> — Gipformer loaded but only when dual model enabled. Offline Mode (sherpa-onnx) chưa wire.</div>
+
+<div class="alert alert-warning"><strong>⚠️ Disabled</strong> — nom-vn + dragonSwing pipeline implemented but not functional: nom-vn requires transformers<5, dragonSwing uses custom Seq2LabelsModel architecture not auto-mapped in transformers v5. Both incompatible with Cohere ASR's transformers>=5.4. Basic post-processing runs in <code>postprocess_text()</code>. For advanced post-processing, run separate service with transformers v4.</div>
+
+<h1 id="title">Offline Mode Feasibility &amp; Post-Processing Deep Dive</h1>
+
+<p>Kết quả research 2 topics: (1) sherpa-onnx offline mode feasibility khi Cohere API unavailable, (2) nom-vn + dragonSwing cho Vietnamese text post-processing.</p>
+
+<hr>
+
+<h2 id="offline-mode">1. Offline Mode — sherpa-onnx Gipformer</h2>
+
+<h3>Feasibility: RẤT CAO ✅</h3>
+<p>sherpa-onnx được thiết kế chính xác cho offline/edge deployment. Gipformer-65M-Optimized int8 (~70MB) chạy hoàn toàn local trên CPU.</p>
+
+<h3>Cold Start &amp; Model Loading</h3>
+<table>
+<thead><tr><th>Metric</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>Model init (cold start)</strong></td><td>4-5 giây</td><td>ONNX Runtime graph optimization (issue #211)</td></tr>
+<tr><td><strong>Sau warmup</strong></td><td>0.6-1.6 giây</td><td>ORT format: int8 0.6s, fp32 1.6s. Hoặc pass model type từ command line giảm 50%</td></tr>
+<tr><td><strong>First inference (cold)</strong></td><td>~0.46ms encoder</td><td>Sau warmup giảm xuống 0.19ms (PR #766)</td></tr>
+<tr><td><strong>Steady-state inference</strong></td><td>~0.17ms encoder</td><td>Ổn định sau 3 lần warmup</td></tr>
+</tbody>
+</table>
+
+<h3>Memory Usage</h3>
+<table>
+<thead><tr><th>Component</th><th>RAM</th></tr></thead>
+<tbody>
+<tr><td>Gipformer ONNX int8 file</td><td>~70MB</td></tr>
+<tr><td>Runtime (ONNX CPU Arena)</td><td>~150MB (2x file size)</td></tr>
+<tr><td>Python runtime + libs</td><td>~150MB</td></tr>
+<tr><td><strong>Total estimated</strong></td><td><strong>~300-400MB</strong></td></tr>
+</tbody>
+</table>
+
+<h3>CPU Performance</h3>
+<ul>
+  <li>Zipformer models đạt <strong>0.05 RTF</strong> trên iPhone 15 Pro (0.05x realtime)</li>
+  <li>Gipformer (cùng architecture Zipformer Transducer) dự kiến <strong>0.1-0.2 RTF</strong> trên server CPU</li>
+  <li>Khuyến nghị <code>num_threads=4</code> — cao hơn không scale tuyến tính do memory bandwidth bound</li>
+  <li>INT8 quantization: ~2x nhanh hơn FP32, chất lượng giảm không đáng kể</li>
+</ul>
+
+<h3>Độc lập Internet</h3>
+<ul>
+  <li><strong>Sau khi download model lần đầu</strong> (~70MB ONNX int8), không cần internet</li>
+  <li>sherpa-onnx không gọi bất kỳ API nào khi inference</li>
+  <li>Gipformer serve.py (port 8910) chạy local HTTP server — hoàn toàn offline</li>
+</ul>
+
+<h3>Fallback Architecture (Cohere → Gipformer)</h3>
+<pre><code>Go Backend
+  │
+  ├── Health check → /api/system/stt/health (Cohere /health)
+  │
+  ├── [Online]  → Cohere ASR (cloud, chất lượng cao)
+  │
+  └── [Offline] → Gipformer serve.py (local, port 8911)
+                    └── POST /transcribe (HTTP REST, giống Cohere)
+                          └── UI badge: "Offline mode (edge ASR)"
+</code></pre>
+
+<h3>Auto-switch Logic</h3>
+<pre><code class="language-go">// Go backend pseudo-code
+func selectASRBackend() string {
+    if healthCheck("http://cohere-asr:2001/health") {
+        return "cohere"
+    }
+    log.Warn("Cohere unavailable, falling back to offline Gipformer")
+    return "gipformer"
+}
+</code></pre>
+
+<h3>Rủi Ro &amp; Mitigation</h3>
+<table>
+<thead><tr><th>Rủi ro</th><th>Mức</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Cold start 4-5s khi chuyển offline</td><td>Thấp</td><td>Pre-warm Gipformer model ở background khi service start; hoặc ORT format giảm còn 0.6s</td></tr>
+<tr><td>Quality giảm khi dùng Gipformer thay Cohere</td><td>Trung bình</td><td>Gipformer #1 9/12 VI benchmarks, 4.12% VIVOS — vẫn rất tốt. Hiển thị "offline mode" cho user biết</td></tr>
+<tr><td>Thêm 1 service cần quản lý</td><td>Thấp</td><td>Gipformer serve.py = 1 file Python, thêm vào Docker compose như Cohere service</td></tr>
+</tbody>
+</table>
+
+<h3>Integration Effort: 1-2 ngày</h3>
+<ol>
+  <li>Thêm Gipformer serve.py vào Docker compose / Windows launcher</li>
+  <li>Go backend thêm route /api/system/stt/gipformer/*</li>
+  <li>Health check logic + auto-switch trong Go</li>
+  <li>UI show/hide offline badge</li>
+</ol>
+
+<hr>
+
+<h2 id="nom-vn">2. nom-vn — Vietnamese Text Post-Processing</h2>
+
+<h3>Tổng Quan</h3>
+<table>
+<thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead>
+<tbody>
+<tr><td><strong>Package</strong></td><td><code>nom-vn</code> v0.2.37 (May 2026)</td></tr>
+<tr><td><strong>Tác giả</strong></td><td>Neural Research Lab (nrl-ai)</td></tr>
+<tr><td><strong>License</strong></td><td>Apache 2.0</td></tr>
+<tr><td><strong>GitHub</strong></td><td>github.com/nrl-ai/nom-vn</td></tr>
+<tr><td><strong>PyPI</strong></td><td>nom-vn 0.2.37</td></tr>
+<tr><td><strong>Python</strong></td><td>≥ 3.10</td></tr>
+</tbody>
+</table>
+
+<h3>Tính năng xử lý text</h3>
+<table>
+<thead><tr><th>Module</th><th>Chức năng</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>nom.text.normalize</code></td><td>NFC normalize, whitespace cleanup</td><td>✅ Zero dep</td></tr>
+<tr><td><code>nom.text.fix_diacritics</code></td><td>Khôi phục dấu tiếng Việt (3 tiers)</td><td>✅ Core zero dep, HF models optional</td></tr>
+<tr><td><code>nom.text.word_tokenize</code></td><td>Word segmentation</td><td>✅ Zero dep</td></tr>
+<tr><td><code>nom.text.sent_tokenize</code></td><td>Sentence segmentation VN-aware</td><td>✅ Zero dep</td></tr>
+<tr><td><code>nom.text.noise</code></td><td>Noise generator (train data)</td><td>✅</td></tr>
+<tr><td><code>nom.chunking</code></td><td>Document chunking VN-aware</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<h3>Diacritic Restoration Models — So Sánh</h3>
+<table>
+<thead><tr><th>Model</th><th>Params</th><th>Formal</th><th>Business</th><th>Conv</th><th>Literary</th><th>Latency (GPU)</th><th>License</th></tr></thead>
+<tbody>
+<tr><td><strong>nrl-ai/vn-spell-correction-base</strong> (khuyến nghị)</td><td>ViT5 220M</td><td>~98%</td><td>~96%</td><td>~94%</td><td>~90%</td><td>~150ms</td><td>Apache 2.0</td></tr>
+<tr><td><strong>nrl-ai/vn-diacritic-vit5-base</strong></td><td>ViT5 220M</td><td><strong>99.52%</strong></td><td>96.14%</td><td>94.16%</td><td>89.97%</td><td>~150ms</td><td>Apache 2.0</td></tr>
+<tr><td><strong>nrl-ai/vn-diacritic-small</strong></td><td>BARTpho 115M</td><td>91.51%</td><td>94.44%</td><td>90.68%</td><td>86.33%</td><td>~50ms</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Toshiiiii1/Vietnamese_diacritics_restoration_5th</strong></td><td>T5</td><td>97.81%</td><td>-</td><td>-</td><td>-</td><td>~150ms</td><td>⚠️ CC-BY-NC</td></tr>
+</tbody>
+</table>
+
+<h3>Khuyến Nghị: nrl-ai/vn-spell-correction-base</h3>
+<p>Đây là model mặc định khuyến nghị của nom-vn. Lý do:</p>
+<ul>
+  <li><strong>Siêu tập của diacritic restoration</strong> — sửa đồng thời dấu câu + lỗi chính tả + lỗi OCR + lỗi gõ Telex</li>
+  <li>Trên OOD 150 câu thực tế: 79.62% word accuracy — vượt Toshiiiii1 (77.40%) +2.22pp</li>
+  <li>Cùng API với diacritic-only — dễ đổi qua lại</li>
+  <li>Apache 2.0 — không lo licensing</li>
+</ul>
+
+<h3>Code Example</h3>
+<pre><code class="language-python"># pip install "nom-vn[diacritic-hf]"
+from nom.text import fix_diacritics, normalize
+from nom.text.diacritic_models import HFDiacriticModel
+
+# Bước 1: normalize cơ bản
+text = normalize("hợp  đồng  số  02")   # "hợp đồng số 02"
+
+# Bước 2: khôi phục dấu + sửa chính tả (nên làm cuối)
+speller = HFDiacriticModel(model_id="nrl-ai/vn-spell-correction-base")
+out = fix_diacritics("Toi yu Vit Nam, dat nuoc tuyet voi", model=speller)
+# 'Tôi yêu Việt Nam, đất nước tuyệt vời'
+
+# Batch (nhanh hơn 7.6x trên GPU)
+out = speller.predict_batch(sentences, batch_size=16)
+</code></pre>
+
+<hr>
+
+<h2 id="dragonswing">3. dragonSwing/xlm-roberta-capu — Punctuation &amp; Capitalization</h2>
+
+<h3>Tổng Quan</h3>
+<table>
+<thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead>
+<tbody>
+<tr><td><strong>Model</strong></td><td><code>dragonSwing/xlm-roberta-capu</code></td></tr>
+<tr><td><strong>Framework</strong></td><td>XLM-RoBERTa (transformers token classification)</td></tr>
+<tr><td><strong>Training data</strong></td><td>OSCAR-2109, 5.6M tiếng Việt</td></tr>
+<tr><td><strong>Last update</strong></td><td>Aug 6, 2025</td></tr>
+<tr><td><strong>License</strong></td><td>CC-BY-SA-4.0</td></tr>
+</tbody>
+</table>
+
+<h3>Accuracy</h3>
+<table>
+<thead><tr><th>Label</th><th>Precision</th><th>Recall</th><th>F1</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>Upper</strong></td><td>0.89</td><td>0.90</td><td><strong>0.89</strong></td><td>Viết hoa đầu câu</td></tr>
+<tr><td><strong>Complex-Upper</strong></td><td>0.93</td><td>0.83</td><td><strong>0.88</strong></td><td>Tên riêng phức tạp (YouTube, MobiFone)</td></tr>
+<tr><td><strong>.</strong></td><td>0.81</td><td>0.84</td><td><strong>0.82</strong></td><td>Dấu chấm</td></tr>
+<tr><td><strong>,</strong></td><td>0.69</td><td>0.75</td><td><strong>0.72</strong></td><td>Dấu phẩy — accuracy thấp nhất</td></tr>
+<tr><td><strong>:</strong></td><td>0.76</td><td>0.60</td><td><strong>0.67</strong></td><td>Dấu hai chấm</td></tr>
+<tr><td><strong>?</strong></td><td>0.82</td><td>0.75</td><td><strong>0.78</strong></td><td>Dấu hỏi</td></tr>
+<tr><td><strong>none</strong></td><td>0.99</td><td>0.99</td><td><strong>0.99</strong></td><td>Không có punctuation</td></tr>
+</tbody>
+</table>
+
+<h3>Hạn chế</h3>
+<ul>
+  <li><strong>Không khôi phục dấu tiếng Việt</strong> — chỉ làm punctuation + capitalization</li>
+  <li><strong>Dấu phẩy accuracy thấp</strong> (F1=0.72) — do training trên product reviews (câu ngắn, ít dấu phẩy)</li>
+  <li><strong>3 năm tuổi</strong> — last update Aug 2025, không rõ còn maintenance không</li>
+  <li><strong>Domain shift</strong> — training trên product reviews, inference trên meeting transcript</li>
+  <li><strong>Transformers dependency</strong> — nặng (~2GB với torch)</li>
+</ul>
+
+<hr>
+
+<h2 id="pipeline">4. Pipeline Đề Xuất</h2>
+
+<h3>Layer 1: Text Normalization (nom-vn core, zero dep)</h3>
+<pre><code class="language-python">from nom.text import normalize
+text = normalize(asr_output)  # NFC, whitespace, lowercase normalization
+</code></pre>
+
+<h3>Layer 2: Diacritic + Spell Correction (nom-vn HF)</h3>
+<pre><code class="language-python">from nom.text.diacritic_models import HFDiacriticModel
+corrector = HFDiacriticModel(model_id="nrl-ai/vn-spell-correction-base")
+text = corrector(text)  # Sửa dấu + lỗi chính tả + OCR
+</code></pre>
+
+<h3>Layer 3: Punctuation + Capitalization (dragonSwing, conditional)</h3>
+<pre><code class="language-python">from transformers import pipeline
+capu = pipeline("token-classification", model="dragonSwing/xlm-roberta-capu")
+text = restore_punc_cap(text, capu)  # Thêm . , : ? và viết hoa
+</code></pre>
+
+<h3>So Sánh Với Pipeline Cũ</h3>
+<table>
+<thead><tr><th>Stage</th><th>Trước</th><th>Sau</th></tr></thead>
+<tbody>
+<tr><td><strong>Normalize</strong></td><td>Custom regex (yếu)</td><td>nom.text.normalize (NFC chuẩn)</td></tr>
+<tr><td><strong>Diacritic</strong></td><td>Không có → raw ASR output thiếu dấu</td><td>nrl-ai/vn-spell-correction-base (SOTA 79-98%)</td></tr>
+<tr><td><strong>Punctuation</strong></td><td>Rule-based / LLM</td><td>dragonSwing + LLM fallback</td></tr>
+<tr><td><strong>Capitalization</strong></td><td>Rule-based</td><td>dragonSwing (F1=0.89) + LLM fallback</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="ref">5. Tham Khảo</h2>
+<ul>
+  <li><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx (GitHub) — 12K stars</a></li>
+  <li><a href="https://nom-vn.nrl.ai/">nom-vn Documentation</a></li>
+  <li><a href="https://github.com/nrl-ai/nom-vn">nom-vn (GitHub)</a></li>
+  <li><a href="https://huggingface.co/nrl-ai/vn-spell-correction-base">nrl-ai/vn-spell-correction-base (HF)</a></li>
+  <li><a href="https://huggingface.co/dragonSwing/xlm-roberta-capu">dragonSwing/xlm-roberta-capu (HF)</a></li>
+  <li><a href="https://arxiv.org/abs/2207.01312">Vietnamese Capitalization &amp; Punctuation Recovery (arXiv 2022)</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

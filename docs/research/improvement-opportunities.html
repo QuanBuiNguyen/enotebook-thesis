@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: System Improvement Opportunities - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a>
+<a class="nav-link" href="correction-dataset-export.html">Correction Dataset Export</a>
+<a class="nav-link" href="improvement-opportunities.html">Improvement Opportunities</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-07-25</span></div>
+        <div class="doc-status-not-implemented"><strong>📋 RESEARCH</strong> — Tổng hợp cơ hội cải tiến hệ thống, chưa implement.</div>
+
+<h1 id="improvement-opportunities">System Improvement Opportunities</h1>
+
+<p>Tổng hợp từ codebase audit + research các hướng cải tiến.
+Sắp xếp theo <strong>impact / effort</strong>.</p>
+
+<hr>
+
+<h2 id="quick-wins">NHÓM 1: FREE / EASY WINS (0-2 ngày)</h2>
+
+<p>Không thay đổi kiến trúc, chỉ tuning config. An toàn, deploy ngay.</p>
+
+<h3 id="1.1">1.1 Cohere FP32 → FP16 (tiết kiệm 4GB VRAM)</h3>
+
+<table>
+<thead>
+<tr><th>File</th><th>Dòng</th><th>Hiện tại</th><th>Sửa thành</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cohere_asr/cohere_backend.py</code></td><td>177</td><td><code>torch_dtype=torch.float32</code></td><td><code>torch.float16</code></td></tr>
+</tbody>
+</table>
+<ul>
+  <li><strong>Tác dụng</strong>: Model 2B FP32 = ~8GB → FP16 = ~4GB. Giảm 50% VRAM.</li>
+  <li><strong>Rủi ro</strong>: Coherent Transcribe suy hao không đáng kể (thường &lt;0.1% WER).</li>
+  <li><strong>Bonus</strong>: Mở đường dùng FlashAttention-2 (yêu cầu fp16/bf16).</li>
+</ul>
+
+<h3 id="1.2">1.2 FlashAttention-2 (free 1.5-2× speedup)</h3>
+<ul>
+  <li><strong>Sửa</strong>: Thêm <code>attn_implementation="flash_attention_2"</code> vào <code>from_pretrained()</code>.</li>
+  <li><strong>Tác dụng</strong>: Tăng throughput ASR 1.5-2×, giảm latency chunk processing.</li>
+  <li><strong>Yêu cầu</strong>: torch &gt;= 2.2, CUDA &gt;= 11.8, GPU Turing+ (RTX 4090 OK).</li>
+</ul>
+
+<h3 id="1.3">1.3 Tăng max_concurrent session</h3>
+<table>
+<thead>
+<tr><th>File</th><th>Dòng</th><th>Hiện tại</th><th>Sửa thành</th></tr>
+</thead>
+<tbody>
+<tr><td><code>server/session_manager.py</code></td><td>92</td><td><code>max_concurrent=4</code></td><td><code>max_concurrent=8</code> (hoặc cao hơn tuỳ VRAM)</td></tr>
+</tbody>
+</table>
+<ul>
+  <li><strong>Tác dụng</strong>: Cho phép nhiều WebSocket session song song hơn.</li>
+  <li><strong>Với FP16 + FA2</strong>: 8 session vẫn dư VRAM.</li>
+</ul>
+
+<h3 id="1.4">1.4 ASR config cache (giảm DB reads)</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: <code>getAsrConfig()</code> gọi DB mỗi lần file/WS transcription.</li>
+  <li><strong>Sửa</strong>: Thêm in-memory cache (map[userID]config) với TTL 5 phút.</li>
+  <li><strong>Tác dụng</strong>: Giảm latency khởi tạo transcription ~5-10ms.</li>
+</ul>
+
+<h3 id="1.5">1.5 Diarization model singleton</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: File transcription path load diarization model mỗi lần (gọi <code>load_model()</code> từ trong <code>process_transcription_task</code>).</li>
+  <li><strong>Sửa</strong>: Dùng <code>diarization_processor</code> global (đã có) thay vì tạo instance mới.</li>
+  <li><strong>Tác dụng</strong>: Tiết kiệm ~1-2GB VRAM + ~3s thời gian load.</li>
+</ul>
+
+<hr>
+
+<h2 id="medium">NHÓM 2: MEDIUM EFFORT (2-5 ngày)</h2>
+
+<h3 id="2.1">2.1 LLM Post-Correction cho Transcript</h3>
+<ul>
+  <li><strong>Cách</strong>: Sau khi ASR trả về transcript, gửi qua LLM (AI provider đã có trong app) để correct.</li>
+  <li><strong>Prompt</strong>: Cho LLM transcript + context cuộc họp, yêu cầu sửa lỗi rõ ràng.</li>
+  <li><strong>Rủi ro</strong>: Hallucination — LLM sửa cả câu đúng. Cần mitigation:
+    <ul>
+      <li>Confidence threshold: chỉ nhận correction nếu LLM confidence &gt; 0.8</li>
+      <li>WER-prompting: yêu cầu LLM tính WER trước rồi mới sửa (LESS paper)</li>
+      <li>Chỉ sửa named entities, không sửa cấu trúc câu</li>
+    </ul>
+  </li>
+  <li><strong>Cost</strong>: ~$0.001/cuộc họp (LLM inference). Rẻ hơn fine-tune rất nhiều.</li>
+  <li><strong>Impact</strong>: 5-15% relative WER reduction.</li>
+  <li><strong>Paper</strong>: LESS (arXiv:2506.04586), ReHear (arXiv:2602.18721)</li>
+</ul>
+
+<h3 id="2.2">2.2 Worker Pool mở rộng</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: File transcription chỉ có <strong>1 worker</strong> (<code>transcription_worker</code> async task). Khi nhiều file upload cùng lúc, xếp hàng đợi.</li>
+  <li><strong>Sửa</strong>: Tăng lên 2-3 workers, hoặc dùng ThreadPoolExecutor với số threads configurable.</li>
+  <li><strong>Lưu ý</strong>: Cần GPU semaphore (đã có trong session_manager.py) để tránh OOM.</li>
+</ul>
+
+<h3 id="2.3">2.3 Cold Start Optimization</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: Docker start mất ~15-30s vì download model weights + load vào GPU.</li>
+  <li><strong>Cải tiến</strong>:
+    <ul>
+      <li>Pre-download models trong Docker build (đã làm 1 phần)</li>
+      <li>Lazy load: load ASR model first (critical path), diarization + Gipformer load sau</li>
+      <li>Health check endpoint trả về "not ready" nếu models chưa load xong</li>
+      <li>Graceful degradation: nếu chưa load xong, dùng dual model (chạy Gipformer CPU)</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="2.4">2.4 Noise Suppression Pipeline</h3>
+<ul>
+  <li><strong>Cách</strong>: Thêm <code>noisereduce</code> hoặc <code>DeepFilterNet</code> vào preprocessing pipeline.</li>
+  <li><strong>Vị trí</strong>: Trong <code>process_transcription_task</code>, sau khi load audio.</li>
+  <li><strong>Tác dụng</strong>: Giảm WER đáng kể cho audio có tạp âm (quán cafe, văn phòng ồn).</li>
+  <li><strong>Tool</strong>: <code>noisereduce</code> (PyTorch GPU support), Silero VAD.</li>
+</ul>
+
+<hr>
+
+<h2 id="high-effort">NHÓM 3: HIGH EFFORT (5-10 ngày)</h2>
+
+<h3 id="3.1">3.1 Speaker Identification</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: Diarization hiện tại chỉ gán "Speaker_1", "Speaker_2". Không biết ai đang nói.</li>
+  <li><strong>Cách</strong>:
+    <ol>
+      <li>Dùng 3D-Speaker-Toolkit hoặc WeSpeaker để extract speaker embeddings</li>
+      <li>Enroll speaker: user nói tên → lưu embedding → gán label</li>
+      <li>Match diarized segments với enrolled speakers bằng cosine similarity</li>
+      <li>Tích hợp với speaker memory (đã có ChromaDB)</li>
+    </ol>
+  </li>
+  <li><strong>Tool</strong>: 3D-Speaker-Toolkit (ECAPA-TDNN, CAM++), WeSpeaker, FAISS</li>
+  <li><strong>Impact</strong>: UX improvement lớn — transcript hiện tên người thay vì "Speaker_1".</li>
+</ul>
+
+<h3 id="3.2">3.2 Virtual Scrolling cho Transcript Dài</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: Meeting dài 1h → transcript có thể 2000+ segments → DOM render chậm.</li>
+  <li><strong>Cách</strong>: Chuyển từ render toàn bộ segments sang virtual scrolling (chỉ render segments trong viewport).</li>
+  <li><strong>Tool</strong>: HTMX <code>hx-trigger="revealed"</code> + lazy load, hoặc clusterize.js.</li>
+</ul>
+
+<h3 id="3.3">3.3 Transcription WebSocket Resilience</h3>
+<ul>
+  <li><strong>Vấn đề</strong>: WebSocket giữa Go ↔ Python không có reconnect logic. Nếu Python crash, user mất toàn bộ transcript.</li>
+  <li><strong>Cải tiến</strong>:
+    <ul>
+      <li>Auto-reconnect với exponential backoff</li>
+      <li>Buffer audio chunks trong Go khi Python offline</li>
+      <li>Resume transcription từ chunk cuối cùng đã process</li>
+      <li>Thông báo cho user nếu connection bị gián đoạn</li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+
+<h2 id="long-term">NHÓM 4: LONG TERM (10+ ngày)</h2>
+
+<h3 id="4.1">4.1 Streaming Sortformer cho Diarization</h3>
+<ul>
+  <li>NVIDIA Streaming Sortformer: frame-level online EEND, DER 12.11% CALLHOME</li>
+  <li>Overlap-aware (pyannote hiện tại không xử lý overlap tốt)</li>
+  <li>Yêu cầu: NeMo / Triton, NVIDIA GPU</li>
+</ul>
+
+<h3 id="4.2">4.2 TensorRT / vLLM cho ASR Inference</h3>
+<ul>
+  <li>TensorRT-LLM: 2-3× throughput, ~60% memory reduction</li>
+  <li>vLLM: continuous batching, RTFx ~35 trên H100</li>
+  <li>Phù hợp khi scale lên nhiều user</li>
+</ul>
+
+<h3 id="4.3">4.3 Multi-Mic Beamforming</h3>
+<ul>
+  <li>Nếu có nhiều micro: SpeechBrain beamforming (MVDR, Delay-and-Sum)</li>
+  <li>Tăng SNR, giảm WER trong môi trường ồn</li>
+  <li>Yêu cầu: biết geometry của microphone array</li>
+</ul>
+
+<hr>
+
+<h2 id="priority-matrix">Priority Matrix</h2>
+
+<table>
+<thead>
+<tr><th>#</th><th>Cải tiến</th><th>Impact</th><th>Effort</th><th>Risk</th><th>Khuyến nghị</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>FP16 + FlashAttention-2</td><td>🔥 Cao</td><td>⚡ 1h</td><td>Thấp</td><td><strong>Làm ngay</strong></td></tr>
+<tr><td>2</td><td>Diarization model singleton</td><td>🔥 Cao</td><td>⚡ 2h</td><td>Thấp</td><td><strong>Làm ngay</strong></td></tr>
+<tr><td>3</td><td>Tăng max_concurrent + worker pool</td><td>🔥 Cao</td><td>⚡ 1h</td><td>Thấp</td><td><strong>Làm ngay</strong></td></tr>
+<tr><td>4</td><td>ASR config cache</td><td>📈 Trung bình</td><td>⚡ 2h</td><td>Thấp</td><td><strong>Làm ngay</strong></td></tr>
+<tr><td>5</td><td>LLM post-correction</td><td>🔥 Cao</td><td>📅 2-3 ngày</td><td>Trung bình</td><td>Kế tiếp</td></tr>
+<tr><td>6</td><td>Noise suppression</td><td>📈 Trung bình</td><td>📅 2-3 ngày</td><td>Thấp</td><td>Kế tiếp</td></tr>
+<tr><td>7</td><td>Cold start optimization</td><td>📈 Trung bình</td><td>📅 2-3 ngày</td><td>Thấp</td><td>Kế tiếp</td></tr>
+<tr><td>8</td><td>Speaker identification</td><td>🔥 Cao (UX)</td><td>📅 5-7 ngày</td><td>Trung bình</td><td>Sau</td></tr>
+<tr><td>9</td><td>Virtual scrolling</td><td>📈 Trung bình</td><td>📅 2-3 ngày</td><td>Thấp</td><td>Sau</td></tr>
+<tr><td>10</td><td>WebSocket resilience</td><td>🔥 Cao</td><td>📅 3-5 ngày</td><td>Trung bình</td><td>Sau</td></tr>
+<tr><td>11</td><td>Streaming Sortformer</td><td>🔥 Cao</td><td>🗓️ 2-4 tuần</td><td>Cao</td><td>Dài hạn</td></tr>
+<tr><td>12</td><td>TensorRT / vLLM</td><td>🔥 Cao</td><td>🗓️ 2-4 tuần</td><td>Cao</td><td>Dài hạn</td></tr>
+<tr><td>13</td><td>Multi-mic beamforming</td><td>📈 Trung bình</td><td>🗓️ 1-2 tuần</td><td>Trung bình</td><td>Khi có hardware</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="quick-calculations">Tác động Cụ Thể</h2>
+
+<h3 id="vram-calculation">VRAM Hiện Tại vs Sau Tối Ưu</h3>
+
+<table>
+<thead>
+<tr><th>Model</th><th>Hiện tại (FP32)</th><th>Sau (FP16 + singleton)</th></tr>
+</thead>
+<tbody>
+<tr><td>Cohere Transcribe 2B</td><td>~8 GB</td><td>~4 GB</td></tr>
+<tr><td>pyannote diarization</td><td>~2 GB</td><td>~2 GB (shared)</td></tr>
+<tr><td>Post-process models</td><td>~0.5 GB</td><td>~0.5 GB</td></tr>
+<tr><td>CUDA overhead + buffers</td><td>~2 GB</td><td>~1 GB</td></tr>
+<tr><td><strong>Tổng</strong></td><td><strong>~12.5 GB</strong></td><td><strong>~7.5 GB</strong></td></tr>
+</tbody>
+</table>
+<p>→ Với RTX 4090 (24GB), còn dư ~16.5 GB cho processing buffers và nhiều session.</p>
+
+<h3 id="latency-impact">Latency Impact</h3>
+
+<table>
+<thead>
+<tr><th>Cải tiến</th><th>Ước tính giảm latency</th></tr>
+</thead>
+<tbody>
+<tr><td>FP16 + FlashAttention-2</td><td>P95 chunk process: ~380ms → ~200-250ms</td></tr>
+<tr><td>ASR config cache</td><td>File transcription init: ~10ms → ~0.5ms</td></tr>
+<tr><td>Diarization singleton</td><td>File transcription init: ~3s → ~0s (đã loaded)</td></tr>
+<tr><td>LLM post-correction</td><td>Thêm ~50-200ms cho offline pass (không ảnh hưởng streaming)</td></tr>
+</tbody>
+</table>
+
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

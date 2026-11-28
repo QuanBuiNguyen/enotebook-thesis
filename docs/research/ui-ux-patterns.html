@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: UI/UX Patterns - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-07-25</span></div>
+
+<h1 id="ui-ux-patterns">UI/UX Patterns — Research &amp; Recommendations cho E-Notebook</h1>
+
+<p><strong>Mục tiêu</strong>: Khảo sát UI/UX patterns tốt nhất 2025-2026 từ ứng dụng ghi chú cuộc họp (Otter.ai, Granola, Fireflies, Fathom, Read.ai) và admin dashboard hiện đại (shadcn/ui, Tailwind v4, glassmorphism templates). Áp dụng cho E-Notebook — ứng dụng ghi chú họp cho doanh nghiệp Việt Nam.</p>
+
+<hr>
+
+<h2 id="toc">Mục Lục</h2>
+<ol>
+  <li><a href="#current-trends">Current Design Trends 2026</a></li>
+  <li><a href="#dashboard-layout">Admin Dashboard Layout Patterns</a></li>
+  <li><a href="#sidebar-nav">Sidebar &amp; Navigation Patterns</a></li>
+  <li><a href="#data-table">Data Table UX</a></li>
+  <li><a href="#card-stats">Card &amp; Stats Design Patterns</a></li>
+  <li><a href="#form-design">Form Design Patterns</a></li>
+  <li><a href="#button-actions">Button &amp; Action Patterns</a></li>
+  <li><a href="#transcript-display">Transcript Display Patterns</a></li>
+  <li><a href="#speaker-viz">Speaker-Based Visualization</a></li>
+  <li><a href="#audio-sync">Audio Player + Transcript Sync</a></li>
+  <li><a href="#review">Transcript Review &amp; Correction</a></li>
+  <li><a href="#dashboard">Dashboard &amp; Analytics</a></li>
+  <li><a href="#meeting-recorder">Meeting Recorder UX</a></li>
+  <li><a href="#theming">Dark/Light Mode &amp; Responsive</a></li>
+  <li><a href="#animation">Animation &amp; Micro-Interaction Patterns</a></li>
+  <li><a href="#accessibility">Accessibility Patterns</a></li>
+  <li><a href="#frontend">Frontend Tech Stack</a></li>
+  <li><a href="#comparison">So Sánh UX Với Đối Thủ</a></li>
+  <li><a href="#recommendations">Tổng Hợp Khuyến Nghị</a></li>
+</ol>
+
+<hr>
+
+<h2 id="current-trends">1. Current Design Trends 2026</h2>
+
+<h3>1.1 Glassmorphism</h3>
+<p>Frosted-glass effect phục hồi mạnh 2025-2026, đặc biệt admin dashboard. Cốt lõi: <code>backdrop-blur</code> + semi-transparent background + soft border + vibrant gradient underneath.</p>
+
+<table>
+<thead>
+<tr><th>Element</th><th>CSS Pattern</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Card nền</td><td><code>bg-white/80 backdrop-blur-xl border border-white/20</code></td><td>Xuyên thấu background gradient</td></tr>
+<tr><td>Sidebar</td><td><code>bg-slate-900/90 backdrop-blur-md</code></td><td>Vision Pro aesthetic</td></tr>
+<tr><td>Modal/Dialog</td><td><code>bg-white/90 backdrop-blur-2xl</code></td><td>Depth layering</td></tr>
+<tr><td>Header</td><td><code>bg-white/70 backdrop-blur-sm</code></td><td>Sticky header trong suốt</td></tr>
+</tbody>
+</table>
+
+<p><strong>Nguồn</strong>: FlyonUI guide, Glassmorp template (Tailwind CSS admin), Soft UI Dashboard (Creative Tim), Apple Vision Pro design language.</p>
+
+<h3>1.2 Mesh Gradients</h3>
+<p>Gradient phức tạp nhiều điểm dừng màu (3-5 color stops) thay vì linear 2 màu đơn giản. Thường dùng làm background cho glass cards.</p>
+<pre><code>background: radial-gradient(ellipse at 20% 50%, #0ea5e9 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 20%, #3b82f6 0%, transparent 50%),
+            radial-gradient(ellipse at 50% 80%, #06b6d4 0%, transparent 50%);
+</code></pre>
+
+<h3>1.3 Neobrutalism Elements</h3>
+<p>Đối trọng với glassmorphism: border đen dày, shadow không offset, màu sắc tươi. Phù hợp cho actions nhấn mạnh (delete button, confirm dialog).</p>
+
+<h3>1.4 Large Typography + Dense Data</h3>
+<p>Heading chữ to (2-3rem), data points nhỏ gọn. Font-weight 800 cho heading, 400-500 cho body. Kết hợp sans (Inter) + mono (JetBrains Mono) cho tech feel.</p>
+
+<h3>1.5 Micro-interactions</h3>
+<p>Hover scale(1.02), active press scale(0.98), loading skeleton với shimmer, page transition fade+slide. Framer Motion dominant trong React ecosystem.</p>
+
+<hr>
+
+<h2 id="dashboard-layout">2. Admin Dashboard Layout Patterns</h2>
+
+<h3>2.1 Sidebar Layout (chuẩn cho E-Notebook)</h3>
+<p><strong>Nguồn</strong>: shadcn/ui Sidebar component, Tailwind CSS docs site layout, Glassmorp template.</p>
+
+<table>
+<thead>
+<tr><th>Region</th><th>Mô tả</th><th>Desktop</th><th>Mobile</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Sidebar</strong></td><td>Logo + navigation + user section. Collapsible (icon-only mode).</td><td>w-64 (expanded), w-16 (collapsed)</td><td>Drawer overlay</td></tr>
+<tr><td><strong>Header</strong></td><td>Sticky top, glass effect. Breadcrumb + search + actions + theme toggle.</td><td>h-12 to h-14</td><td>Same</td></tr>
+<tr><td><strong>Content</strong></td><td>Dashboard cards, tables, forms. Scrollable.</td><td>flex-1 overflow-auto</td><td>Same</td></tr>
+<tr><td><strong>Footer</strong></td><td>Status bar (optional). Version, DB status, active connections.</td><td>Optional</td><td>Hidden</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 Stacked Layout (thay thế)</h3>
+<p>Top navbar + content. Mobile-first, dùng khi sidebar không cần thiết (form pages, detail view).</p>
+
+<h3>2.3 Khuyến nghị cho E-Notebook</h3>
+<ul>
+  <li>Giữ sidebar layout cho admin pages (dashboard, settings, users)</li>
+  <li>Sidebar collapse: icon-only khi collapsed, show tooltip trên hover — tiết kiệm space cho màn hình nhỏ</li>
+  <li>Header glass: <code>bg-white/70 backdrop-blur-sm</code> — thấy content scroll ở dưới</li>
+  <li>Main content padding: <code>p-6</code> (sạch hơn <code>p-8</code>)</li>
+</ul>
+
+<hr>
+
+<h2 id="sidebar-nav">3. Sidebar &amp; Navigation Patterns</h2>
+
+<h3>3.1 Sidebar Components (shadcn/ui standard)</h3>
+
+<table>
+<thead>
+<tr><th>Component</th><th>Chức năng</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>SidebarProvider</strong></td><td>Wrap toàn bộ layout, quản lý collapsible state</td></tr>
+<tr><td><strong>Sidebar</strong></td><td>Container, auto drawer trên mobile</td></tr>
+<tr><td><strong>SidebarHeader</strong></td><td>Logo + branding</td></tr>
+<tr><td><strong>SidebarContent</strong></td><td>Scrollable navigation area</td></tr>
+<tr><td><strong>SidebarFooter</strong></td><td>User avatar + settings + logout</td></tr>
+<tr><td><strong>SidebarMenu / SidebarMenuItem</strong></td><td>Navigation items</td></tr>
+<tr><td><strong>SidebarMenuButton</strong></td><td>Clickable nav link với icon + text</td></tr>
+<tr><td><strong>SidebarGroup / SidebarGroupLabel</strong></td><td>Phân nhóm navigation</td></tr>
+<tr><td><strong>SidebarTrigger</strong></td><td>Toggle collapse / open drawer</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 Navigation Patterns</h3>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>Mô tả</th><th>Khi nào dùng</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Active indicator</strong></td><td>Left border + background tint cho active item</td><td>Luôn dùng</td></tr>
+<tr><td><strong>Icon-only collapse</strong></td><td>Sidebar thu nhỏ, chỉ icon + tooltip</td><td>Desktop space saving</td></tr>
+<tr><td><strong>Section groups</strong></td><td>Divider + label giữa các nhóm nav</td><td>&gt; 5 items</td></tr>
+<tr><td><strong>Badge counter</strong></td><td>Số nhỏ trên nav item (pending tasks, errors)</td><td>Notifications, errors</td></tr>
+<tr><td><strong>Command palette (Cmd+K)</strong></td><td>Search mọi thứ trong app</td><td>Power users</td></tr>
+<tr><td><strong>Breadcrumb</strong></td><td>Navigation hierarchy path</td><td>Detail pages, nested views</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="data-table">4. Data Table UX</h2>
+
+<h3>4.1 Modern Data Table Patterns</h3>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>Mô tả</th><th>Priority</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Sticky header</strong></td><td>Header fixed khi scroll</td><td>Cao</td></tr>
+<tr><td><strong>Row hover highlight</strong></td><td>Background đổi màu khi hover</td><td>Cao</td></tr>
+<tr><td><strong>Checkbox column</strong></td><td>Bulk selection + select-all</td><td>Cao</td></tr>
+<tr><td><strong>Bulk action bar</strong></td><td>Toolbar hiện khi chọn &ge; 1 row</td><td>Cao</td></tr>
+<tr><td><strong>Sortable columns</strong></td><td>Click header để sort asc/desc</td><td>Trung bình</td></tr>
+<tr><td><strong>Search / filter</strong></td><td>Global search + column filters</td><td>Cao</td></tr>
+<tr><td><strong>Pagination / infinite scroll</strong></td><td>Phân trang cho &gt; 50 rows</td><td>Trung bình</td></tr>
+<tr><td><strong>Row click detail</strong></td><td>Click row → navigate/modal detail</td><td>Trung bình</td></tr>
+<tr><td><strong>Status badges</strong></td><td>Color-coded status với icon</td><td>Cao</td></tr>
+<tr><td><strong>Empty state</strong></td><td>Illustration + text + CTA khi không có data</td><td>Trung bình</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 Table Visual Design</h3>
+<ul>
+  <li>Border-collapse: <code>border-collapse</code> (or <code>separate</code> với <code>border-spacing-0</code>)</li>
+  <li>Header: nền <code>bg-slate-50</code>, chữ <code>text-xs font-semibold uppercase tracking-wider</code></li>
+  <li>Row: <code>border-b border-slate-100</code>, hover: <code>bg-slate-50/50</code></li>
+  <li>Row selected: <code>bg-cyan-50/50</code></li>
+  <li>Striped (tùy chọn): <code>even:bg-slate-50/30</code></li>
+</ul>
+
+<hr>
+
+<h2 id="card-stats">5. Card &amp; Stats Design Patterns</h2>
+
+<h3>5.1 Stat Card (KPI) Pattern</h3>
+<pre><code>&lt;div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5"&gt;
+  &lt;div class="flex items-center justify-between"&gt;
+    &lt;p class="text-sm font-medium text-slate-500"&gt;Label&lt;/p&gt;
+    &lt;div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center"&gt;
+      &lt;i class="fas fa-chart-line text-white text-xs"&gt;&lt;/i&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p class="text-2xl font-bold text-slate-900 mt-3"&gt;Value&lt;/p&gt;
+  &lt;p class="text-xs text-slate-400 mt-1"&gt;Trend / description&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+
+<h3>5.2 Glass Card Variant</h3>
+<pre><code>&lt;div class="bg-white/70 backdrop-blur-xl rounded-xl border border-white/20 shadow-lg shadow-cyan-500/5"&gt;
+  &lt;!-- content --&gt;
+&lt;/div&gt;</code></pre>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>Use case</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Solid card</strong> (bg-white, border)</td><td>Data-heavy, nhiều cards cạnh nhau</td></tr>
+<tr><td><strong>Glass card</strong> (backdrop-blur)</td><td>Hero section, modal, floating panel</td></tr>
+<tr><td><strong>Gradient accent top border</strong></td><td>Cards muốn nổi bật (KPI quan trọng)</td></tr>
+<tr><td><strong>Hover lift</strong> (translateY(-2px) + shadow increase)</td><td>Clickable cards</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="form-design">6. Form Design Patterns</h2>
+
+<h3>6.1 Modern Form Elements</h3>
+
+<table>
+<thead>
+<tr><th>Element</th><th>Pattern</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Input</strong></td><td>Border <code>border-slate-200</code>, focus <code>ring-2 ring-cyan-500/20 border-cyan-500</code>. Icon inside (left) for context.</td></tr>
+<tr><td><strong>Label</strong></td><td>Small caps: <code>text-[11px] font-semibold uppercase tracking-widest text-slate-500</code></td></tr>
+<tr><td><strong>Select</strong></td><td>Match input styling. Custom dropdown arrow with background icon.</td></tr>
+<tr><td><strong>Checkbox / Radio</strong></td><td>Custom styled: <code>rounded border-slate-300 text-cyan-600 focus:ring-cyan-500</code></td></tr>
+<tr><td><strong>Toggle/Switch</strong></td><td>iOS-style: <code>w-9 h-5 rounded-full bg-slate-200 peer-checked:bg-cyan-600</code></td></tr>
+<tr><td><strong>Button</strong></td><td>See Section 7</td></tr>
+</tbody>
+</table>
+
+<h3>6.2 Form Layout Patterns</h3>
+<ul>
+  <li><strong>Single column</strong>: Một cột, label trên input. Dễ đọc, tỉ lệ hoàn thành cao nhất.</li>
+  <li><strong>Two column grid</strong>: Dùng cho form ngắn (cấu hình, settings). 2 field cạnh nhau trên desktop.</li>
+  <li><strong>Inline validation</strong>: Validate ngay khi blur, message đỏ dưới field. Không chờ submit.</li>
+  <li><strong>Grouped sections</strong>: Card riêng cho từng section (có heading + border).</li>
+</ul>
+
+<hr>
+
+<h2 id="button-actions">7. Button &amp; Action Patterns</h2>
+
+<h3>7.1 Button Hierarchy</h3>
+
+<table>
+<thead>
+<tr><th>Variant</th><th>Style</th><th>Use case</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Primary</strong></td><td>Gradient fill: <code>bg-gradient-to-r from-cyan-600 to-blue-600</code></td><td>Main CTA (Tạo mới, Lưu)</td></tr>
+<tr><td><strong>Secondary</strong></td><td>Outline: <code>border border-slate-200 text-slate-600</code></td><td>Alternative action (Hủy, Quay lại)</td></tr>
+<tr><td><strong>Ghost</strong></td><td>No border: <code>text-slate-400 hover:bg-slate-100</code></td><td>Toolbar actions (Edit, Delete icon button)</td></tr>
+<tr><td><strong>Danger</strong></td><td>Red: <code>bg-red-600 hover:bg-red-700 text-white</code></td><td>Delete, Remove</td></tr>
+<tr><td><strong>Glass</strong></td><td><code>bg-white/10 backdrop-blur border border-white/20</code></td><td>Overlay trên dark background</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 Icon Button Standards</h3>
+<ul>
+  <li>Toolbar: <code>w-7 h-7 rounded-md flex items-center justify-center</code></li>
+  <li>Icon + label: gap-2, icon <code>text-xs</code></li>
+  <li>Loading state: thay icon bằng spinner, disabled button</li>
+  <li>Disabled: <code>opacity-50 cursor-not-allowed</code></li>
+</ul>
+
+<hr>
+
+<h2 id="transcript-display">8. Transcript Display Patterns</h2>
+
+<h3>8.1 Three-View Toggle (Transcript / Raw / Enhanced)</h3>
+<p><strong>Nguồn</strong>: OpenWhispr, Granola, Otter.ai — chuẩn ngành 2025-2026.</p>
+
+<table>
+<thead>
+<tr><th>View</th><th>Nội dung</th><th>Khi nào dùng</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Transcript</strong></td><td>Raw text với speaker labels, timestamps</td><td>Xem chi tiết, kiểm tra lại</td></tr>
+<tr><td><strong>Raw Notes</strong></td><td>Ghi chú thô của người dùng (nếu có)</td><td>So sánh với AI</td></tr>
+<tr><td><strong>Enhanced</strong></td><td>AI summary + action items + quyết định</td><td>Xem nhanh kết quả cuộc họp</td></tr>
+</tbody>
+</table>
+
+<p><strong>Áp dụng cho E-Notebook</strong>: Đã có tab Transcript, Summary, Action Items. Thêm segmented control (button group) thay vì tab riêng biệt, cho phép chuyển đổi nhanh giữa chế độ.</p>
+
+<h3>8.2 Interim vs Final Text</h3>
+<p><strong>Pattern chuẩn</strong>: Text tạm thời (interim) xám/nhạt, nghiêng. Text chính thức (final) đậm, tối.</p>
+<ul>
+  <li>Interim: <code>&lt;span class="text-gray-400 italic"&gt;...&lt;/span&gt;</code></li>
+  <li>Final: <code>&lt;span class="text-gray-900 dark:text-gray-100"&gt;...&lt;/span&gt;</code></li>
+  <li>Low-confidence: gạch chân hoặc highlight vàng nhạt</li>
+</ul>
+
+<h3>8.3 Sentence vs Word-Level Highlighting</h3>
+
+<table>
+<thead>
+<tr><th>Granularity</th><th>Performance</th><th>UX</th></tr>
+</thead>
+<tbody>
+<tr><td>Word-level</td><td>Heavy (4-66Hz DOM updates)</td><td>Chính xác nhất</td></tr>
+<tr><td>Sentence-level</td><td>Nhẹ</td><td>Cân bằng tốt</td></tr>
+<tr><td>Segment-level</td><td>Rất nhẹ</td><td>Dễ implement</td></tr>
+</tbody>
+</table>
+
+<p><strong>Khuyến nghị</strong>: Sentence-level cho realtime, segment-level cho async. Dùng DOM mutation trực tiếp ref (không state React) theo Metaview engineering blog. CSS <code>contain: layout</code> trên transcript container.</p>
+
+<hr>
+
+<h2 id="speaker-viz">9. Speaker-Based Visualization</h2>
+
+<h3>9.1 Pattern Comparison</h3>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>Ưu</th><th>Nhược</th><th>E-Notebook</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Color-coded labels</strong></td><td>Nhận diện nhanh</td><td>Mù màu, limited palette</td><td>✅ Sprint 12.5</td></tr>
+<tr><td><strong>Speaker timeline bar</strong></td><td>Nắm nhanh ai chiếm sóng</td><td>Ít chi tiết nội dung</td><td>✅ Có</td></tr>
+<tr><td><strong>Avatar + Name pill</strong></td><td>Cá nhân hoá</td><td>Tốn diện tích</td><td>✅</td></tr>
+<tr><td><strong>Talk ratio donut</strong></td><td>Insight tức thì</td><td>Chỉ aggregate</td><td>✅ Sprint 12.5</td></tr>
+<tr><td><strong>Interruption markers</strong></td><td>Phân tích động lực họp</td><td>Phức tạp, nhiễu</td><td>❌</td></tr>
+</tbody>
+</table>
+
+<h3>9.2 Accessibility</h3>
+<ul>
+  <li>High-contrast speaker palette (9+ colors, distinguishable grayscale)</li>
+  <li>Pattern overlay (dots, stripes) kết hợp với color cho người mù màu</li>
+  <li>Tooltip hiển thị tên speaker khi hover timeline bar</li>
+</ul>
+
+<hr>
+
+<h2 id="audio-sync">10. Audio Player + Transcript Sync</h2>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>UX</th><th>E-Notebook</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Click-to-seek</strong></td><td>Click transcript line → audio jump</td><td>✅ Timestamp + timeline seek</td></tr>
+<tr><td><strong>Auto-scroll</strong></td><td>Transcript tự cuộn theo audio</td><td>✅</td></tr>
+<tr><td><strong>Sentence highlighting</strong></td><td>Highlight câu đang phát</td><td>⚠️ Cần cải thiện</td></tr>
+<tr><td><strong>Chapter markers</strong></td><td>AI tự động chia chương</td><td>❌</td></tr>
+<tr><td><strong>Speed control</strong></td><td>1x/1.5x/2x (pitch preservation)</td><td>✅</td></tr>
+<tr><td><strong>Karaoke mode</strong></td><td>Từ được highlight theo timing</td><td>❌</td></tr>
+</tbody>
+</table>
+
+<p><strong>Tech note</strong>: <code>timeupdate</code> event trong React gây performance issue (4-66Hz). Giải pháp: DOM mutation trực tiếp trong callback, CSS <code>contain: layout</code>, branded types cho Seconds vs Milliseconds.</p>
+
+<hr>
+
+<h2 id="review">11. Transcript Review &amp; Correction</h2>
+
+<table>
+<thead>
+<tr><th>Pattern</th><th>E-Notebook</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Inline click-to-edit</strong></td><td>✅ Sprint 12.1</td></tr>
+<tr><td><strong>Rich text editor</strong></td><td>✅ Sprint 12.6</td></tr>
+<tr><td><strong>Source citation (Granola-style)</strong></td><td>❌ Click AI summary → xem segment gốc</td></tr>
+<tr><td><strong>AI edit-by-command</strong></td><td>❌ "Làm ngắn lại", "Viết lại formal"</td></tr>
+<tr><td><strong>Version history</strong></td><td>❌</td></tr>
+<tr><td><strong>Suggestion mode</strong></td><td>❌ AI đề xuất, user accept/reject</td></tr>
+</tbody>
+</table>
+
+<p><strong>Khuyến nghị</strong>: Source citation priority cao nhất — user Việt cần verify AI accuracy. Icon magnifying glass bên cạnh AI text, click scroll đến segment gốc.</p>
+
+<hr>
+
+<h2 id="dashboard">12. Dashboard &amp; Analytics</h2>
+
+<h3>12.1 Current State</h3>
+<ul>
+  <li>✅ KPI cards (meetings, hours, files)</li>
+  <li>✅ Activity chart (line chart)</li>
+  <li>✅ Meeting list with search + source filter</li>
+  <li>✅ Status distribution chart</li>
+  <li>✅ Bulk delete with checkbox selection</li>
+</ul>
+
+<h3>12.2 Recommended Additions</h3>
+
+<table>
+<thead>
+<tr><th>Tính năng</th><th>UX Pattern</th><th>Priority</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Speaking time distribution</strong></td><td>Donut chart ai nói nhiều nhất</td><td>Cao</td></tr>
+<tr><td><strong>Action item completion rate</strong></td><td>Progress ring + trend line</td><td>Cao</td></tr>
+<tr><td><strong>Meeting type breakdown</strong></td><td>Pie chart (1:1, team, client)</td><td>Trung bình</td></tr>
+<tr><td><strong>Topic trends</strong></td><td>Word cloud hoặc bar chart từ khóa xuất hiện nhiều</td><td>Thấp</td></tr>
+<tr><td><strong>Recent speakers quick list</strong></td><td>Avatar stack + name, click filter</td><td>Trung bình</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="meeting-recorder">13. Meeting Recorder UX</h2>
+
+<table>
+<thead>
+<tr><th>App</th><th>Cách ghi âm</th><th>Đặc điểm</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Granola</strong></td><td>Sidecar app (macOS), capture system audio</td><td>Không bot, privacy-first</td></tr>
+<tr><td><strong>Otter.ai</strong></td><td>Bot joins calendar meetings</td><td>Tự động, cross-platform</td></tr>
+<tr><td><strong>Fireflies</strong></td><td>Bot joins Zoom/Meet/Teams</td><td>Ghi âm + transcript + search</td></tr>
+<tr><td><strong>Read.ai</strong></td><td>Bot joins + desktop app</td><td>Meeting analytics</td></tr>
+<tr><td><strong>MirrorCaption</strong></td><td>Browser capture (getDisplayMedia)</td><td>Không cài đặt</td></tr>
+</tbody>
+</table>
+
+<h3>13.2 E-Notebook Status</h3>
+<ul>
+  <li>✅ AudioWorklet realtime recording</li>
+  <li>✅ File upload</li>
+  <li>✅ Save + replay original audio</li>
+  <li>❌ System audio capture (getDisplayMedia)</li>
+  <li>❌ Desktop app (Tauri/Electron)</li>
+  <li>❌ Offline recording</li>
+</ul>
+
+<hr>
+
+<h2 id="theming">14. Dark/Light Mode &amp; Responsive</h2>
+
+<h3>14.1 Dark/Light Mode 2026 Standard</h3>
+<ul>
+  <li>3-way toggle: System / Light / Dark (shadcn/ui pattern)</li>
+  <li>E-Notebook: ✅ Đã có. Lưu preference vào localStorage.</li>
+  <li><strong>Warm gray</strong> cho dark: <code>#1e293b</code> (slate-800) thay pure black — giảm mỏi mắt đọc transcript dài</li>
+  <li>Speaker colors phải distinguishable trong cả 2 mode (test với grayscale filter)</li>
+</ul>
+
+<h3>14.2 CSS Variable Architecture</h3>
+<pre><code>:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+}
+.theme-dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+}</code></pre>
+
+<h3>14.3 Responsive Breakpoints</h3>
+<ul>
+  <li>Desktop (&ge;1024px): 3-column (sidebar + content + audio panel)</li>
+  <li>Tablet (768-1023px): 2-column (collapsed sidebar + content)</li>
+  <li>Mobile (&lt;768px): Single column, bottom drawer, hamburger menu</li>
+  <li>Touch targets &ge; 48px (Apple HIG)</li>
+</ul>
+
+<h3>14.4 Vietnam-Specific Mobile</h3>
+<ul>
+  <li>70%+ Android market share</li>
+  <li>Network không ổn định → PWA ưu tiên (installable + offline-capable)</li>
+  <li>Bottom sheet transcript (Granola iOS pattern)</li>
+</ul>
+
+<hr>
+
+<h2 id="animation">15. Animation &amp; Micro-Interaction Patterns</h2>
+
+<table>
+<thead>
+<tr><th>Animation</th><th>CSS/Tech</th><th>Duration</th><th>Use case</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Fade in</strong></td><td><code>opacity 0→1</code></td><td>200ms</td><td>Page content load</td></tr>
+<tr><td><strong>Slide up</strong></td><td><code>translateY(8px)→0</code> + fade</td><td>300ms</td><td>Modal, toast, card appear</td></tr>
+<tr><td><strong>Slide in (left)</strong></td><td><code>translateX(-8px)→0</code></td><td>200ms</td><td>Sidebar, drawer</td></tr>
+<tr><td><strong>Hover lift</strong></td><td><code>translateY(-2px)</code> + shadow</td><td>200ms</td><td>Card, button hover</td></tr>
+<tr><td><strong>Press</strong></td><td><code>scale(0.97)</code></td><td>100ms</td><td>Button active state</td></tr>
+<tr><td><strong>Skeleton shimmer</strong></td><td>CSS gradient animation</td><td>1.5s loop</td><td>Loading placeholder</td></tr>
+<tr><td><strong>Stagger</strong></td><td>Delay mỗi child 50ms</td><td>Per item</td><td>List appear, card grid</td></tr>
+</tbody>
+</table>
+
+<p><strong>Nguyên tắc</strong>: Animation duration 150-300ms cho UI elements, &lt;100ms cho micro-interactions. <code>prefers-reduced-motion</code>: respect user setting, tắt animation khi enabled.</p>
+
+<hr>
+
+<h2 id="accessibility">16. Accessibility Patterns</h2>
+
+<ul>
+  <li><strong>Focus visible</strong>: <code>outline: 2px solid var(--color-focus); outline-offset: 2px</code> — luôn visible, không chỉ :focus-visible</li>
+  <li><strong>Color contrast</strong>: Tỉ lệ tối thiểu 4.5:1 cho text, 3:1 cho large text (&ge;18px bold / 24px)</li>
+  <li><strong>Keyboard navigation</strong>: Tab order logical, tất cả interactive elements reachable + operable</li>
+  <li><strong>aria-label</strong> cho icon-only buttons, <strong>aria-expanded</strong> cho collapsible</li>
+  <li><strong>Reduced motion</strong>: Media query <code>@media (prefers-reduced-motion: reduce)</code> — tắt animation</li>
+  <li><strong>Screen reader</strong>: <code>role="status"</code> cho live regions (toast, status updates), <code>aria-live="polite"</code></li>
+</ul>
+
+<hr>
+
+<h2 id="frontend">17. Frontend Tech Stack</h2>
+
+<h3>17.1 Stack Comparison</h3>
+
+<table>
+<thead>
+<tr><th>Stack</th><th>Phù hợp</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>HTMX + Alpine.js + Tailwind (hiện tại)</strong></td><td>Admin dashboard, CRUD</td><td>Đơn giản, deploy 1 binary, không build</td></tr>
+<tr><td><strong>Next.js 16 + React 19 + shadcn/ui</strong></td><td>Audio-centric realtime app</td><td>Mạnh nhất realtime UI, component ecosystem</td></tr>
+<tr><td><strong>SolidJS + Vite</strong></td><td>Cực nhanh, nhẹ</td><td>Ít ecosystem</td></tr>
+</tbody>
+</table>
+
+<h3>17.2 E-Notebook: Hybrid Architecture</h3>
+<ul>
+  <li>Go + HTMX cho admin layer (dashboard, user management, settings, ASR configs)</li>
+  <li>Giữ WebSocket + AudioWorklet cho realtime audio path</li>
+  <li>Nâng cấp meeting detail page dùng <strong>React 19 + shadcn/ui</strong> nếu cần realtime reactivity mạnh</li>
+  <li>Hoặc cải thiện UX patterns trong HTMX hiện tại (đủ cho MVP+)</li>
+</ul>
+
+<h3>17.3 Supplemental Libraries (if React)</h3>
+<table>
+<thead>
+<tr><th>Library</th><th>Use case</th></tr>
+</thead>
+<tbody>
+<tr><td>shadcn/ui + Radix UI</td><td>Accessible components</td></tr>
+<tr><td>Zustand + TanStack Query</td><td>State management + server state</td></tr>
+<tr><td>Framer Motion</td><td>Animation</td></tr>
+<tr><td>Howler.js / Web Audio API</td><td>Audio playback + waveform</td></tr>
+<tr><td>Lucide React</td><td>Icons</td></tr>
+<tr><td>TanStack Table</td><td>Data table (sort, filter, paginate, select)</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="comparison">18. So Sánh UX — E-Notebook vs Đối Thủ</h2>
+
+<table>
+<thead>
+<tr><th>Tính năng</th><th>E-Notebook</th><th>Otter.ai</th><th>Granola</th><th>Fireflies</th><th>Fathom</th></tr>
+</thead>
+<tbody>
+<tr><td>Realtime transcription</td><td>✅ WebSocket</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Speaker diarization</td><td>⚠️ Dummy streaming</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Speaker memory</td><td>⚠️ O(n) scan SQLite</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>No-bot recording</td><td>✅ AudioWorklet</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>AI Summary</td><td>✅ OpenAI-compat</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Action items</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Transcript search</td><td>✅ Full-text</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Speaker timeline</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Chapter markers</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Click-to-seek audio</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Bulk delete</td><td>✅ Jul 2026</td><td>✅</td><td>N/A</td><td>✅</td><td>✅</td></tr>
+<tr><td>Glassmorphism UI</td><td>✅ Jul 2026</td><td>❌ Flat</td><td>✅ Native</td><td>❌ Flat</td><td>✅</td></tr>
+<tr><td>Dark/Light mode</td><td>✅ 3-way</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>PWA / Mobile</td><td>❌</td><td>✅</td><td>✅ iOS</td><td>✅</td><td>✅</td></tr>
+<tr><td>Export Word</td><td>✅ .docx</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td>Vietnamese native</td><td>✅</td><td>❌ Hạn chế</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>Self-host / On-prem</td><td>✅ Docker</td><td>❌ Cloud</td><td>❌</td><td>❌</td><td>❌</td></tr>
+</tbody>
+</table>
+
+<p><strong>Lợi thế cạnh tranh</strong>: Vietnamese native, self-host (quan trọng cho doanh nghiệp nhà nước), no-bot recording.</p>
+
+<p><strong>Khoảng cách cần thu hẹp</strong>: Chapter markers, source citation, mobile UX, system audio capture, task analytics.</p>
+
+<hr>
+
+<h2 id="recommendations">19. Tổng Hợp Khuyến Nghị</h2>
+
+<h3>P1: 🔴 Làm Ngay (cải thiện UX hiện tại, giữ stack)</h3>
+<ul>
+  <li><input type="checkbox" checked disabled> Speaker timeline bar — thanh ngang ai nói khi nào, click jump audio</li>
+  <li><input type="checkbox" checked disabled> Interim/Final text distinction</li>
+  <li><input type="checkbox" checked disabled> 3-way Dark/Light toggle</li>
+  <li><input type="checkbox" checked disabled> Click-to-seek audio</li>
+  <li><input type="checkbox" checked disabled> Current speaker indicator</li>
+  <li><input type="checkbox" checked disabled> Bulk delete with checkbox selection</li>
+  <li><input type="checkbox" checked disabled> Glassmorphism sidebar + header redesign</li>
+  <li><input type="checkbox" checked disabled> Sidebar collapsible (icon-only mode)</li>
+</ul>
+
+<h3>P2: 🟡 Ngắn Hạn (1-2 sprint)</h3>
+<ul>
+  <li><input type="checkbox" disabled> Chapter markers — AI segmentation (Intro, Discussion, Decisions)</li>
+  <li><input type="checkbox" disabled> Source citation — Granola-style magnifying glass cho AI summary</li>
+  <li><input type="checkbox" disabled> Speaking time analytics dashboard — donut chart + trends</li>
+  <li><input type="checkbox" disabled> Floating recorder widget — always-on-top pill khi đang ghi</li>
+  <li><input type="checkbox" disabled> Browser system audio capture — getDisplayMedia API</li>
+  <li><input type="checkbox" disabled> Skeleton loading states cho table + cards</li>
+</ul>
+
+<h3>P3: 🟢 Trung Hạn (tháng tới)</h3>
+<ul>
+  <li><input type="checkbox" disabled> PWA support — installable, offline-capable</li>
+  <li><input type="checkbox" disabled> Mobile responsive layout — bottom sheet + tabbed</li>
+  <li><input type="checkbox" disabled> AI edit-by-command — "Làm ngắn lại", "Viết lại formal hơn"</li>
+  <li><input type="checkbox" disabled> Real-time collaboration — shared transcript + comments</li>
+  <li><input type="checkbox" disabled> Karaoke word highlighting</li>
+  <li><input type="checkbox" disabled> Command palette (Cmd+K) — search mọi thứ</li>
+  <li><input type="checkbox" disabled> TanStack Table integration nếu chuyển React</li>
+</ul>
+
+<hr>
+
+<h2 id="references">Tham Khảo</h2>
+<ul>
+  <li><strong>shadcn/ui Sidebar</strong>: <a href="https://ui.shadcn.com">ui.shadcn.com</a> — sidebar layout pattern + collapsible</li>
+  <li><strong>Tailwind CSS v4 docs</strong>: <a href="https://tailwindcss.com">tailwindcss.com</a> — responsive layout, dark mode, gradients</li>
+  <li><strong>Glassmorp Template</strong>: <a href="https://tailwinddashboard.com/glassmorp-template/">tailwinddashboard.com/glassmorp-template/</a> — glassmorphism admin dashboard</li>
+  <li><strong>FlyonUI Guide</strong>: <a href="https://flyonui.com/blog/glassmorphism-with-tailwind-css">flyonui.com</a> — glassmorphism implementation with Tailwind</li>
+  <li><strong>Soft UI Dashboard</strong>: Creative Tim — glassmorphism design system</li>
+  <li><strong>Granola</strong>: <a href="https://granola.ai">granola.ai</a> — sidecar no-bot note-taking</li>
+  <li><strong>OpenWhispr</strong>: <a href="https://github.com/OpenWhispr/openwhispr">github.com/OpenWhispr/openwhispr</a> — 3-view toggle</li>
+  <li><strong>Metaview engineering blog</strong>: React + timeupdate performance patterns</li>
+  <li><strong>MirrorCaption</strong>: <a href="https://www.mirrorcaption.com">mirrorcaption.com</a> — browser capture + translation</li>
+  <li><strong>Shadcn Admin</strong>: <a href="https://github.com/satnaing/shadcn-admin">github.com/satnaing/shadcn-admin</a> — admin dashboard reference</li>
+  <li><strong>Flux Dashboard</strong>: gradient-forward Next.js 16 admin with frosted glass</li>
+  <li><strong>ShadeCoder guide</strong>: <a href="https://www.shadecoder.com/topics/speaker-diarization-a-comprehensive-guide-for-2025">shadecoder.com</a> — diarization UX best practices</li>
+</ul>
+
+        <div class="doc-footer">Nguồn: research từ OpenCode + web + Context7, 2026-07-25. Xem thêm <a href="diarization-speaker-memory.html">research diarization</a>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

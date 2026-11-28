@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Audio Preprocessing & Custom Vocab - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span><span>Updated 2026-06-11 (v2)</span></div>
+        <div class="doc-status-not-implemented"><strong>❌ NOT IMPLEMENTED</strong> — Enhancement có, custom vocab chưa.</div>
+
+<h1 id="title">Audio Preprocessing &amp; Custom Vocabulary — Nâng Cao Chất Lượng Realtime</h1>
+
+<p><strong>Vấn đề</strong>: Transcript hiện tại bị ảnh hưởng bởi chất lượng âm thanh đầu vào (người nói to/nhỏ, tạp âm) và ASR không biết tên riêng/địa danh/từ chuyên ngành.</p>
+<p><strong>Kết quả research 3 topics</strong>: Cohere API custom vocab, audio preprocessing pipeline, post-hoc correction.</p>
+
+<hr>
+
+<h2 id="cohere-api">1. Cohere Transcribe API — Custom Vocabulary</h2>
+
+<p><strong>Kết luận: KHÔNG hỗ trợ.</strong></p>
+<p>API <code>cohere-transcribe-03-2026</code> chỉ có 4 parameters: <code>model</code>, <code>language</code>, <code>temperature</code>, <code>file</code>. Không có <code>hints</code>, <code>bias_phrases</code>, <code>custom_vocabulary</code> hay bất kỳ cơ chế biasing nào.</p>
+
+<h3>Hạn chế chính</h3>
+<ul>
+  <li>Giới hạn 5 req/min (trial), max 25MB file</li>
+  <li>1 language at a time — không auto-detect, không code-switching</li>
+  <li>Không timestamps, không speaker diarization từ API gốc</li>
+  <li>Custom vocab feature không tồn tại, khó thêm trong tương lai do architecture Conformer encoder-decoder không hỗ trợ token biasing</li>
+</ul>
+
+<h3>Workarounds</h3>
+<table>
+<thead><tr><th>Approach</th><th>Effort</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td><strong>Post-processing LLM</strong>: Transcribe → LLM sửa tên riêng</td><td>Thấp (dùng lại LLM có sẵn)</td><td>Cao</td></tr>
+<tr><td><strong>Self-host model</strong>: Run Cohere model local + custom decoder</td><td>Cao</td><td>Cao</td></tr>
+<tr><td><strong>Switch provider</strong>: Deepgram (keywords param), Google (<code>speech_contexts</code>), Azure (<code>PhraseListGrammar</code>)</td><td>Trung bình</td><td>Cao</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="audio-pipeline">2. Audio Preprocessing Pipeline</h2>
+
+<h3>Pipeline đề xuất</h3>
+<pre><code>Raw audio (16kHz int16, 10-30ms chunks)
+  │
+  ▼
+┌──────────────────────┐
+│ 1. High-Pass Filter  │  Loại DC offset, room rumble
+│    (WebRTC HPF)      │  ~0.01ms
+└──────────────────────┘
+  │
+  ▼
+┌──────────────────────┐
+│ 2. Noise Suppression │  Giảm tạp âm nền (Wiener filter)
+│    (WebRTC NS)       │  6-21dB suppression, ~0.1ms
+└──────────────────────┘
+  │
+  ▼
+┌──────────────────────┐
+│ 3. AGC (Auto Gain)   │  Chuẩn hóa volume người nói to/nhỏ
+│    (WebRTC AGC2)     │  Target -26dBFS, ~0.05ms
+└──────────────────────┘
+  │
+  ▼
+┌──────────────────────┐
+│ 4. Silero VAD        │  Detect speech → gate ASR
+│    (giữ nguyên)      │  ~2ms
+└──────────────────────┘
+  │
+  ▼
+Cohere ASR
+</code></pre>
+
+<h4>Total latency: ~2.2ms (không đáng kể so với ASR inference ~200ms)</h4>
+
+<h3>Đánh Giá Độ Robust — Thư Viện Python</h3>
+<table>
+<thead><tr><th>Package</th><th>Version</th><th>Stars</th><th>Downloads/tháng</th><th>Robust</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>pywebrtc-audio</strong></td><td>0.1.0 (May 2026)</td><td><strong>3</strong></td><td>Rất thấp</td><td>🟡 Thấp</td><td>Full pipeline (HPF+AEC+NS+AGC) trong 1 package, latency 686µs = 146x realtime. Nhưng quá mới (1 tháng), tác giả duy nhất (awsarron), chưa production usage</td></tr>
+<tr><td><strong>webrtc-noise-gain</strong></td><td>1.3.0 (May 2026)</td><td>33</td><td><strong>14,202</strong></td><td>🟢 Cao</td><td>NS + AGC + VAD. Fork từ rhasspy (archived), nay do Home Assistant authors (OHF-voice) maintain. Đã có 2 năm lịch sử release. Thiếu HPF và AEC</td></tr>
+<tr><td><strong>aec-audio-processing</strong></td><td>1.0.1 (Sep 2025)</td><td>Không rõ</td><td>Không rõ</td><td>🟡 Trung bình</td><td>PyPI status "5 - Production/Stable". AEC + NS + AGC + VAD. Tác giả ẩn danh "TheDeveloper", không rõ provenance</td></tr>
+<tr><td><strong>noisereduce</strong></td><td>3.0.3 (Oct 2024)</td><td><strong>1,841</strong></td><td><strong>519,156</strong></td><td>🟢 Cao</td><td>Spectral gating, có paper Nature (2025). Chuyên noise reduction, không có AGC/HPF. Dùng cho batch, không real-time streaming per-chunk</td></tr>
+<tr><td><strong>webrtcvad</strong></td><td>2.0.x</td><td>2K+</td><td>Cao</td><td>🟢 Cao</td><td>VAD only — không dùng nữa (đang dùng Silero VAD)</td></tr>
+<tr><td><strong>librosa</strong></td><td>0.10.x</td><td>7K+</td><td>Rất cao</td><td>🟢 Rất cao</td><td><strong>Đã có trong codebase.</strong> Có thể dùng cho HPF, resampling, spectral analysis. Không có NS và AGC built-in</td></tr>
+</tbody>
+</table>
+
+<h3>Khuyến Nghị: webrtc-noise-gain</h3>
+<p><strong>webrtc-noise-gain v1.3.0</strong> (OHF-voice fork) là lựa chọn robust nhất cho realtime preprocessing:</p>
+<ul>
+  <li>14K downloads/tháng — usage thực tế đáng kể</li>
+  <li>Maintained bởi Home Assistant team (synesthesiam) — chất lượng enterprise</li>
+  <li><strong>MIT license</strong>, C++ core (WebRTC gốc), Python binding thuần</li>
+  <li>NS level 0-4 (tối đa ~24dB suppression) + AGC (digital gain, limiting) + VAD built-in</li>
+  <li>Hoạt động trên 10ms frames — khớp hoàn hảo với streaming ASR pipeline</li>
+  <li>Không có HPF — có thể dùng <code>scipy.signal</code> hoặc <code>librosa</code> (đã có sẵn) để thêm HPF</li>
+</ul>
+
+<h4>So sánh chi tiết</h4>
+<table>
+<thead><tr><th>Tiêu chí</th><th>pywebrtc-audio</th><th>webrtc-noise-gain</th><th>noisereduce</th></tr></thead>
+<tbody>
+<tr><td><strong>HPF</strong></td><td>✅</td><td>❌ (librosa thay)</td><td>❌</td></tr>
+<tr><td><strong>Noise Suppression</strong></td><td>✅ WebRTC NS</td><td>✅ WebRTC NS</td><td>✅ Spectral gating (SOTA)</td></tr>
+<tr><td><strong>AGC</strong></td><td>✅ AGC2 digital + limiter</td><td>✅ Digital gain + limiter</td><td>❌</td></tr>
+<tr><td><strong>AEC</strong></td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td><strong>VAD</strong></td><td>✅ Built-in</td><td>✅ Built-in</td><td>❌</td></tr>
+<tr><td><strong>Streaming 10ms</strong></td><td>✅</td><td>✅</td><td>❌ (full signal)</td></tr>
+<tr><td><strong>Latency/chunk</strong></td><td>686µs (all features)</td><td>~150µs (NS+AGC)</td><td>~50ms (full file)</td></tr>
+<tr><td><strong>Production usage</strong></td><td>Không (mới 1 tháng)</td><td>Home Assistant, OHF-voice</td><td>Nature paper, 500K/tháng</td></tr>
+<tr><td><strong>Risk</strong></td><td>Cao (unproven)</td><td>Thấp</td><td>Thấp (nhưng batch only)</td></tr>
+</tbody>
+</table>
+
+<h3>Pipeline Đề Xuất (Cập Nhật)</h3>
+<pre><code>Raw audio (16kHz int16, 10ms chunks)
+  │
+  ├── HPF: librosa (đã có) hoặc scipy.signal.butter
+  │     (~0.05ms, zero deps mới)
+  │
+  ├── NS + AGC: webrtc-noise-gain (~150µs)
+  │     pip install webrtc-noise-gain
+  │
+  ├── VAD: Silero VAD (giữ nguyên, ~2ms)
+  │
+  └── ASR: Cohere / Gipformer
+</code></pre>
+
+<h4>Code example</h4>
+<pre><code class="language-python">from webrtc_noise_gain import AudioProcessor
+import numpy as np
+
+# 0 = disable; NS level 2 (12dB), AGC target -3dBFS
+proc = AudioProcessor(auto_gain_dbfs=3, noise_suppression_level=2)
+
+async def process_chunk(chunk: bytes) -> bytes:
+    # chunk = 160 samples @16kHz = 10ms PCM int16
+    result = proc.Process10ms(chunk)
+    # result.audio = cleaned PCM bytes
+    # result.is_speech = VAD flag (optional)
+    return result.audio
+</code></pre>
+
+<h3>Khi Nào Dùng noisereduce</h3>
+<p>Khi file upload (batch) gặp môi trường nhiễu nặng (quán cafe, ngoài đường):</p>
+<pre><code class="language-python">from noisereduce import reduce_noise
+import librosa
+
+audio, sr = librosa.load("noisy.wav", sr=16000)
+clean = reduce_noise(y=audio, sr=sr, stationary=False)
+# stationary=True: nhanh hơn, cho noise đều (quạt, máy lạnh)
+# stationary=False: chậm hơn, cho noise biến thiên (xe cộ, đông người)
+</code></pre>
+
+<h3>Code example: streaming AGC</h3>
+<pre><code class="language-python">import numpy as np
+
+TARGET_DBFS = -26.0
+MAX_GAIN_DB = 30.0
+SMOOTHING = 0.9
+
+class StreamingAGC:
+    def __init__(self, sr=16000):
+        self.sr = sr
+        self.target_level = 10 ** (TARGET_DBFS / 20)
+        self.max_gain = 10 ** (MAX_GAIN_DB / 20)
+        self.gain = 1.0
+
+    def process(self, chunk: np.ndarray) -> np.ndarray:
+        rms = np.sqrt(np.mean(chunk.astype(np.float64) ** 2))
+        if rms > 1e-6:
+            target_gain = min(self.target_level / rms, self.max_gain)
+            self.gain = SMOOTHING * self.gain + (1 - SMOOTHING) * target_gain
+        return (chunk * self.gain).astype(np.int16)
+</code></pre>
+
+<h3>Lưu ý thiết kế</h3>
+<ul>
+  <li>AGC <strong>phải chạy trước</strong> VAD (không thì VAD threshold mất chính xác khi volume thấp)</li>
+  <li>Noise suppression có thể làm giảm chất lượng nếu âm thanh đã sạch — cần A/B test</li>
+  <li>Không dùng noisereduce per-chunk (gây artifacts) — chỉ stationary mode với noise profile</li>
+</ul>
+
+<hr>
+
+<h2 id="post-hoc">3. Post-hoc Correction — Tên Riêng, Địa Danh, Từ Chuyên Ngành</h2>
+
+<h3>Architecture</h3>
+<pre><code>ASR Output (raw)
+  │
+  ├── [Interim] → NER + Dictionary Fuzzy Match → Display
+  │               (rapidfuzz, &lt;50ms, không LLM)
+  │
+  └── [Final]   → LLM Post-Correction (agenda context) → Lưu
+                  (LLM có sẵn, 1-3s)
+</code></pre>
+
+<h3>Vietnamese NER — Thư viện</h3>
+<table>
+<thead><tr><th>Thư viện</th><th>pip install</th><th>PER F1</th><th>LOC F1</th><th>ORG F1</th></tr></thead>
+<tbody>
+<tr><td><strong>NlpHUST/ner-vietnamese-electra-base</strong></td><td>transformers + HF model</td><td><strong>0.966</strong></td><td><strong>0.937</strong></td><td><strong>0.883</strong></td></tr>
+<tr><td><strong>underthesea</strong></td><td><code>pip install underthesea</code></td><td>~0.88</td><td>~0.88</td><td>~0.82</td></tr>
+<tr><td><strong>py_vncorenlp</strong></td><td><code>pip install py_vncorenlp</code></td><td>~0.90</td><td>~0.88</td><td>~0.85</td></tr>
+</tbody>
+</table>
+
+<h3>Fuzzy Matching — rapidfuzz</h3>
+<pre><code class="language-python">from rapidfuzz import process, fuzz
+
+KNOWN_NAMES = {
+    "Nguyễn Văn A": "PER",
+    "Công ty ABC": "ORG",
+    "Hồ Chí Minh": "LOC",
+}
+
+def correct_entities(text: str) -> str:
+    """NER → fuzzy match → replace"""
+    entities = ner(text)  # from transformers pipeline
+    choices = list(KNOWN_NAMES.keys())
+    for ent in entities:
+        if ent["entity_group"] in ("PER", "LOC", "ORG"):
+            match = process.extractOne(
+                ent["word"], choices,
+                scorer=fuzz.token_sort_ratio,
+                score_cutoff=80
+            )
+            if match:
+                text = text.replace(ent["word"], match[0])
+    return text
+</code></pre>
+
+<h3>LLM Post-Correction (cho final transcript)</h3>
+<pre><code>Sửa các tên riêng, địa danh, thuật ngữ chuyên ngành
+bị ASR nhận dạng sai trong transcript dưới đây.
+Bối cảnh cuộc họp: {agenda_text}
+
+Transcript gốc: {asr_text}
+Transcript đã sửa:
+</code></pre>
+
+<h3>Nguồn dữ liệu cho Custom Dictionary</h3>
+<table>
+<thead><tr><th>Nguồn</th><th>Cách thu thập</th><th>Cập nhật</th></tr></thead>
+<tbody>
+<tr><td><strong>Meeting agenda</strong></td><td>Parse agenda → extract capitalized words</td><td>Mỗi meeting</td></tr>
+<tr><td><strong>User profile</strong></td><td>Tên user, phòng ban từ DB</td><td>Khi tạo meeting</td></tr>
+<tr><td><strong>Org chart</strong></td><td>Danh sách nhân viên, công ty</td><td>Hàng tuần</td></tr>
+<tr><td><strong>Domain glossary</strong></td><td>Thuật ngữ IT/legal/finance</td><td>Import 1 lần</td></tr>
+<tr><td><strong>Lịch sử correction</strong></td><td>Các lần LLM sửa → tự động thêm</td><td>Tự động</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="plan">4. Kế Hoạch Tích Hợp</h2>
+
+<table>
+<thead><tr><th>Step</th><th>Mô tả</th><th>Priority</th><th>Effort</th></tr></thead>
+<tbody>
+<tr><td><strong>1.</strong> AGC pipeline</td><td>Thêm <code>webrtc-noise-gain</code> (NS+AGC) + librosa HPF vào audio stream trước khi gửi tới ASR</td><td>P0</td><td>2-3h</td></tr>
+<tr><td><strong>2.</strong> Custom dictionary</td><td>DB schema + API cho phrase list per org/user/meeting</td><td>P0</td><td>4h</td></tr>
+<tr><td><strong>3.</strong> NER + fuzzy match</td><td>Thêm vào <code>text_postprocess.py</code> — chạy trên interim</td><td>P1</td><td>4h</td></tr>
+<tr><td><strong>4.</strong> LLM correction</td><td>Thêm prompt correction vào LLM pipeline (final transcript)</td><td>P1</td><td>2h</td></tr>
+<tr><td><strong>5.</strong> A/B test</td><td>Benchmark WER với/không preprocessing</td><td>P1</td><td>2h</td></tr>
+</tbody>
+</table>
+
+<p><strong>Pip install mới</strong>: <code>pip install webrtc-noise-gain rapidfuzz transformers nom-vn</code></p>
+
+<hr>
+
+<h2 id="ref">5. Tham Khảo</h2>
+<ul>
+  <li><a href="https://docs.cohere.com/reference/create-audio-transcription">Cohere Transcribe API</a></li>
+  <li><a href="https://github.com/strands-labs/pywebrtc-audio">pywebrtc-audio (GitHub)</a></li>
+  <li><a href="https://github.com/rhasspy/webrtc-noise-gain">webrtc-noise-gain (GitHub)</a></li>
+  <li><a href="https://huggingface.co/NlpHUST/ner-vietnamese-electra-base">NlpHUST/ner-vietnamese-electra-base (HF)</a></li>
+  <li><a href="https://github.com/maxbachmann/rapidfuzz">rapidfuzz (GitHub)</a></li>
+  <li><a href="https://github.com/timsainb/noisereduce">noisereduce (GitHub)</a></li>
+  <li><a href="https://docs.usemacaw.io/docs/architecture/vad-pipeline">Macaw VAD pipeline docs</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

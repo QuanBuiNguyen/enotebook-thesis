@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tech Stack Decision - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-06-11</span></div>
+<h1 id="tech-stack-decision-asr-realtime">Tech Stack Decision - ASR Realtime</h1>
+<p><strong>Updated</strong>: 2026-06-05</p>
+<h2 id="summary">Summary</h2>
+<p>The current project should remain a <strong>hybrid architecture</strong>:</p>
+<ul>
+<li><strong>Go + Fiber + SQLite + HTMX/Alpine.js</strong> for the E-Notebook application layer: auth, org/user management, meetings, dashboard, transcript review, file upload, exports, and API gateway behavior.</li>
+<li><strong>Browser AudioWorklet + WebSocket</strong> for microphone audio capture and streaming transport.</li>
+<li><strong>Python ASR server</strong> for the model/runtime layer: realtime transcription, VAD chunking, deduplication, speaker diarization, async file transcription, <code>/health</code>, and <code>/metrics</code>.</li>
+</ul>
+<p>This means <strong>HTMX is not the realtime audio transport</strong>. HTMX is only used for server-rendered UI fragments. Realtime audio uses WebSocket.</p>
+<h2 id="decision">Decision</h2>
+<p>Keep Go + HTMX for the product UI and orchestration layer, and keep Python for ASR inference.</p>
+<p>Do not rewrite the current app to a pure Python/FastAPI frontend/backend stack just because the product has realtime ASR. The repo already separates the concerns correctly:</p>
+<pre><code class="language-mermaid">flowchart LR
+    Browser[&quot;Browser UI\nHTMX/Alpine + AudioWorklet&quot;] --&gt; Go[&quot;Go Backend\nAuth, DB, UI, proxy&quot;]
+    Browser &lt;--&gt;|&quot;WebSocket /api/ws/transcribe&quot;| Go
+    Go &lt;--&gt;|&quot;WebSocket /asr\nHTTP /transcribe_file(_async)&quot;| Python[&quot;Python ASR Server\nCohere model, VAD, diarization&quot;]
+    Go --&gt; SQLite[(SQLite)]</code></pre>
+<h2 id="why-this-is-better-for-this-repo">Why This Is Better For This Repo</h2>
+<table><thead><tr><th>Concern</th><th>Current choice</th><th>Rationale</th></tr></thead><tbody><tr><td>Dashboard and CRUD UI</td><td>Go + HTMX</td><td>Simple deployment, no Node build chain, fits admin/workflow screens</td></tr><tr><td>Auth, orgs, meetings, transcripts</td><td>Go + Fiber + SQLite</td><td>Fast, compact, easy to deploy as a single service</td></tr><tr><td>Browser microphone streaming</td><td>AudioWorklet + WebSocket</td><td>Correct browser-native realtime path; independent of HTMX</td></tr><tr><td>ASR inference</td><td>Python</td><td>Best ecosystem fit for ML models, VAD, diarization, audio tooling</td></tr><tr><td>ASR observability</td><td>Go proxy + Python <code>/health</code>/<code>/metrics</code></td><td>Keeps app status visible without coupling UI to ASR internals</td></tr></tbody></table>
+<h2 id="what-not-to-do">What Not To Do</h2>
+<ul>
+<li>Do not treat HTMX as an audio streaming framework.</li>
+<li>Do not move ASR model inference into Go unless there is a clear production need and a supported inference runtime.</li>
+<li>Do not rewrite the working Go app shell into FastAPI only for the sake of WebSocket support; Go already proxies WebSocket frames correctly.</li>
+<li>Do not introduce Rust/WebRTC/LiveKit until latency, scale, or voice-agent requirements justify the extra operational cost.</li>
+</ul>
+<h2 id="when-to-consider-another-stack">When To Consider Another Stack</h2>
+<h3 id="python-fastapi-websocket">Python FastAPI + WebSocket</h3>
+<p>Use this if the product becomes mostly an ASR demo/API service with minimal dashboard/business workflow. It is excellent for fast ASR experimentation, but it would duplicate the Go app layer already built here.</p>
+<h3 id="webrtc-livekit">WebRTC / LiveKit</h3>
+<p>Use this if the product needs voice-agent style interaction, NAT traversal, multi-party audio rooms, turn detection, or sub-500ms end-to-end conversational latency.</p>
+<h3 id="rust-grpc-webrtc">Rust + gRPC/WebRTC</h3>
+<p>Use this only for a dedicated low-latency media gateway or high-throughput inference transport where Go/Python become measured bottlenecks. This is a later-stage optimization, not the next practical step.</p>
+<h2 id="near-term-roadmap">Near-Term Roadmap</h2>
+<ol>
+<li>Finish production hardening for the existing hybrid stack.</li>
+<li>Fix Go vet issues in HTML template <code>fmt.Sprintf</code> calls.</li>
+<li>Run Docker Compose on a Docker/GPU host and record the result.</li>
+<li>Run E2E ASR benchmark on <code>my_dataset/</code> and publish WER/DER results.</li>
+<li>Revisit WebRTC/LiveKit only if realtime latency or multi-party requirements are not met by the current WebSocket pipeline.</li>
+</ol>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Context - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-06-11</span></div>
+<h1 id="project-context">Project Context</h1>
+<h2 id="product-goal">Product Goal</h2>
+<p>E-Notebook is an AI notetaker for Vietnamese meetings. The core workflow is:</p>
+<ol>
+<li>Create a meeting.</li>
+<li>Record live audio or upload an audio file.</li>
+<li>Transcribe with the Python ASR service.</li>
+<li>Edit the consolidated transcript in a rich editor.</li>
+<li>Review speakers, summary, decisions, and action items.</li>
+<li>Export a Word meeting minute file.</li>
+<li>Listen back to the original uploaded or recorded audio.</li>
+</ol>
+<p>The UI is aimed at non-technical government/enterprise users, so labels should stay Vietnamese, typography should be readable, and important actions should be visible rather than hidden behind technical wording.</p>
+<h2 id="current-runtime">Current Runtime</h2>
+<ul>
+<li>Frontend/app backend: Go Fiber + HTMX + Alpine.js + Tailwind.</li>
+<li>Database: SQLite via GORM.</li>
+<li>ASR runtime: Python service on port <code>2001</code>.</li>
+<li>Local/backend app port: <code>8080</code>.</li>
+<li>Ubuntu CPU deployment HTTPS proxy: <code>8443</code>.</li>
+<li>CPU Docker stack: <code>docker-compose.cpu.yml</code>.</li>
+</ul>
+<p>Validated Ubuntu CPU server:</p>
+<ul>
+<li>Host: <code>192.168.200.11</code>.</li>
+<li>Repo path: <code>/home/phudu/cohere_streaming_web</code>.</li>
+<li>Services:</li>
+<li><code>enotebook-backend-cpu</code></li>
+<li><code>cohere-asr-cpu</code></li>
+<li><code>enotebook-https-cpu</code></li>
+</ul>
+<h2 id="current-ai-provider-model">Current AI Provider Model</h2>
+<p>Summary and action-item extraction use OpenAI-compatible chat completions.</p>
+<p>Preferred env names:</p>
+<pre><code class="language-env">AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=...
+AI_MODEL=gpt-4.1-mini</code></pre>
+<p>Backward-compatible env names still work:</p>
+<pre><code class="language-env">OPENGATEWAY_URL=...
+OPENGATEWAY_KEY=...
+OPENGATEWAY_MODEL=...</code></pre>
+<p>Users can manage AI providers in the <strong>AI TÓM TẮT</strong> settings page:</p>
+<ul>
+<li>Base URL may be either <code>/v1</code> or <code>/v1/chat/completions</code>.</li>
+<li>API keys are stored in DB and shown only as masked text.</li>
+<li>The edit form intentionally leaves the password input blank; it shows a masked “Key hiện tại” hint below the field.</li>
+<li>Test connection supports normal JSON responses and SSE-style <code>data:</code> responses.</li>
+<li>Meeting summaries can be saved after AI generation. The app stores a transcript hash and warns when the transcript has changed since the saved summary.</li>
+<li>The current prompt is tuned for faithful Vietnamese meeting summaries: preserve all main points, avoid invented facts, and include action-item owner/deadline/evidence only when grounded in the transcript.</li>
+</ul>
+<h2 id="file-naming-rules">File Naming Rules</h2>
+<p>Physical files are stored by UUID for safety. User-visible names are normalized:</p>
+<ul>
+<li>Source audio from file transcription: <code>Audio_YYYYMMDD_HHMM_Ten_cuoc_hop.ext</code>.</li>
+<li>Realtime recording upload: <code>ban-ghi-&lt;meeting_id&gt;-&lt;title&gt;-&lt;timestamp&gt;.ext</code>.</li>
+<li>Word export: <code>Bien_ban_YYYYMMDD_HHMM_Ten_cuoc_hop.docx</code>.</li>
+</ul>
+<p>Deleting a meeting also deletes related transcript, corrections, speaker rows, file DB rows, and physical uploaded/recorded files.</p>
+<h2 id="current-priorities">Current Priorities</h2>
+<ol>
+<li>Polish the AI notetaker workflow for real users.</li>
+<li>Keep ASR file and realtime flows visually separate where useful.</li>
+<li>Improve speaker memory/embedding workflows for diarization identity.</li>
+<li>Keep Docker CPU deployment fast to rebuild for small backend changes.</li>
+<li>Keep docs lean: update <code>TRACKING.md</code> and this context file instead of adding new one-off plans.</li>
+</ol>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

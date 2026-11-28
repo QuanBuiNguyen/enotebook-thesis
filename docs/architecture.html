@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+<div class="doc-meta"><span>Static HTML</span><span>Updated 2026-07-23</span></div>
+<h1 id="architecture">Architecture</h1>
+<h2 id="overview">Overview</h2>
+<pre><code class="language-text">Browser
+  - HTMX pages/fragments
+  - Alpine.js state
+  - AudioWorklet / MediaRecorder
+        |
+        | HTTP + WebSocket + JWT
+        v
+Go Backend (Fiber, port 8080)
+  - Auth, users, orgs, meeting scope
+  - Meeting CRUD and dashboard
+  - File upload/storage
+  - Transcript rich editor and DOCX export
+  - ASR proxy and async task polling
+  - AI provider settings and summary/action extraction
+  - Speaker memory (ChromaDB/SQLite)
+  - Correction dataset export (train/dev/test)
+  - Dynamic ASR config injection
+        |
+        +--&gt; SQLite (GORM)
+        |
+        +--&gt; Upload storage
+        |
+        +--&gt; Python ASR service (port 2001)
+        |
+        +--&gt; OpenAI-compatible AI provider
+        |
+        +--&gt; ChromaDB (speaker embeddings)</code></pre>
+<p>Ubuntu CPU deployments may put Nginx in front of the Go backend for self-signed HTTPS on port <code>8443</code>.</p>
+<h2 id="main-components">Main Components</h2>
+<h3 id="browser-app">Browser App</h3>
+<ul>
+<li>Served from <code>backend/public</code>.</li>
+<li>Uses HTMX for most page fragments.</li>
+<li>Uses Alpine.js for realtime state and app-shell behavior.</li>
+<li>Realtime ASR uses browser microphone APIs and WebSocket, not HTMX.</li>
+<li>Local recording archive uses <code>MediaRecorder</code> and uploads the audio back to the file store.</li>
+</ul>
+<h3 id="go-backend">Go Backend</h3>
+<p>Location: <code>backend/</code></p>
+<p>Responsibilities:</p>
+<ul>
+<li>JWT login and route protection.</li>
+<li>User/org/meeting scope enforcement.</li>
+<li>Meeting dashboard and HTMX UI fragments.</li>
+<li>File upload/download/stream endpoints.</li>
+<li>Transcription proxy to Python ASR.</li>
+<li>Rich transcript save/load.</li>
+<li>DOCX export.</li>
+<li>AI provider CRUD and connection test.</li>
+<li>Summary and action-item extraction through OpenAI-compatible chat completions.</li>
+<li>Speaker memory management (ChromaDB + SQLite fallback).</li>
+<li>Correction dataset export (train/dev/test JSONL split).</li>
+<li>WER/CER statistics dashboard.</li>
+<li>Dynamic ASR config per user, injected into WebSocket metadata.</li>
+</ul>
+<p>Key folders:</p>
+<ul>
+<li><code>backend/cmd/main.go</code> - app setup and routes.</li>
+<li><code>backend/internal/handlers</code> - HTTP/HTMX handlers (meeting, file, AI provider, ASR config, stats, correction, org, user, middleware).</li>
+<li><code>backend/internal/services</code> - business logic (auth, user, org, meeting, file, ASR config, AI provider, AI summary, speaker memory, stats).</li>
+<li><code>backend/internal/models</code> - GORM models (User, Org, Meeting, Transcript, File, Speaker, Correction, AIProviderConfig, ASRConfig, SpeakerMemory, MeetingAISummary).</li>
+<li><code>backend/internal/stt</code> - STT client for Python ASR WebSocket proxy.</li>
+<li><code>backend/internal/config</code> - env loading (Port, DatabasePath, STTServiceURL, AIProvider, ChromaDB, etc.).</li>
+</ul>
+<h3 id="python-asr-service">Python ASR Service</h3>
+<p>Location: <code>cohere_asr/</code> (core modules) + <code>server/</code> (FastAPI server).</p>
+<p>Main endpoints used by Go:</p>
+<ul>
+<li><code>GET /health</code></li>
+<li><code>GET /metrics</code></li>
+<li><code>POST /transcribe_file</code></li>
+<li><code>POST /transcribe_file_async</code></li>
+<li><code>GET /transcription_tasks/{id}</code></li>
+<li>WebSocket <code>/asr</code> — requires <code>ADMIN_TOKEN</code> via query param or first metadata frame.</li>
+</ul>
+<p>Engine pipeline (v2, as of 2026-07-23):</p>
+<ol>
+<li>Audio received via <code>WSHandler</code> → inserted to <code>RealtimeTranscriber</code></li>
+<li><code>StreamingVADChunkBuilder</code> builds chunks on silence boundaries</li>
+<li><code>DualTranscriptionEngine</code> (Cohere + Gipformer in parallel, if both available) or <code>CohereTranscriptionEngine</code> fallback</li>
+<li><code>StreamingDeduplicator</code> removes n-gram overlap between chunks</li>
+<li><code>TokenCommitter</code> finalizes confident tokens</li>
+<li><code>StreamingDiarization</code> (PyAnnote periodic, ECAPA embeddings → ChromaDB speaker memory)</li>
+<li>Results sent to browser via WebSocket JSON</li>
+</ol>
+<p>Session lifecycle managed by <code>SessionManagerV2</code>: max sessions enforcement, latency tracking, idle cleanup every 60s.</p>
+<h4 id="python-asr-modules">Core Python Modules (<code>cohere_asr/</code>)</h4>
+<table>
+<thead>
+<tr><th>Module</th><th>Responsibility</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cohere_backend.py</code></td><td>Cohere model wrapper (load, transcribe, enhance)</td></tr>
+<tr><td><code>gipformer_backend.py</code></td><td>Gipformer-65M-RNNT via sherpa-onnx (edge/interim)</td></tr>
+<tr><td><code>dual_model_engine.py</code></td><td>Dual-model orchestrator: Cohere + Gipformer with quality scoring</td></tr>
+<tr><td><code>transcription_engine.py</code></td><td>Abstract TranscriptionEngine interface + Cohere impl</td></tr>
+<tr><td><code>streaming_session.py</code></td><td>Session state (audio buffer, token buffer, lifecycle)</td></tr>
+<tr><td><code>realtime_transcriber.py</code></td><td>Main orchestrator: VAD chunking + transcription + dedup + commit + diarization</td></tr>
+<tr><td><code>streaming_processor.py</code></td><td>StreamingCohereProcessor: VAD-based chunked realtime transcription</td></tr>
+<tr><td><code>chunk_builder.py</code></td><td>StreamingVADChunkBuilder + FixedChunkBuilder</td></tr>
+<tr><td><code>deduplication.py</code></td><td>StreamingDeduplicator (N-gram overlap removal)</td></tr>
+<tr><td><code>token_committer.py</code></td><td>Confidence/time-based token finalization</td></tr>
+<tr><td><code>streaming_diarization.py</code></td><td>Periodic speaker diarization (PyAnnote + energy heuristic)</td></tr>
+<tr><td><code>diarization.py</code></td><td>PyAnnote diarization processor (3.1/4.0)</td></tr>
+<tr><td><code>speaker_memory.py</code></td><td>Cross-session speaker recognition (ChromaDB + ECAPA-TDNN)</td></tr>
+<tr><td><code>noise_gain.py</code></td><td>WebRTC noise suppression + auto gain control</td></tr>
+<tr><td><code>text_postprocess.py</code></td><td>Vietnamese text normalization, hotfix patterns, number normalization</td></tr>
+<tr><td><code>ten_vad.py</code></td><td>TEN VAD (alternative to Silero, faster end-of-speech)</td></tr>
+<tr><td><code>streaming_config.py</code></td><td>Configuration dataclasses for all components</td></tr>
+<tr><td><code>vad_utils.py</code></td><td>Silero VAD wrapper</td></tr>
+</tbody>
+</table>
+<h4 id="python-server-modules">Server Modules (<code>server/</code>)</h4>
+<table>
+<thead>
+<tr><th>Module</th><th>Responsibility</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cohere_server.py</code></td><td>FastAPI server: WebSocket endpoint, HTTP APIs, lifespan</td></tr>
+<tr><td><code>ws_handler.py</code></td><td>WebSocket protocol handler with backpressure</td></tr>
+<tr><td><code>session_manager_v2.py</code></td><td>Session lifecycle management with metrics (latency tracking, idle cleanup)</td></tr>
+<tr><td><code>realtime_adapter.py</code></td><td>Bridge between old (StreamingCohereProcessor) and new (RealtimeTranscriber) engines</td></tr>
+<tr><td><code>feature_flags.py</code></td><td>Feature flag system: boolean, percentage rollout, consistent hashing</td></tr>
+</tbody>
+</table>
+<h3 id="sqlite">SQLite</h3>
+<p>Stores:</p>
+<ul>
+<li>Users and orgs.</li>
+<li>Meetings.</li>
+<li>Transcripts and rich text.</li>
+<li>Corrections (with WER/CER, segment metadata, speaker info).</li>
+<li>Files.</li>
+<li>Speakers.</li>
+<li>Speaker memory/embedding records.</li>
+<li>User ASR configs (dynamic per-user presets).</li>
+<li>AI provider configs.</li>
+<li>Saved AI summaries keyed by meeting, including transcript hash for stale-summary detection.</li>
+</ul>
+<h2 id="critical-flows">Critical Flows</h2>
+<h3 id="file-transcription">File Transcription</h3>
+<pre><code class="language-text">Upload form
+  -&gt; Go /api/meetings/transcribe-async
+  -&gt; Create meeting as processing
+  -&gt; Save source audio
+  -&gt; Python /transcribe_file_async
+  -&gt; Poll task status
+  -&gt; Save transcript, segments, speakers
+  -&gt; Meeting detail</code></pre>
+<h3 id="realtime-transcription">Realtime Transcription</h3>
+<pre><code class="language-text">Browser microphone
+  -&gt; AudioWorklet PCM frames
+  -&gt; Go WebSocket /api/ws/transcribe?token=...
+  -&gt; Python realtime ASR WebSocket
+  -&gt; Partial/final transcript messages
+  -&gt; Browser UI
+  -&gt; MediaRecorder saves playback audio through file upload</code></pre>
+<h3 id="ai-summary-action-items">AI Summary / Action Items</h3>
+<pre><code class="language-text">Meeting transcript
+  -&gt; Go AIService
+  -&gt; Default AIProviderConfig for current user
+  -&gt; POST {base_url}/chat/completions
+  -&gt; Parse JSON summary schema
+  -&gt; Render HTMX summary/action-item fragment
+  -&gt; Optional save to meeting_ai_summaries</code></pre>
+<p>The AI provider test endpoint sends a tiny chat request and accepts both normal JSON and SSE <code>data:</code> style responses.</p>
+<h3 id="delete-meeting">Delete Meeting</h3>
+<p>Deleting a meeting removes:</p>
+<ul>
+<li>Meeting row.</li>
+<li>Transcript rows.</li>
+<li>Correction rows.</li>
+<li>Speaker rows.</li>
+<li>File rows for the meeting.</li>
+<li>Physical files referenced by those file rows.</li>
+</ul>
+<h2 id="deployment-notes">Deployment Notes</h2>
+<h3 id="windows-without-docker">Windows Without Docker</h3>
+<p>Use:</p>
+<ul>
+<li><code>scripts/start_windows.bat</code></li>
+<li><code>scripts/stop_windows.bat</code></li>
+</ul>
+<p>Logs go to <code>logs/</code>.</p>
+<h3 id="ubuntu-cpu-docker">Ubuntu CPU Docker</h3>
+<p>Use:</p>
+<pre><code class="language-powershell">docker compose -f docker-compose.cpu.yml up -d --build</code></pre>
+<p>The ASR service can run without GPU, but transcription is slower. Set <code>HF_CACHE_DIR</code> to a writable Hugging Face cache directory if diarization models are used.</p>
+<h2 id="meeting-room-deployment">Meeting Room Deployment</h2>
+<h3 id="topology">Topology Overview</h3>
+<pre><code class="language-text">┌─────────────────────────────────────────────────────────────────────────┐
+│                         PHÒNG HỌP (Meeting Room)                         │
+│                                                                           │
+ │  ┌─────────────────┐    ┌──────────────────────────────────────────────┐ │
+│  │ Microphone Array │───▶│ Edge Device (Jetson / NUC)                   │ │
+│  │ (USB/Bluetooth)  │    │                                              │ │
+│  │                  │    │ Gipformer-65M-RNNT ONNX (sherpa-onnx)        │ │
+│  │ - Jabra Speak    │    │ • Real-time preview (~100ms on Jetson)       │ │
+│  │ - Shure MXA      │    │ • Offline fallback khi mất mạng              │ │
+│  │ - USB đa hướng   │    │ • Confidence score per segment               │ │
+│  └─────────────────┘    │ • #1 trên 9/12 benchmarks tiếng Việt          │ │
+│                          └──────────────┬───────────────────────────────┘ │
+│                                         │ LAN (có dây)                    │
+│                                         ▼                                 │
+│                          ┌──────────────────────────────────────────────┐ │
+│                          │ Server (GPU / CPU)                            │ │
+│                          │                                              │ │
+│                          │ Python ASR (FastAPI, port 2001)               │ │
+│                          │ Cohere-transcribe-03-2026 (2B params)         │ │
+│                          │ • Final transcription (~200ms latency)        │ │
+│                          │ • Chất lượng cao nhất (#1 OpenASR)           │ │
+│                          │ • PyAnnote 4.0 diarization, fallback 3.1      │ │
+│                          │ • Silero VAD, WebRTC noise/gain, dedup        │ │
+│                          │ • ECAPA speaker embedding → ChromaDB memory   │ │
+│                          └──────────────┬───────────────────────────────┘ │
+│                                         │                                 │
+│                                         ▼                                 │
+│                          ┌──────────────────────────────────────────────┐ │
+│                          │ Quality Engine (trên server)                  │ │
+│                          │                                              │ │
+│                          │ So sánh edge vs server output:                │ │
+│                          │ • Word-level alignment                        │ │
+│                          │ • ROVER-inspired confidence scoring           │ │
+│                          │ • Flag segments có disagreement               │ │
+│                          │ • Ghi metrics vào SQLite                      │ │
+│                          └──────────────┬───────────────────────────────┘ │
+└──────────────────────────┬──────────────┴────────────────────────────────┘
+                           │
+                           │ HTTP + WebSocket
+                           ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│               GO BACKEND (Fiber, port 8080)                               │
+│                                                                           │
+│  Meeting CRUD, Auth, Transcript storage, Speaker Memory, AI Summary       │
+│  WebSocket proxy giữa Browser ↔ Python ASR                                │
+│  HTTP proxy giữa Browser ↔ Edge Device                                    │
+│  Fork audio stream: gửi song song tới Python ASR + Edge WebSocket          │
+└──────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+
+<h3 id="deployment-modes">Deployment Modes</h3>
+<table>
+<thead>
+<tr><th>Mode</th><th>Browser</th><th>Edge Device</th><th>Server GPU</th><th>Use Case</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Desktop (current)</strong></td><td>AudioWorklet → WebSocket</td><td>Không</td><td>Python ASR</td><td>User dùng laptop/web, server GPU có sẵn</td></tr>
+<tr><td><strong>Desktop + Edge</strong></td><td>AudioWorklet → WebSocket</td><td>Jetson/NUC (sherpa-onnx)</td><td>Python ASR</td><td>Phòng họp có edge device LAN</td></tr>
+<tr><td><strong>Offline Edge</strong></td><td>Edge device UI</td><td>Jetson (chạy local)</td><td>Không</td><td>Mất mạng, edge vẫn hoạt động</td></tr>
+<tr><td><strong>File Upload</strong></td><td>Upload audio</td><td>Không</td><td>Python ASR async</td><td>Transcribe file có sẵn</td></tr>
+</tbody>
+</table>
+
+<h3 id="network-topology">Network Topology</h3>
+<pre><code class="language-text">┌──────────────────────────────────────────────────────────────────┐
+│                      SERVER ROOM / DATA CENTER                     │
+│                                                                    │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────────────┐ │
+│  │ Go Backend   │◄──▶│ SQLite       │    │ Python ASR Server    │ │
+│  │ :8080        │    │ (shared)     │    │ :2001 (GPU)          │ │
+│  └──────┬───────┘    └──────────────┘    └──────────┬───────────┘ │
+│         │                                            │             │
+└─────────┼────────────────────────────────────────────┼─────────────┘
+          │ Internet / LAN                              │ LAN
+          │                                             │
+┌─────────▼─────────────────────────────────────────────▼───────────┐
+│                        MEETING ROOM                                 │
+│                                                                     │
+│  ┌──────────────────────────────────────────────┐                   │
+│  │ Browser (Laptop / Desktop)                    │                   │
+│  │  • HTMX UI                                    │                   │
+│  │  • AudioWorklet → WebSocket                   │                   │
+│  │  • [Optional] Edge WebSocket proxy            │                   │
+│  └──────────────────────┬───────────────────────┘                   │
+│                         │ USB / Bluetooth                            │
+│  ┌──────────────────────▼───────────────────────┐                   │
+│  │ Microphone Array                              │                   │
+│  │  • Jabra Speak / Shure MXA / USB mic          │                   │
+│  └──────────────────────────────────────────────┘                   │
+│                                                                     │
+│  ┌──────────────────────────────────────────────┐                   │
+│  │ Edge Device (optional)                        │                   │
+│  │  • NVIDIA Jetson Orin Nano (~$500)            │                   │
+│  │  • Intel NUC (~$300)                          │                   │
+│  │  • Gipformer-65M-RNNT via sherpa-onnx         │                   │
+│  └──────────────────────────────────────────────┘                   │
+└─────────────────────────────────────────────────────────────────────┘
+</code></pre>
+
+<h3 id="audio-pipeline">Audio Pipeline (Dual-Model)</h3>
+<pre><code class="language-text">Microphone
+   │
+   ▼
+AudioWorklet (browser, 16kHz PCM, chunk ~100ms)
+   │
+   ├─── WebSocket ──▶ Go Backend ── WebSocket ──▶ Python ASR (Cohere)
+   │                                                    │
+   │                                                    ▼
+   │                                              Final transcription
+   │                                              + diarization
+   │                                                    │
+   │                                                    ▼
+   │                                              ┌──────────────┐
+   │                                              │ Quality      │
+   │                                              │ Engine       │
+   │                                              │ (server-side)│
+   │                                              └──────┬───────┘
+   │                                                     │
+   │   ┌──────────────────────────────────────────────────┤
+   │   │                                                  │
+   │   ▼                                                  ▼
+    │   Edge Device (sherpa-onnx)                     Quality Score
+    │   Gipformer-65M-RNNT                            (agreement %,
+    │   │                                              confidence flags)
+    │   ▼
+    │   Interim text (~100ms on Jetson)
+    │   + confidence
+   │
+   ▼
+Browser UI
+  • Interim: hiển thị ngay từ edge model (màu xám nghiêng)
+  • Final: thay thế bằng Cohere output (màu đậm)
+  • Quality flag: highlight segments có disagreement (màu vàng)
+  • Confidence bar: trực quan hóa chất lượng real-time
+</code></pre>
+
+<h3 id="edge-model-detail">Edge Model Details</h3>
+<table>
+<thead>
+<tr><th>Thành phần</th><th>Chi tiết</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Model</strong></td><td>Gipformer-65M-RNNT (G-Group AI Lab, 65M params)</td></tr>
+<tr><td><strong>Format</strong></td><td>ONNX int8/fp32 (từ g-group-ai-lab/gipformer-65M-rnnt)</td></tr>
+<tr><td><strong>Latency</strong></td><td>~100ms (Jetson Orin), ~300ms (Intel NUC CPU)</td></tr>
+<tr><td><strong>WER (VIVOS)</strong></td><td>4.12% — #1 trên 9/12 benchmarks tiếng Việt</td></tr>
+<tr><td><strong>Runtime</strong></td><td>sherpa-onnx (CPU/GPU/Jetson, không cần PyTorch)</td></tr>
+<tr><td><strong>Tính năng</strong></td><td>Confidence score per segment, offline fallback, VAD chunking</td></tr>
+<tr><td><strong>Model file</strong></td><td>~280MB fp32, ~70MB int8</td></tr>
+</tbody>
+</table>
+
+<h3 id="quality-engine">Quality Engine</h3>
+<pre><code class="language-text">Edge Output: "hôm nay chúng ta họp về dự án mới"
+Server Output: "Hôm nay chúng ta họp về dự án mới"
+
+Word-level alignment:
+  hôm (edge) vs Hôm (server)   → match (case-insensitive)
+  nay  vs nay                   → match
+  chúng vs chúng                → match
+  ta   vs ta                    → match
+  họp  vs họp                   → match
+  về   vs về                    → match
+  dự   vs dự                    → match
+  án   vs án                    → match
+  mới  vs mới                   → match
+
+Agreement: 9/9 = 100% → HIGH CONFIDENCE
+
+Ví dụ disagreement:
+Edge: "dự án mới sẽ được triển khai"
+Server: "dự án mai sẽ được triển khai"
+
+Word-level alignment:
+  dự   = dự    → match
+  án   = án    → match
+  mới  ≠ mai   → DISAGREEMENT (low confidence)
+  sẽ   = sẽ    → match
+  ... → 90% agreement → MEDIUM CONFIDENCE
+
+Xử lý:
+  • Agreement ≥ 90% → high confidence, dùng server output
+  • Agreement 70-90% → medium confidence, flag để review
+  • Agreement &lt; 70% → low confidence, gửi cho active learning pipeline
+</code></pre>
+
+<h3 id="component-interaction">Component Interaction — Sequence</h3>
+<pre><code class="language-text">Browser              Go Backend           Python ASR          Edge Device
+   │                      │                    │                   │
+   │─── WebSocket ───────▶│                    │                   │
+   │   (audio PCM)        │                    │                   │
+   │                      │──── WebSocket ────▶│                   │
+   │                      │   (audio PCM)      │                   │
+   │                      │                    │                   │
+   │                      │──── HTTP ──────────│─────┐             │
+   │                      │   (audio clone)    │     │ Fork audio  │
+   │                      │                    │     │ to edge     │
+   │                      │                    │◄────┘             │
+   │                      │                    │                   │
+   │                      │                    │─── Transcribe ───│
+   │                      │                    │                   │
+   │◀── Interim text ─────│────────────────────│───────┐           │
+   │   (từ edge)          │                    │       │ Edge      │
+   │                      │                    │       │ result    │
+   │                      │                    │◀──────┘           │
+   │                      │                    │                   │
+   │                      │◀── Final text ─────│                   │
+   │                      │   + diarization    │                   │
+   │                      │                    │                   │
+   │                      │── Quality Score ───│                   │
+   │                      │   (so sánh edge    │                   │
+   │                      │    vs server)      │                   │
+   │                      │                    │                   │
+   │◀── Final + Quality ──│                    │                   │
+   │   flags              │                    │                   │
+</code></pre>
+
+<h3 id="software-edge">Software-only Edge (chạy trên server CPU)</h3>
+<pre><code class="language-text">Khi không có edge device hardware, Gipformer-65M có thể chạy trên
+server CPU song song với CohereASR:
+
+1. AudioWorklet capture PCM → WebSocket → Go Backend
+2. Go Backend fork audio:
+   a. WebSocket → Python ASR → Cohere (GPU, final)
+   b. sherpa-onnx → Gipformer-65M (CPU, interim)
+3. Gipformer result: hiển thị ngay (~300ms trên CPU)
+4. Cohere result: thay thế khi có (~200ms trên GPU)
+5. Quality scoring trên server: so sánh 2 output
+</code></pre>
+
+<h3 id="offline-mode">Offline Mode</h3>
+<pre><code class="language-text">Khi mất kết nối Internet/server:
+1. Edge device vẫn chạy bình thường (Gipformer local qua sherpa-onnx)
+2. Kết quả lưu local trên edge device
+3. Interface chuyển sang "Offline Mode" indicator
+4. Khi có mạng trở lại: sync transcript lên server
+5. Server chạy Cohere ASR để replace với quality cao hơn
+6. So sánh offline transcript vs server transcript
+</code></pre>
+
+<h3 id="implementation-roadmap">Implementation Roadmap</h3>
+<table>
+<thead>
+<tr><th>Phase</th><th>Nội dung</th><th>Thời gian</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>1</strong></td><td>PoC Edge: Gipformer-65M ONNX int8 qua sherpa-onnx, đo WER vs Cohere</td><td>1-2 tuần</td></tr>
+<tr><td><strong>2</strong></td><td>Fork audio stream: Go Backend gửi song song tới edge + server</td><td>2-3 tuần</td></tr>
+<tr><td><strong>3</strong></td><td>Quality Engine: so sánh output, confidence scoring, ROVER</td><td>2 tuần</td></tr>
+<tr><td><strong>4</strong></td><td>UI: interim/final toggle, disagreement highlights, confidence bar</td><td>1-2 tuần</td></tr>
+<tr><td><strong>5</strong></td><td>Offline mode: edge-only khi mất mạng, sync khi có mạng</td><td>2 tuần</td></tr>
+<tr><td><strong>6</strong></td><td>Software-only Edge: Gipformer trên server CPU song song Cohere GPU</td><td>1-2 tuần</td></tr>
+<tr><td><strong>7</strong></td><td>Fine-tune Gipformer per-room với active learning loop</td><td>Liên tục</td></tr>
+</tbody>
+</table>
+
+<h2 id="design-constraints">Design Constraints</h2>
+<ul>
+<li>Keep user-facing labels Vietnamese unless a technical term is unavoidable.</li>
+<li>Keep leader-facing UI large, direct, and low jargon.</li>
+<li>Do not re-render saved API keys in forms; show masked keys only.</li>
+<li>Keep docs lean and update <code>CONTEXT.md</code> plus <code>TRACKING.md</code> when the system changes.</li>
+</ul>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Vietnamese Text Post-Processing - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-07-14</span></div>
+        <div class="doc-status-implemented"><strong>✅ IMPLEMENTED</strong> — Tourmii + ViBert + number normalizer + fuzzy match. Xem <code>cohere_asr/postprocessor/</code>.</div>
+
+<div class="alert alert-info"><strong>✅ Hoàn thành</strong> — Migrating từ <code>VFastPunct</code> sang 2 model mới: <strong>vibert-capu-onnx</strong> (mặc định, nhanh nhẹ) và <strong>tourmii/vietnamese-punc-cap-denorm-v1</strong> (chính xác cao, chuẩn hóa số). Cả 2 đều cấu hình được trong <em>Thiết lập ASR</em>. VFastPunct bị loại bỏ do Google Drive download bị chặn và không còn bảo trì.</div>
+
+<h1 id="vietnamese-text-post-processing">Vietnamese Text Post-Processing — Nâng Chất Lượng Transcript</h1>
+
+<p><strong>Mục tiêu</strong>: Research các thư viện Python có sẵn để post-process transcript ASR tiếng Việt — punctuation restoration, viết hoa, chuẩn hóa số/ngày/tiền tệ, phục hồi dấu câu — và đánh giá độ khả thi tích hợp vào E-Notebook.</p>
+
+<hr>
+
+<h2 id="overview">1. Tổng Quan</h2>
+
+<p>ASR raw output thường là text không dấu câu, không viết hoa, số liệu hiển thị dạng raw (VD: <code>hom nay ngay 5 6 2026 chung ta da duyet de an abc voi gia 15000 vnd</code>). Post-processing gồm 3 lớp:</p>
+
+<pre><code>ASR Raw Text
+    │
+    ▼
+┌─────────────────────────────────────┐
+│ LỚP 1: Chuẩn hóa văn bản            │
+│ vietnormalizer (zero dep, 0.6ms)    │
+│ • Số → chữ số đúng format           │
+│ • Ngày/tháng → dd/mm/yyyy           │
+│ • Tiền tệ → 15.000 VND              │
+│ • URL, email, emoji → xử lý         │
+│ • Acronym, từ mượn → chuẩn hóa     │
+└─────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────┐
+│ LỚP 2: Phục hồi dấu tiếng Việt      │
+│ nom-vn (rule 0 dep / HF 97%)        │
+│ • Text đã strip dấu → có dấu       │
+│ • 3 backends: rule/HF/LLM          │
+└─────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────┐
+│ LỚP 3: Dấu câu + Viết hoa + Chuẩn hóa số │
+│ ┌──────────────────────────────────┐      │
+│ │ Option A: vibert-capu-onnx       │ ← DEFAULT
+│ │ ONNX, ~20ms CPU, punct+cap       │      │
+│ └──────────────────────────────────┘      │
+│ ┌──────────────────────────────────┐      │
+│ │ Option B: tourmii-denorm-v1      │      │
+│ │ HF Transformers, ~400ms CPU      │      │
+│ │ punct + cap + số đếm → digit     │      │
+│ └──────────────────────────────────┘      │
+└─────────────────────────────────────────┘
+    │
+    ▼
+Final Transcript
+"Hôm nay, ngày 5/6/2026, chúng ta đã duyệt đề án ABC với giá 15.000 VND."
+"Phát biểu nhậm chức chiều 28/11, ông Vũ Đại Thắng..."  ← (tourmii)
+</code></pre>
+
+<hr>
+
+<h2 id="vietnormalizer">2. Lớp 1: Chuẩn hóa — vietnormalizer</h2>
+
+<h3 id="vn-overview">2.1 Tổng Quan</h3>
+<table>
+<thead>
+<tr><th>Mục</th><th>Giá trị</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Tác giả</strong></td><td>nghimestudio (Nghĩa Nguyễn, Việt Nam)</td></tr>
+<tr><td><strong>License</strong></td><td>MIT</td></tr>
+<tr><td><strong>Python</strong></td><td>3.8+, <strong>zero external dependencies</strong></td></tr>
+<tr><td><strong>Performance</strong></td><td>~0.6ms/call, 17K+ dictionary entries</td></tr>
+<tr><td><strong>Paper</strong></td><td>arXiv 2603.04145 (VietNormalizer, Mar 2026)</td></tr>
+<tr><td><strong>Cài đặt</strong></td><td><code>pip install vietnormalizer</code></td></tr>
+</tbody>
+</table>
+
+<h3 id="vn-features">2.2 Tính Năng</h3>
+
+<table>
+<thead>
+<tr><th>Loại</th><th>Input</th><th>Output</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Số</strong></td><td><code>123</code></td><td>giữ nguyên <code>123</code> (hoặc chữ nếu cần TTS)</td></tr>
+<tr><td><strong>Ngày tháng</strong></td><td><code>25/12/2023</code></td><td>giữ nguyên format</td></tr>
+<tr><td><strong>Tiền tệ</strong></td><td><code>50.000đ</code></td><td><code>50.000đ</code> (chuẩn hóa spacing)</td></tr>
+<tr><td><strong>Phần trăm</strong></td><td><code>3-5%</code></td><td>giữ nguyên</td></tr>
+<tr><td><strong>Khoảng năm</strong></td><td><code>1873-1907</code></td><td>giữ nguyên</td></tr>
+<tr><td><strong>Số thứ tự</strong></td><td><code>thứ 2</code></td><td><code>thứ 2</code></td></tr>
+<tr><td><strong>Điện thoại</strong></td><td><code>0909123456</code></td><td>giữ nguyên</td></tr>
+<tr><td><strong>Đơn vị đo</strong></td><td><code>120km/h</code></td><td>giữ nguyên</td></tr>
+<tr><td><strong>Acronym</strong></td><td><code>NASA, AI</code></td><td>giữ nguyên (dictionary-based)</td></tr>
+<tr><td><strong>Từ mượn</strong></td><td><code>container</code></td><td><code>container</code> (dictionary-based)</td></tr>
+<tr><td><strong>Transliteration</strong></td><td><code>algorithm</code></td><td>giữ nguyên (chỉ TTS mới cần đọc)</td></tr>
+<tr><td><strong>Text Cleaning</strong></td><td>emoji, URL, email</td><td>loại bỏ</td></tr>
+<tr><td><strong>Ký tự đặc biệt</strong></td><td><code>&</code> → <code>và</code></td><td>cho TTS; có thể tắt</td></tr>
+</tbody>
+</table>
+
+<h3 id="vn-api">2.3 API</h3>
+
+<pre><code class="language-python">from vietnormalizer import VietnameseNormalizer
+
+normalizer = VietnameseNormalizer()
+
+# Chuẩn hóa toàn bộ
+normalizer.normalize("Hôm nay là 25/12/2023, lúc 14:30")
+# → "Hôm nay là 25/12/2023, lúc 14:30"
+
+# Xử lý số tiền
+normalizer.normalize("Giá 50.000đ cho mỗi người")
+# → "Giá 50.000đ cho mỗi người"
+
+# Đơn vị đo
+normalizer.normalize("Tốc độ 120km/h, diện tích 500m2")
+# → "Tốc độ 120km/h, diện tích 500m2"
+
+# Acronym
+normalizer.normalize("Tôi xem TV và dùng AI hàng ngày")
+# → "Tôi xem TV và dùng AI hàng ngày"
+</code></pre>
+
+<h3 id="vn-eval">2.4 Đánh Giá</h3>
+<table>
+<thead>
+<tr><th>Tiêu chí</th><th>Điểm</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Dễ cài đặt</td><td>⭐⭐⭐⭐⭐</td><td>pip install, zero dep</td></tr>
+<tr><td>Performance</td><td>⭐⭐⭐⭐⭐</td><td>0.6ms/call, không cần GPU</td></tr>
+<tr><td>Độ chính xác</td><td>⭐⭐⭐⭐</td><td>Rule-based nên tất định, 17K entries</td></tr>
+<tr><td>Bảo trì</td><td>⭐⭐⭐⭐</td><td>MIT, PyPI, active (2026)</td></tr>
+<tr><td>Relevance</td><td>⭐⭐⭐</td><td>Chủ yếu cho TTS; với ASR transcript, số/ngày/tiền đã ổn</td></tr>
+</tbody>
+</table>
+
+<p><strong>Lưu ý cho E-Notebook</strong>: Thư viện này thiên về TTS (chuyển số thành chữ). Với use case meeting transcript, ta chủ yếu cần giữ nguyên số liệu và chuẩn hóa format. Có thể dùng nhưng chưa thực sự critical.</p>
+
+<hr>
+
+<h2 id="nom-vn">3. Lớp 2: Phục hồi dấu — nom-vn</h2>
+
+<h3 id="nom-overview">3.1 Tổng Quan</h3>
+<table>
+<thead>
+<tr><th>Mục</th><th>Giá trị</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Tác giả</strong></td><td>nrl-ai (Nôm AI, Việt Nam)</td></tr>
+<tr><td><strong>License</strong></td><td>Apache 2.0</td></tr>
+<tr><td><strong>Python</strong></td><td>3.10+</td></tr>
+<tr><td><strong>Cài đặt</strong></td><td><code>pip install nom-vn</code> (lõi) / <code>pip install "nom-vn[diacritic-hf]"</code> (HF models)</td></tr>
+</tbody>
+</table>
+
+<h3 id="nom-backends">3.2 Các Backend Phục Hồi Dấu</h3>
+
+<table>
+<thead>
+<tr><th>Backend</th><th>Params</th><th>Word Acc</th><th>Latency</th><th>Dependency</th><th>Phù hợp</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Rule-based</strong> (zero dep)</td><td>—</td><td>41.06%</td><td><strong>&lt;1ms</strong></td><td>Không</td><td>Fallback nhanh</td></tr>
+<tr><td><strong>nrl-ai/vn-diacritic-vit5-base</strong></td><td>220M</td><td><strong>99.52%</strong> formal<br>96.14% business<br>94.16% conversational<br>89.97% literary</td><td>~150ms (GPU)<br>~2s (CPU)</td><td>transformers<br>torch</td><td>Khuyến nghị (default)</td></tr>
+<tr><td><strong>nrl-ai/vn-diacritic-small</strong> (BARTpho)</td><td>115M</td><td>94.44% business<br>91.51% formal</td><td>~50-100ms (GPU)</td><td>transformers<br>torch</td><td>Khi cần nhanh hơn</td></tr>
+<tr><td><strong>Toshiiiii1 T5</strong> (cộng đồng)</td><td>—</td><td>97.81% (business)</td><td>~150ms (GPU)</td><td>transformers<br>torch</td><td>Alternative</td></tr>
+</tbody>
+</table>
+
+<h3 id="nom-api">3.3 API</h3>
+
+<pre><code class="language-python">from nom.text import normalize, fix_diacritics, has_diacritics, is_vietnamese, strip_diacritics
+
+# Unicode NFC normalization (luôn nên chạy đầu tiên)
+normalize("Tôi yêu Việt Nam")  # NFC
+
+# Kiểm tra có dấu không
+has_diacritics("Tôi yêu")    # True
+has_diacritics("Toi yeu")    # False
+
+# Phát hiện tiếng Việt
+is_vietnamese("Tôi yêu")     # True
+
+# === Phục hồi dấu ===
+
+# (1) Rule-based (zero dep, 41% acc, &lt;1ms)
+fixed = fix_diacritics("Hop dong nay duoc lap")
+
+# (2) HF model (recommended, 97-99% acc)
+# pip install "nom-vn[diacritic-hf]"
+from nom.text.diacritic_models import HFDiacriticModel
+model = HFDiacriticModel()  # default: nrl-ai/vn-diacritic-vit5-base
+fixed = fix_diacritics("Hop dong nay duoc lap", model=model)
+# → "Hợp đồng này được lập"
+
+# Strip dấu (cho search/URL)
+strip_diacritics("Việt Nam")  # "Viet Nam"
+</code></pre>
+
+<h3 id="nom-eval">3.4 Đánh Giá</h3>
+<table>
+<thead>
+<tr><th>Tiêu chí</th><th>Điểm</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Dễ cài đặt</td><td>⭐⭐⭐⭐</td><td>pip install, nhưng HF model kéo torch (~2GB)</td></tr>
+<tr><td>Performance (rule)</td><td>⭐⭐⭐⭐⭐</td><td>&lt;1ms, zero dep</td></tr>
+<tr><td>Performance (HF)</td><td>⭐⭐⭐</td><td>150ms GPU / 2s CPU</td></tr>
+<tr><td>Độ chính xác</td><td>⭐⭐⭐⭐⭐</td><td>99.52% formal — rất ấn tượng</td></tr>
+</tbody>
+</table>
+
+<p><strong>Lưu ý cho E-Notebook</strong>: CohereASR đã output có dấu khá tốt. nom-vn chủ yếu hữu ích nếu dùng edge model (Gipformer) không có dấu, hoặc ASR output bị lỗi dấu ở môi trường ồn. <strong>Không cần thiết nếu CohereASR output đã chuẩn</strong>.</p>
+
+<hr>
+
+<h2 id="vfastpunct">4. Lớp 3: Dấu câu + Viết hoa — VFastPunct</h2>
+
+<h3 id="vfp-overview">4.1 Tổng Quan</h3>
+<table>
+<thead>
+<tr><th>Mục</th><th>Giá trị</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Tác giả</strong></td><td>Trọng-Đạt Ngô (Hung Thinh Innovation)</td></tr>
+<tr><td><strong>License</strong></td><td>MIT</td></tr>
+<tr><td><strong>Python</strong></td><td>3.7+, PyTorch 1.8.2+</td></tr>
+<tr><td><strong>Cài đặt</strong></td><td><code>pip install VFastPunct</code></td></tr>
+<tr><td><strong>Model</strong></td><td>mBert (multilingual BERT) fine-tuned cho tiếng Việt</td></tr>
+</tbody>
+</table>
+
+<h3 id="vfp-models">4.2 Model Options</h3>
+
+<table>
+<thead>
+<tr><th>Model</th><th>Chức năng</th><th>Latency (GPU)</th><th>Latency (CPU)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>mBertPunct</code></td><td>Chỉ punctuation (, . : ?)</td><td>~80ms</td><td>~1s</td></tr>
+<tr><td><code>mBertPunctCap</code></td><td>Punctuation + Capitalization</td><td>~150ms</td><td>~2s</td></tr>
+</tbody>
+</table>
+
+<h3 id="vfp-api">4.3 API</h3>
+
+<pre><code class="language-python">from vfastpunct import VFastPunct
+
+# Load model (tự động download weights lần đầu)
+punct = VFastPunct(model_name='mBertPunctCap', no_cuda=False)
+
+# === Input: text không dấu câu, không viết hoa ===
+text = "việt nam quốc hiệu chính thức là cộng hòa xã hội chủ nghĩa việt nam là một quốc gia nằm ở cực đông của bán đảo đông dương thuộc khu vực đông nam á giáp với lào campuchia trung quốc biển đông và vịnh thái lan"
+
+result = punct(text)
+</code></pre>
+
+<hr>
+
+<h2 id="alternative">5. Các Model Thay Thế VFastPunct</h2>
+
+<div class="alert alert-info"><strong>📋 Trạng thái</strong>: Phần này mô tả các model đang được tích hợp vào codebase để thay thế VFastPunct. Cả 2 option đều cấu hình được qua <em>Thiết lập ASR</em>.</div>
+
+<h3 id="alt-onnx">5.1 Option A: welcomyou/vibert-capu-onnx — Nhanh, Nhẹ (DEFAULT)</h3>
+
+<table>
+<thead>
+<tr><th>Thuộc tính</th><th>Giá trị</th></tr>
+</thead>
+<tbody>
+<tr><td>HuggingFace Hub</td><td><a href="https://huggingface.co/welcomyou/vibert-capu-onnx">welcomyou/vibert-capu-onnx</a></td></tr>
+<tr><td>Backbone</td><td>viBERT → ONNX export</td></tr>
+<tr><td>Parameters</td><td>~110M (ONNX quantized, nhỏ hơn đáng kể)</td></tr>
+<tr><td>Runtime</td><td><code>onnxruntime</code> (CPU-only, không cần PyTorch)</td></tr>
+<tr><td>Inference CPU</td><td><strong>~15–30ms</strong> per utterance</td></tr>
+<tr><td>RAM</td><td>~200MB</td></tr>
+<tr><td>Khả năng</td><td>Punctuation: <code>. , : ?</code> — Capitalization (kể cả tên thương hiệu)</td></tr>
+<tr><td>Hạn chế</td><td>Không chuẩn hóa số đếm ("hai mươi ba" vẫn giữ nguyên)</td></tr>
+<tr><td>Trạng thái</td><td>✅ Hoàn thành</td></tr>
+</tbody>
+</table>
+
+<pre><code class="language-python"># Cài đặt
+pip install onnxruntime huggingface_hub
+
+# Sử dụng (trong ViBertCAPUProcessor)
+from huggingface_hub import hf_hub_download
+import onnxruntime as ort
+
+session = ort.InferenceSession("path/to/model.onnx")
+# Tokenize → run → decode labels (punct/cap tags)
+</code></pre>
+
+<h3 id="alt-models">5.2 Tham khảo: dragonSwing HF Models (không dùng trực tiếp)</h3>
+
+<table>
+<thead>
+<tr><th>Model</th><th>Backbone</th><th>Params</th><th>Punctuation</th><th>Capitalization</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>dragonSwing/vibert-capu</strong></td><td>viBERT</td><td>~110M</td><td>. , : ?</td><td>✅ (kể cả MobiFone, YouTube)</td><td>Nguồn gốc của vibert-capu-onnx</td></tr>
+<tr><td><strong>dragonSwing/xlm-roberta-capu</strong></td><td>XLM-RoBERTa</td><td>~280M</td><td>. , : ?</td><td>✅</td><td>Chất lượng cao hơn, nặng hơn</td></tr>
+</tbody>
+</table>
+
+    vocab_path=os.path.join(cache_dir, "vocabulary"),
+    model_paths="dragonSwing/xlm-roberta-capu",
+    split_chunk=True
+)
+
+result = model("theo đó thủ tướng dự kiến tiếp bộ trưởng nông nghiệp mỹ tom wilsack")
+# → ['Theo đó, Thủ tướng dự kiến tiếp Bộ trưởng Nông nghiệp Mỹ Tom Wilsack.']
+</code></pre>
+
+<p><strong>Ưu điểm</strong>: Active hơn (2024+), model card rõ ràng, xử lý capitalization phức tạp (MobiFone, YouTube).</p>
+
+<h3 id="alt-sota">5.3 Model SOTA Đa Năng: tourmii/vietnamese-punc-cap-denorm-v1</h3>
+
+<p>Đây là một trong những model mạnh nhất hiện nay cho việc hậu xử lý tiếng Việt, kết hợp cả 3 bài toán vào 1 bước duy nhất:</p>
+<ul>
+    <li><strong>Punctuation & Capitalization</strong>: Dấu câu và viết hoa chuẩn xác.</li>
+    <li><strong>Denormalization (Inverse Text Normalization)</strong>: Chuyển đổi văn bản dạng đọc thành dạng số (VD: <code>"hai mươi ba"</code> &rarr; <code>"23"</code>).</li>
+    <li><strong>Chuẩn hóa Format</strong>: Định dạng ngày tháng, số liệu (VD: <code>"chưa tới mười lăm phần trăm"</code> &rarr; <code>"chưa tới 15%"</code>).</li>
+</ul>
+
+<table>
+<thead>
+<tr><th>Model</th><th>Backbone</th><th>Params</th><th>RAM Reqs</th><th>Tốc độ (Inference)</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>tourmii/vietnamese-punc-cap-denorm-v1</strong></td><td>Có thể là RoBERTa/T5 base</td><td>~400M</td><td>Cao (~1.5GB+)</td><td>Chậm hơn các bản base</td><td>Khuyên dùng nếu độ chính xác (accuracy) và trải nghiệm đọc là ưu tiên cao nhất, chấp nhận đánh đổi hiệu năng.</td></tr>
+</tbody>
+</table>
+
+<p><strong>Ưu điểm</strong>: Xử lý triệt để các lỗi thường gặp của ASR (chuyển số đếm chữ sang số) mà <code>VFastPunct</code> hay <code>vibert-capu</code> chưa làm được hoàn chỉnh.</p>
+<p><strong>Nhược điểm</strong>: Kích thước lớn (~400M params), chiếm nhiều bộ nhớ và suy luận (inference) chậm hơn đáng kể. Không tối ưu cho môi trường edge/CPU yếu.</p>
+
+<hr>
+
+<h2 id="pipeline">6. Pipeline Triển Khai Trong E-Notebook</h2>
+
+<h3 id="pipeline-flow">6.1 Flow Hiện Tại (Post-Migration)</h3>
+
+<pre><code>ASR Output (từ Cohere)
+    │
+    ▼
+┌───────────────────────────────────┐
+│ Step 1: postprocess_text()        │
+│ (luôn chạy, không cần config)    │
+│ • fuzzy_match_phonetic()          │
+│ • apply_punctuation_hotfix()      │
+│ • PatternHotfix (regex patterns)  │
+│ • standardize_vietnamese_numbers  │
+└───────────────────────────────────┘
+    │
+    ▼ (nếu use_postprocess = true trong ASR config)
+┌───────────────────────────────────┐
+│ Step 2: PostProcessor.process()   │
+│ dispatch theo postprocess_model:  │
+│                                   │
+│  "vibert"  → ViBertCAPUProcessor  │ ← DEFAULT
+│             ONNX, ~20ms CPU      │
+│             punct + cap           │
+│                                   │
+│  "tourmii" → TourmiiProcessor     │
+│             HF Transformers       │
+│             ~400ms CPU            │
+│             punct + cap + ITN     │
+└───────────────────────────────────┘
+    │
+    ▼
+Final Transcript cho UI
+</code></pre>
+
+<h3 id="pipeline-config">6.2 Cấu Hình Qua ASR Settings</h3>
+
+<p>Trong <em>Thiết lập ASR</em> (<code>/api/asr-configs/page</code>), người dùng có thể:</p>
+<ol>
+  <li>Bật/tắt hậu xử lý: checkbox <strong>HẬU XỬ LÝ</strong></li>
+  <li>Chọn model khi HẬU XỬ LÝ = ON: dropdown <strong>MÔ HÌNH HẬU XỬ LÝ</strong>
+    <ul>
+      <li><code>vibert-capu-onnx</code> — Nhanh (20ms), punct + cap (khuyến nghị cho hầu hết)</li>
+      <li><code>tourmii-denorm-v1</code> — Chậm (400ms), punct + cap + chuẩn hóa số đếm</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="pipeline-integration">6.3 Tích Hợp Vào Codebase</h3>
+
+<p><strong>Nơi tích hợp</strong>: <code>cohere_asr/text_postprocess.py</code> — file đã có sẵn post-processing functions.</p>
+
+<pre><code class="language-python"># Trong cohere_asr/text_postprocess.py — thêm:
+
+from typing import Optional
+
+class TextPostProcessor:
+    """Pipeline post-processing cho transcript"""
+
+    def __init__(self, use_gpu: bool = True):
+        self.normalizer = None  # lazy init
+        self.punct_model = None
+        self.use_gpu = use_gpu
+
+    def process(self, text: str, step: str = "full") -> str:
+        """Post-process text theo các mức độ.
+
+        Args:
+            text: Raw transcript text
+            step: 'full' | 'punct_only' | 'normalize_only'
+        """
+        result = text
+
+        if step in ("normalize_only", "full"):
+            # Chuẩn hóa số/ngày/tiền
+            if self.normalizer is None:
+                from vietnormalizer import VietnameseNormalizer
+                self.normalizer = VietnameseNormalizer()
+            result = self.normalizer.normalize(result)
+
+        if step in ("punct_only", "full"):
+            # Dấu câu + viết hoa
+            if self.punct_model is None:
+                from vfastpunct import VFastPunct
+                self.punct_model = VFastPunct(
+                    model_name='mBertPunctCap',
+                    no_cuda=not self.use_gpu
+                )
+            result = self.punct_model(result)
+
+        return result
+</code></pre>
+
+<p><strong>Gọi từ pipeline ASR</strong>:</p>
+<pre><code class="language-python"># Trong server/cohere_server.py — sau khi có transcript
+from cohere_asr.text_postprocess import TextPostProcessor
+post_processor = TextPostProcessor(use_gpu=torch.cuda.is_available())
+
+# Chỉ chạy cho final transcript (không chạy interim)
+if result.get("is_final"):
+    result["transcript"] = post_processor.process(
+        result["transcript"], step="full"
+    )
+</code></pre>
+
+<h3 id="pipeline-latency">6.3 Latency Budget</h3>
+
+<table>
+<thead>
+<tr><th>Step</th><th>GPU</th><th>CPU</th><th>Chạy khi nào</th></tr>
+</thead>
+<tbody>
+<tr><td>vietnormalizer</td><td>&lt;1ms</td><td>&lt;1ms</td><td>Luôn (ko đáng kể)</td></tr>
+<tr><td>VFastPunct (mBertPunctCap)</td><td>~150ms</td><td>~2s</td><td>Chỉ final transcript</td></tr>
+<tr><td>nom-vn (HF diacritic)</td><td>~150ms</td><td>~2s</td><td>Chỉ khi edge model không có dấu</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="recommendation">7. Khuyến Nghị (Updated 2026-07-14)</h2>
+
+<table>
+<thead>
+<tr><th>Model/Thư viện</th><th>Trạng thái</th><th>Khuyến nghị</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>vibert-capu-onnx</strong></td><td>✅ Hoàn thành</td><td><strong>P0 — Dùng làm default</strong>. Nhanh (~20ms CPU), nhẹ (~200MB RAM), đủ chất lượng cho hầu hết use case.</td></tr>
+<tr><td><strong>tourmii/vietnamese-punc-cap-denorm-v1</strong></td><td>✅ Hoàn thành</td><td><strong>P0 — Option cao cấp</strong>. Chọn khi cần chuẩn hóa số đếm ("ba mươi" → "30"). Chậm hơn đáng kể.</td></tr>
+<tr><td><strong>VFastPunct</strong></td><td>❌ Deprecated</td><td>Loại bỏ: Google Drive download bị chặn, không còn bảo trì, inference ~2s trên CPU.</td></tr>
+<tr><td><strong>vietnormalizer</strong></td><td>⬜ Không dùng</td><td>Không cần: <code>postprocess_text()</code> đã xử lý số/ngày cơ bản. Tránh thêm phụ thuộc không cần thiết.</td></tr>
+<tr><td><strong>nom-vn diacritic</strong></td><td>⬜ Không dùng</td><td>Không cần: CohereASR output đã có dấu đầy đủ.</td></tr>
+</tbody>
+</table>
+
+<p><strong>Kết luận 2026-07-14</strong>: Chuyển hoàn toàn sang <code>vibert-capu-onnx</code> (default) + <code>tourmii</code> (tùy chọn). Cả 2 đều tốt hơn VFastPunct về độ tin cậy và bảo trì.</p>
+
+<hr>
+
+<h2 id="references">8. Tham Khảo</h2>
+
+<ul>
+<li><strong>welcomyou/vibert-capu-onnx</strong>: <a href="https://huggingface.co/welcomyou/vibert-capu-onnx">huggingface.co/welcomyou/vibert-capu-onnx</a> — ONNX export của vibert-capu ✅ ĐANG DÙNG</li>
+<li><strong>tourmii/vietnamese-punc-cap-denorm-v1</strong>: <a href="https://huggingface.co/tourmii/vietnamese-punc-cap-denorm-v1">huggingface.co/tourmii/vietnamese-punc-cap-denorm-v1</a> — Punct + Cap + ITN ✅ ĐANG DÙNG</li>
+<li><strong>dragonSwing/vibert-capu</strong>: <a href="https://huggingface.co/dragonSwing/vibert-capu">huggingface.co/dragonSwing/vibert-capu</a> — Nguồn gốc của vibert-capu-onnx</li>
+<li><strong>dragonSwing/xlm-roberta-capu</strong>: <a href="https://huggingface.co/dragonSwing/xlm-roberta-capu">huggingface.co/dragonSwing/xlm-roberta-capu</a> — XLM-RoBERTa variant</li>
+<li><strong>VFastPunct</strong>: <a href="https://github.com/Hung-Thinh-Innovation/VFastPunct">github.com/Hung-Thinh-Innovation/VFastPunct</a> — ❌ Deprecated (2022, Google Drive bị chặn)</li>
+<li><strong>VietNormalizer Paper</strong>: arXiv 2603.04145 (Mar 2026)</li>
+</ul>
+
+        <div class="doc-footer">Nguồn: research từ OpenCode + web, 2026-06-11. Updated 2026-07-14: migration plan sang vibert-capu-onnx + tourmii.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

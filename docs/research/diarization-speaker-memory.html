@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: Diarization & Speaker Memory - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory <span class="badge-new">Updated</span></a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11 (deep research + last30days)</span></div>
+        <div class="doc-status-implemented"><strong>✅ IMPLEMENTED</strong> — pyannote.audio 4.x + community-1 model + ChromaDB speaker memory. Xem <code>cohere_asr/diarization.py</code> và <code>cohere_asr/speaker_memory.py</code>.</div>
+
+<h1 id="diarization-and-speaker-memory">Diarization &amp; Speaker Memory — Deep Research 2026 &amp; Upgrade Plan</h1>
+
+<p><strong>Mục tiêu</strong>: Đánh giá hiện trạng + toàn bộ công nghệ mới 2026, đề xuất thiết kế chi tiết cho realtime speaker diarization và speaker memory (vector DB).</p>
+
+<hr>
+
+<h2 id="current-state">1. Hiện Trạng</h2>
+
+<h3 id="diarization-python">1.1 Diarization Layer (Python)</h3>
+
+<table>
+<thead><tr><th>Component</th><th>File</th><th>Trạng thái</th></tr></thead>
+<tbody>
+<tr><td><code>DiarizationProcessor</code></td><td><code>cohere_asr/diarization.py</code></td><td>PyAnnote 3.1 thật, chạy batch. Có embedding extraction (<code>return_embeddings=True</code>). <strong>Không được gọi từ realtime pipeline.</strong></td></tr>
+<tr><td><code>StreamingDiarization</code></td><td><code>cohere_asr/streaming_diarization.py</code></td><td><strong>DUMMY</strong> — <code>_run_model()</code> luôn trả về 1 speaker giả (dòng 168-175). Speaker ID mapping chỉ dùng temporal overlap, không dùng embedding.</td></tr>
+<tr><td><code>RealtimeTranscriber</code></td><td><code>cohere_asr/realtime_transcriber.py</code></td><td>Gọi <code>StreamingDiarization</code> (dummy). Diarization realtime = không hoạt động.</td></tr>
+</tbody>
+</table>
+
+<h3 id="speaker-memory-go">1.2 Speaker Memory Layer (Go)</h3>
+
+<table>
+<thead><tr><th>Service</th><th>File</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><code>SpeakerMemoryService</code></td><td><code>backend/internal/services/speaker_memory_service.go</code></td><td>Cosine similarity O(n) scan all embeddings trong org. Vector lưu dạng JSON string trong SQLite.</td></tr>
+<tr><td><code>FindSimilar()</code></td><td>speaker_memory_service.go:85</td><td>Chỉ gọi khi render speaker list (meeting_handler.go), không realtime.</td></tr>
+<tr><td><code>Enroll()</code></td><td>speaker_memory_service.go:35</td><td>Gọi thủ công qua API, không có pipeline tự động.</td></tr>
+</tbody>
+</table>
+
+<h3 id="issues">1.3 Vấn Đề Chính</h3>
+<ol>
+  <li><strong>StreamingDiarization là dummy</strong> — realtime diarization hoàn toàn không hoạt động</li>
+  <li><strong>Không có realtime speaker embedding</strong> — không thể match speaker khi đang họp</li>
+  <li><strong>SQLite lưu vector JSON</strong> — không index, O(n) scan mỗi lần match</li>
+  <li><strong>Chỉ dùng temporal overlap</strong> để gán speaker ID trong streaming</li>
+  <li><strong>Speaker memory chỉ match khi render page</strong>, không phải realtime</li>
+</ol>
+
+<hr>
+
+<h2 id="tech-deep-dive">2. Deep Dive — Công Nghệ 2026</h2>
+
+<h3 id="pyannote-4">2.1 PyAnnote 4.0.x (2025-2026)</h3>
+
+<p><strong>PyAnnote 4.0.4 (Feb 2026)</strong> là major release lớn nhất từ 3.x:</p>
+<ul>
+  <li><strong>VBx clustering</strong> thay thế AHC — từ BUT Speech@FIT Lab, chất lượng cao hơn</li>
+  <li><strong>Exclusive speaker diarization</strong> — mỗi frame chỉ gán 1 speaker, xử lý overlap implicit</li>
+  <li><strong>15× faster training</strong></li>
+  <li><strong>26.4M total PyPI downloads</strong>, 1.9M/tháng. v4.0.0 chiếm 39.8% downloads</li>
+  <li><strong>pyannoteAI streaming diarization beta</strong> (May 4, 2026): ~300ms latency, ≤8 speakers, 10 parallel streams, 16kHz mono WebSocket. <em>Nhưng là commercial product</em></li>
+</ul>
+
+<p><strong>Kết luận</strong>: Cần nâng cấp lên PyAnnote 4.0.4. Streaming beta là commercial (pyannoteAI), không dùng được. Open-source vẫn là batch pipeline.</p>
+
+<p><strong>Download stats tháng 6/2026:</strong> pyannote-audio 26.4M total, 1.9M last 30 days.</p>
+
+<table>
+<thead><tr><th>Version</th><th>Date</th><th>Key</th></tr></thead>
+<tbody>
+<tr><td>4.0.0</td><td>Sep 2025</td><td>VBx clustering, exclusive diarization, 15× faster training</td></tr>
+<tr><td>4.0.4</td><td>Feb 2026</td><td>Latest stable</td></tr>
+<tr><td>pyannoteAI streaming beta</td><td>May 2026</td><td>~300ms, ≤8 spk, WebSocket (<em>commercial</em>)</td></tr>
+</tbody>
+</table>
+
+<h3 id="streaming-diarization-tech">2.2 Streaming Diarization Engines (Free/Open-Source)</h3>
+
+<table>
+<thead><tr><th>Engine</th><th>Type</th><th>Streaming</th><th>Max spk</th><th>GPU</th><th>License</th></tr></thead>
+<tbody>
+<tr><td><strong>PyAnnote 4.0.4</strong> (batch)</td><td>Clustering (VBx)</td><td>❌</td><td>unlimited</td><td>~2GB</td><td>MIT</td></tr>
+<tr><td><strong>NVIDIA Sortformer v2</strong></td><td>E2E neural</td><td>✅ streaming</td><td><strong>4</strong></td><td>~3GB</td><td>CC-BY-4.0</td></tr>
+<tr><td><strong>FS-EEND</strong> (Hitachi)</td><td>E2E Transformer</td><td>✅ online</td><td>~8</td><td>~4GB</td><td>MIT</td></tr>
+<tr><td><strong>WeSpeaker diarization</strong></td><td>Clustering (AHC/SC)</td><td>❌ batch</td><td>unlimited</td><td>~1GB</td><td>Apache 2.0</td></tr>
+<tr><td><strong>Heuristic (VAD + ASR timestamps)</strong></td><td>Rule-based</td><td>✅ realtime</td><td>unlimited</td><td>CPU only</td><td>N/A (custom)</td></tr>
+</tbody>
+</table>
+
+<h4>2.2.1 Heuristic Approach (khi không cần GPU)</h4>
+<p>Đơn giản nhất: dùng VAD segments + ASR word timestamps để tách speaker turn:</p>
+<pre><code>Audio buffer → VAD → speech intervals
+    → ASR (Cohere) → words with timestamps
+    → Gap detection (gap > 0.5s → potential speaker turn)
+    → Segment clustering by threshold:
+        - Short segment (< 2s) → previous speaker (continuation)
+        - Long segment (> 2s) + gap > 1.0s → new speaker
+    → Embedding extraction (ECAPA-TDNN, 192d) cho mỗi segment
+    → ChromaDB search → speaker ID</code></pre>
+
+<p><strong>Ưu điểm</strong>: 0 GPU, CPU only, realtime. <strong>Nhược điểm</strong>: không handle overlap, accuracy thấp hơn model-based.</p>
+
+<h4>2.2.2 NVIDIA Sortformer v2 — Streaming Diarization</h4>
+<ul>
+  <li><code>nvidia/diar_streaming_sortformer_4spk-v2</code> — HuggingFace</li>
+  <li>Fast-Conformer encoder + 18-layer Transformer + streaming state buffer</li>
+  <li>Max 4 speakers, up to 4 concurrent streams</li>
+  <li>Benchmark: ~15% DER vs ~16% pyannote 3.1, ~20% NeMo clustering (Japanese, collar=0.0)</li>
+  <li><strong>Rủi ro</strong>: max 4 speakers hạn chế cho meeting. GPU required. Không rõ VN accuracy</li>
+</ul>
+
+<h4>2.2.3 FS-EEND (Hitachi)</h4>
+<ul>
+  <li>Online EEND-based, support up to ~8 speakers</li>
+  <li>Frame-level diarization, overlap-aware (EEND handles overlap natively)</li>
+  <li>Need fine-tuning on target domain</li>
+  <li>MIT license, pure PyTorch</li>
+</ul>
+
+<h3 id="speaker-embedding">2.3 Speaker Embedding Models (2026)</h3>
+
+<table>
+<thead><tr><th>Model</th><th>Dims</th><th>EER (VoxCeleb1)</th><th>Library</th><th>Size</th><th>CPU</th></tr></thead>
+<tbody>
+<tr><td><strong>ECAPA-TDNN</strong> (SpeechBrain)</td><td><strong>192d</strong></td><td>~0.80%</td><td><code>speechbrain/spkrec-ecapa-voxceleb</code></td><td>~15MB</td><td>✅</td></tr>
+<tr><td><strong>ECAPA-TDNN</strong> (WeSpeaker)</td><td>256d</td><td>~0.80%</td><td><code>pip install wespeaker</code></td><td>~20MB</td><td>✅</td></tr>
+<tr><td><strong>CAM++</strong> (Alibaba)</td><td>192d</td><td>~0.70%</td><td><code>3D-Speaker</code></td><td>~15MB</td><td>✅</td></tr>
+<tr><td><strong>WavLM Base+ SV</strong></td><td>256d</td><td>~1.50%</td><td><code>microsoft/wavlm-base-plus-sv</code></td><td>~350MB</td><td>⚠️</td></tr>
+<tr><td><strong>ResNet34-LM</strong> (WeSpeaker)</td><td>256d</td><td>~1.00%</td><td><code>aufklarer/WeSpeaker-ResNet34-LM-MLX</code></td><td>~25MB</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<p><strong>Khuyến nghị: ECAPA-TDNN (SpeechBrain)</strong> — nhẹ nhất (15MB, 192d), accuracy cao nhất, language-agnostic (không cần VN data). Chạy CPU OK (~50ms inference cho 5s audio).</p>
+
+<h3 id="embedding-pipeline">2.4 Vietnamese Speaker Recognition</h3>
+
+<ul>
+  <li><strong>Không có VN-specific ECAPA-TDNN hoặc WavLM model công khai</strong></li>
+  <li>ECAPA-TDNN (SpeechBrain, pretrained trên VoxCeleb) là <strong>language-agnostic</strong> — hoạt động tốt với tiếng Việt</li>
+  <li><strong>VoxVietnam dataset</strong> (Đà Nẵng Univ., Dec 2024): 187K utterances, 1,406 speakers, multi-genre (YouTube, podcast). <a href="https://huggingface.co/papers/2501.00328">arXiv 2501.00328</a>. Dataset có sẵn để fine-tune nhưng chưa có checkpoint public</li>
+  <li><strong>VLSP 2021</strong>: Best result 1.9% EER (ECAPA-TDNN based) trên 1,300+ speaker VN database</li>
+</ul>
+
+<p><strong>Kết luận</strong>: Dùng ECAPA-TDNN speechbrain pretrained — không cần fine-tune VN, accuracy đủ cao.</p>
+
+<h3 id="vector-db">2.5 Vector DB Comparison (2026)</h3>
+
+<table>
+<thead><tr><th>DB</th><th>Deploy</th><th>Latency @100K</th><th>Latency @5M</th><th>Filter</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td><strong>ChromaDB</strong></td><td>In-process (Python)</td><td>~5ms</td><td>~45ms</td><td>Post-filter ⚠️</td><td>~2M</td></tr>
+<tr><td><strong>Qdrant</strong></td><td>Docker sidecar</td><td>~0.8ms</td><td>~1.5ms</td><td>Pre-filter ✅</td><td>100M+</td></tr>
+<tr><td><strong>FAISS</strong></td><td>In-process (Python/Go)</td><td>~1ms</td><td>~5ms</td><td>No metadata</td><td>1B+</td></tr>
+<tr><td><strong>pgvector</strong></td><td>PostgreSQL extension</td><td>~10ms</td><td>~50ms</td><td>PostgreSQL</td><td>10M+</td></tr>
+</tbody>
+</table>
+
+<p><strong>Khuyến nghị: ChromaDB cho giai đoạn đầu</strong> (in-process, không cần server riêng, đủ cho &lt;100K speaker embeddings). Nâng lên Qdrant nếu scale.</p>
+
+<p><strong>Cosine similarity threshold cho ECAPA-TDNN 192d:</strong> 0.55-0.75. Start với 0.65, tune theo false positive rate.</p>
+
+<h3 id="strategy">2.6 Speaker ID Mapping Strategy</h3>
+
+<h4>Vấn đề hiện tại</h4>
+<p><code>_map_speaker_ids()</code> trong <code>streaming_diarization.py:113-149</code> chỉ dùng temporal overlap — so sánh thời gian xuất hiện giữa các segment, không dùng embedding. Nếu Speaker A nói → im lặng → Speaker A nói tiếp, đoạn overlap temporal = 0, mapping sai.</p>
+
+<h4>Giải pháp</h4>
+<ol>
+  <li><strong>Trong phiên (intra-session)</strong>: Embedding-based matching. Mỗi segment mới → extract ECAPA-TDNN embedding → cosine similarity với các embedding cũ trong phiên → gán speaker ID gần nhất</li>
+  <li><strong>Xuyên phiên (inter-session)</strong>: ChromaDB search với threshold → nếu match → gán tên đã biết. Nếu không → tạo speaker ID mới</li>
+  <li><strong>Merge + rename</strong>: User rename speaker qua UI → lưu alias + embedding mới vào DB. Retroactive relabel cho meetings cũ (tùy chọn)</li>
+</ol>
+
+<hr>
+
+<h2 id="architecture">3. Kiến Trúc Đề Xuất</h2>
+
+<h3>3.1 Full Pipeline</h3>
+
+<pre><code>Browser WebSocket → Python ASR Server
+
+  Audio stream (16kHz mono)
+    → Webrtc-noise-gain (NS + AGC, ~150µs)
+    → Silero VAD (~2ms)
+        ↓ speech segments
+    → Cohere Transcribe ASR (~200ms)
+        ↓ words + timestamps
+    → [DIARIZATION TRACK]
+        ├── Option A: Heuristic (VAD gaps + ASR timestamps) — CPU, no GPU
+        │     → segment boundaries
+        │     → ECAPA-TDNN embedding (192d, ~50ms per segment)
+        │     → ChromaDB search → speaker name
+        │
+        ├── Option B: PyAnnote 4.0.4 batch (GPU, chạy định kỳ 8-15s)
+        │     → run trên audio buffer mỗi 15s
+        │     → trả segments + embeddings
+        │     → ChromaDB search → tên speaker
+        │
+        └── Option C: Sortformer v2 (GPU, streaming 4 spk)
+              → realtime frame-level diarization
+              → max 4 speakers
+    → Post-processing (nom-vn + dragonSwing)
+    → WebSocket → browser
+
+  TEXT + SPEAKER NAME → Go Backend → SQLite + ChromaDB
+</code></pre>
+
+<h3>3.2 Chiến Lược: Heuristic trước, Model sau</h3>
+
+<p><strong>Phase 1 (Heuristic, P0)</strong>: Không cần GPU, chạy realtime ngay:</p>
+<ul>
+  <li>VAD segments + ASR word timestamps → phát hiện speaker turn bằng gap detection</li>
+  <li>ECAPA-TDNN extract embedding cho mỗi segment (chạy CPU ~50ms/segment)</li>
+  <li>ChromaDB in-process, cosine similarity threshold 0.65</li>
+  <li>Speaker memory cross-session qua ChromaDB persistence</li>
+</ul>
+
+<p><strong>Phase 2 (PyAnnote 4.0.4, P1)</strong>: Chạy định kỳ trên buffer, cải thiện accuracy:</p>
+<ul>
+  <li>Giữ interval 15s (thay 8s cũ) — PyAnnote 4.0.4 nhanh hơn 15x so với 3.1</li>
+  <li>Nâng cấp pipeline hiện tại từ 3.1 lên 4.0.4</li>
+  <li>Merge kết quả với heuristic để có realtime label tạm thời</li>
+</ul>
+
+<h3>3.3 ChromaDB Schema</h3>
+
+<pre><code>collection: speaker_embeddings
+  metadata: {
+    "org_id": int,
+    "speaker_id": int,          // SQLite profile ID
+    "display_name": string,     // "Nguyễn Văn A"
+    "source_label": string,     // "SPEAKER_00" từ pyannote
+    "meeting_id": int,
+    "source": "pyannote|heuristic"
+  }
+  embedding: [float; 192]       // ECAPA-TDNN 192d
+
+collection: speaker_aliases
+  metadata: {
+    "org_id": int,
+    "canonical_id": int,        // SQLite profile ID → tên thật
+    "alias": string,            // tên cũ / biệt danh
+    "merged_from": int,         // profile ID cũ sau khi merge
+  }
+</code></pre>
+
+<h3>3.4 Go ↔ Python Integration</h3>
+
+<table>
+<thead><tr><th>Hành động</th><th>Gọi từ</th><th>Đến</th><th>API</th></tr></thead>
+<tbody>
+<tr><td>Search speaker</td><td>Go SpeakerMemoryService</td><td>ChromaDB (REST)</td><td>POST /api/v2/tenants/{tenant}/databases/{database}/collections/{collection_id}/query; fallback v1</td></tr>
+<tr><td>Enroll speaker</td><td>Go SpeakerMemoryService</td><td>ChromaDB</td><td>POST /api/v2/tenants/{tenant}/databases/{database}/collections/{collection_id}/add; fallback v1</td></tr>
+<tr><td>Auto-enroll</td><td>Python pipeline</td><td>ChromaDB</td><td>In-process call (Python → direct ChromaDB)</td></tr>
+<tr><td>Merge aliases</td><td>Go SpeakerMemoryService</td><td>ChromaDB + SQLite</td><td>Update metadata + SQL transaction</td></tr>
+</tbody>
+</table>
+
+<h3>3.5 Cosine Similarity Threshold Tuning</h3>
+
+<table>
+<thead><tr><th>Threshold</th><th>False Positive</th><th>False Negative</th><th>Use case</th></tr></thead>
+<tbody>
+<tr><td>0.55</td><td>Cao</td><td>Thấp</td><td>Meeting familiar (nhiều speaker quen)</td></tr>
+<tr><td>0.65</td><td>Trung bình</td><td>Trung bình</td><td><strong>Default khởi tạo</strong></td></tr>
+<tr><td>0.75</td><td>Thấp</td><td>Cao</td><td>Production (an toàn, ưu tiên không gán sai)</td></tr>
+</tbody>
+</table>
+
+<p>ECAPA-TDNN 192d trên VoxCeleb: same-speaker similarity thường 0.70-0.95, different-speaker 0.10-0.40. Threshold 0.65 là safe start.</p>
+
+<hr>
+
+<h2 id="comparison">4. So Sánh Đầy Đủ</h2>
+
+<h3>4.1 Diarization Engines</h3>
+
+<table>
+<thead><tr><th>Công nghệ</th><th>Loại</th><th>Streaming</th><th>Overlap</th><th>Max spk</th><th>VN</th><th>GPU</th><th>Chi phí</th></tr></thead>
+<tbody>
+<tr><td><strong>Heuristic (VAD+ASR)</strong></td><td>Rule</td><td>✅</td><td>❌</td><td>∞</td><td>✅</td><td>CPU</td><td>$0</td></tr>
+<tr><td><strong>PyAnnote 4.0.4</strong> (batch)</td><td>VBx cluster</td><td>❌</td><td>⚠️ implicit</td><td>∞</td><td>✅</td><td>2GB</td><td>$0</td></tr>
+<tr><td><strong>Sortformer v2</strong></td><td>E2E neural</td><td>✅</td><td>✅</td><td>4</td><td>?️</td><td>3GB</td><td>$0</td></tr>
+<tr><td><strong>FS-EEND</strong></td><td>E2E Transformer</td><td>✅</td><td>✅</td><td>~8</td><td>?️</td><td>4GB</td><td>$0</td></tr>
+<tr><td><strong>WeSpeaker diar</strong></td><td>AHC/SC batch</td><td>❌</td><td>⚠️</td><td>∞</td><td>✅</td><td>1GB</td><td>$0</td></tr>
+<tr><td><strong>AssemblyAI Stream</strong></td><td>API</td><td>✅</td><td>✅</td><td>~10</td><td>✅</td><td>—</td><td>$0.06/hr</td></tr>
+<tr><td><strong>pyannoteAI Stream</strong></td><td>API</td><td>✅</td><td>✅</td><td>8</td><td>✅</td><td>—</td><td>Commercial</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 Speaker Embedding Models</h3>
+
+<table>
+<thead><tr><th>Model</th><th>Dims</th><th>EER</th><th>CPU</th><th>Lib</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><strong>ECAPA-TDNN (SpeechBrain)</strong></td><td><strong>192d</strong></td><td><strong>~0.80%</strong></td><td>✅</td><td>speechbrain</td><td>Khuyến nghị — nhẹ, nhanh, language-agnostic</td></tr>
+<tr><td><strong>ECAPA-TDNN (WeSpeaker)</strong></td><td><strong>256d</strong></td><td>~0.80%</td><td>✅</td><td>wespeaker</td><td>Production toolkit, có thêm diarization pipeline</td></tr>
+<tr><td><strong>CAM++ (3D-Speaker)</strong></td><td>192d</td><td>~0.70%</td><td>✅</td><td>3D-Speaker</td><td>2× faster ECAPA, Alibaba DAMO</td></tr>
+<tr><td><strong>WavLM Base+ SV</strong></td><td>256d</td><td>~1.50%</td><td>⚠️</td><td>transformers</td><td>Nặng hơn, không cần fine-tune</td></tr>
+<tr><td><strong>ResNet34-LM</strong></td><td>256d</td><td>~1.00%</td><td>✅</td><td>wespeaker</td><td>Alternative nhẹ</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 Vector Databases</h3>
+
+<table>
+<thead><tr><th>DB</th><th>Deploy</th><th>Index</th><th>Latency</th><th>Limit</th><th>Go client</th></tr></thead>
+<tbody>
+<tr><td><strong>ChromaDB</strong></td><td>In-process (Python)</td><td>HNSW</td><td>~5ms</td><td>~2M</td><td>REST</td></tr>
+<tr><td><strong>Qdrant</strong></td><td>Docker</td><td>HNSW</td><td>~0.8ms</td><td>100M+</td><td>✅ gRPC</td></tr>
+<tr><td><strong>FAISS</strong></td><td>In-process</td><td>IVF/HNSW</td><td>~1ms</td><td>1B+</td><td>❌</td></tr>
+<tr><td><strong>pgvector</strong></td><td>Extension</td><td>IVFFlat/HNSW</td><td>~10ms</td><td>10M+</td><td>✅</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="implementation-plan">5. Implementation Plan</h2>
+
+<h3 id="phase-1">Phase 1: Heuristic Streaming Diarization (P0, 1-2 days)</h3>
+<ul>
+  <li><input type="checkbox" checked disabled> Fix <code>StreamingDiarization._run_model()</code> — thay dummy bằng CPU energy heuristic, vẫn cho phép gọi model thật khi truyền callable</li>
+  <li><input type="checkbox" checked disabled> Thêm <code>ECAPA-TDNN</code> embedding extraction lazy trong <code>cohere_asr/speaker_memory.py</code> (<code>speechbrain/spkrec-ecapa-voxceleb</code>) và bật trong realtime diarization khi cấu hình speaker/diarization được bật</li>
+  <li><input type="checkbox" checked disabled> Thêm <code>ChromaDB</code> optional backend + in-memory fallback để test/dev không cần dependency nặng; Docker CPU có Chroma service thật + volume bền</li>
+  <li><input type="checkbox" disabled> Implement speaker turn detection từ VAD boundaries + ASR timestamps</li>
+  <li><input type="checkbox" checked disabled> Fix <code>_map_speaker_ids()</code> — ưu tiên embedding similarity (threshold 0.65), fallback temporal overlap</li>
+  <li><input type="checkbox" checked disabled> Update <code>speaker_memory_service.go</code>: query ChromaDB REST trước, fallback SQLite cosine scan nếu Chroma chưa bật/lỗi</li>
+</ul>
+
+<h3 id="phase-2">Phase 2: PyAnnote 4.0.4 Integration (P1, 2-3 days)</h3>
+<ul>
+  <li><input type="checkbox" checked disabled> Nâng cấp dependency/loader <code>DiarizationProcessor</code> lên pyannote 4.0.4, có fallback <code>pyannote/speaker-diarization-3.1</code></li>
+  <li><input type="checkbox" disabled> Chạy diarization batch mỗi 15s trên audio buffer</li>
+  <li><input type="checkbox" disabled> Merge kết quả với heuristic segments (heuristic cho realtime label tạm, pyannote cho final label sau 15s)</li>
+  <li><input type="checkbox" checked disabled> Auto-enroll: khi rename speaker → lưu embedding vào SQLite và mirror sang ChromaDB nếu <code>CHROMA_URL</code> được cấu hình</li>
+</ul>
+
+<h3 id="phase-3">Phase 3: Cross-Session Memory &amp; Scale (P2, 3-5 days)</h3>
+<ul>
+  <li><input type="checkbox" disabled> Speaker merge UI: gộp nhiều speaker profile thành 1</li>
+  <li><input type="checkbox" disabled> Retroactive relabel: chạy lại diarization + ChromaDB match cho meetings cũ</li>
+  <li><input type="checkbox" checked disabled> Thêm ChromaDB REST client cho Go backend direct access (không qua Python), bật bằng <code>CHROMA_URL</code></li>
+  <li><input type="checkbox" disabled> Nâng lên Qdrant nếu scale &gt;100K embeddings</li>
+  <li><input type="checkbox" disabled> Fine-tune VoxVietnam dataset nếu threshold tuning không đủ</li>
+</ul>
+
+<hr>
+
+<h2 id="dependencies">6. Dependencies &amp; Risks</h2>
+
+<h3>Thêm vào requirements.txt</h3>
+<pre><code>chromadb&gt;=0.6.0          # vector DB in-process
+speechbrain&gt;=1.2.0        # ECAPA-TDNN embedding
+pyannote.audio&gt;=4.0.4     # thay thế 3.1 (phase 2)
+soundfile&gt;=0.13.0         # audio I/O cho speechbrain
+</code></pre>
+
+<h3>Rủi ro</h3>
+<ul>
+  <li><strong>ChromaDB persistence</strong>: cần xử lý file-based persistence đúng cách (không mất data khi restart)</li>
+  <li><strong>ECAPA-TDNN cold start</strong>: lần đầu load model ~2-3s. Warm inference ~50ms/segment</li>
+  <li><strong>PyAnnote 4.0.4 migration</strong>: API thay đổi từ 3.1 (VBx thay AHC, exclusive diarization)</li>
+  <li><strong>Overlap speech</strong>: heuristic không handle overlap — meeting có nhiều người nói chồng → cần PyAnnote hoặc Sortformer</li>
+  <li><strong>Speaker count</strong>: Sortformer chỉ 4 speakers, meeting có thể nhiều hơn</li>
+</ul>
+
+<hr>
+
+<h2 id="references">7. Tham Khảo</h2>
+<ul>
+  <li><strong>PyAnnote 4.0</strong>: <a href="https://github.com/pyannote/pyannote-audio">github.com/pyannote/pyannote-audio</a> — 26.4M downloads, 1.9M last 30 days</li>
+  <li><strong>SpeechBrain ECAPA-TDNN</strong>: <a href="https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb">speechbrain/spkrec-ecapa-voxceleb</a></li>
+  <li><strong>WeSpeaker</strong>: <a href="https://github.com/wenet-e2e/wespeaker">github.com/wenet-e2e/wespeaker</a> — pip install</li>
+  <li><strong>3D-Speaker (CAM++)</strong>: <a href="https://github.com/modelscope/3D-Speaker">github.com/modelscope/3D-Speaker</a> — 2× faster ECAPA</li>
+  <li><strong>ChromaDB</strong>: <a href="https://www.trychroma.com/">trychroma.com</a> — 0.6.0+</li>
+  <li><strong>Qdrant</strong>: <a href="https://qdrant.tech/">qdrant.tech</a></li>
+  <li><strong>Sortformer v2 (NVIDIA)</strong>: <a href="https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2">huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2</a></li>
+  <li><strong>VoxVietnam Dataset</strong>: <a href="https://arxiv.org/abs/2501.00328">arXiv 2501.00328</a> — 187K utterances, 1,406 speakers</li>
+  <li><strong>AssemblyAI Streaming Diar</strong>: <a href="https://www.assemblyai.com/blog/streaming-diarization-major-upgrade">assemblyai.com/blog/streaming-diarization-major-upgrade</a></li>
+  <li><strong>ChromaDB vs Qdrant 2026</strong>: <a href="https://dev.to/ayinedjimi-consultants/chromadb-vs-qdrant-vs-weaviate-vs-pgvector-vector-database-shootout-2026-14n7">dev.to shootout</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research + WebSearch (last30days), 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

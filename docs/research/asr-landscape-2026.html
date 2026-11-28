@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: ASR Landscape 2026 - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+
+<h1 id="title">ASR Landscape 2026 — Foundation Models, Vietnamese SOTA, và Trends</h1>
+
+<p>Bối cảnh ASR năm 2026 đã thay đổi mạnh mẽ: hàng loạt foundation models mới (Cohere, Qwen3-ASR, Voxtral, Nemotron 3.5, MiMo-V2.5), Speech LLMs hội tụ ASR + understanding, và các model VN-specific tiếp tục cải thiện (Gipformer, VietASR, VietSuperSpeech).</p>
+
+<hr>
+
+<h2 id="open-asr-leaderboard">1. Open ASR Leaderboard (2026)</h2>
+
+<p>Bảng xếp hạng tháng 6/2026 từ Hugging Face Open ASR Leaderboard (English short-form):</p>
+
+<table>
+<thead><tr><th>Rank</th><th>Model</th><th>Params</th><th>Avg WER</th><th>License</th><th>Streaming</th></tr></thead>
+<tbody>
+<tr><td><strong>#1</strong></td><td><strong>Cohere Transcribe 03-2026</strong></td><td><strong>2B</strong></td><td><strong>5.42%</strong></td><td>Apache 2.0</td><td>❌ (REST)</td></tr>
+<tr><td>#2</td><td>Qwen3-ASR 1.7B</td><td>1.7B</td><td>5.76%</td><td>Apache 2.0</td><td>❌ (offline)</td></tr>
+<tr><td>#3</td><td>NVIDIA Canary-Qwen 2.5B</td><td>2.5B</td><td>5.63%</td><td>CC-BY-4.0</td><td>❌</td></tr>
+<tr><td>#4</td><td>IBM Granite Speech 3.3 8B</td><td>~9B</td><td>5.85%</td><td>Apache 2.0</td><td>❌</td></tr>
+<tr><td>#5</td><td>Whisper Large V3</td><td>1.55B</td><td>7.4%</td><td>MIT</td><td>❌ (community)</td></tr>
+<tr><td>#6</td><td>Parakeet TDT 1.1B</td><td>1.1B</td><td>~8.0%</td><td>CC-BY-4.0</td><td>✅ 2728x RTFx</td></tr>
+<tr><td>#7</td><td>Nemotron 3.5 ASR</td><td>600M</td><td>~8.5% (40 lang)</td><td>OpenMDW-1.1</td><td>✅ 80ms</td></tr>
+</tbody>
+</table>
+
+<p><strong>Kết luận</strong>: Cohere Transcribe đang #1 trên Open ASR Leaderboard — lựa chọn hiện tại là đúng đắn. Qwen3-ASR 1.7B và Nemotron 3.5 là các đối thủ open-source đáng chú ý nhất.</p>
+
+<hr>
+
+<h2 id="new-models-2026">2. Foundation Models Mới (H1 2026)</h2>
+
+<h3>Cohere Transcribe 03-2026 (Mar 2026)</h3>
+<ul>
+  <li><strong>2B params</strong>, Fast-Conformer encoder + lightweight decoder</li>
+  <li><strong>#1 Open ASR Leaderboard</strong> — beats cả proprietary APIs</li>
+  <li>14 languages (có tiếng Việt)</li>
+  <li>Apache 2.0 — đang dùng</li>
+  <li>Offline throughput: 3x higher than similarly sized competitors</li>
+  <li>90% params in encoder → autoregressive compute tối thiểu</li>
+</ul>
+
+<h3>Qwen3-ASR (Alibaba, Jan 2026)</h3>
+<ul>
+  <li><strong>1.7B và 0.6B</strong>, Apache 2.0</li>
+  <li>52 languages + dialects, LID built-in</li>
+  <li>Qwen3-ASR-0.6B: <strong>92ms TTFT</strong>, <strong>2000x realtime</strong> throughput (concurrency 128)</li>
+  <li>SOTA open-source ASR, cạnh tranh proprietary APIs</li>
+  <li>Kèm <strong>Qwen3-ForcedAligner-0.6B</strong>: first LLM-based forced aligner, 11 languages</li>
+  <li>⚠️ Not streaming-native (nhưng rất nhanh)</li>
+</ul>
+
+<h3>Voxtral Transcribe 2 (Mistral AI, Feb 2026)</h3>
+<ul>
+  <li><strong>4B params</strong>, Apache 2.0</li>
+  <li>5.9% avg WER (FLEURS), streaming-native architecture</li>
+  <li>Chỉ 13 languages (không có VN)</li>
+  <li>Less mature ecosystem vs Whisper</li>
+</ul>
+
+<h3>Nemotron 3.5 ASR (NVIDIA, Jun 2026)</h3>
+<ul>
+  <li><strong>600M params</strong>, OpenMDW-1.1 license</li>
+  <li>Cache-Aware FastConformer-RNNT — mỗi frame xử lý 1 lần</li>
+  <li><strong>40 language-locales</strong> trong 1 checkpoint, VN included</li>
+  <li><strong>80ms-1.12s</strong> latency configurable</li>
+  <li>Punctuation + capitalization built-in</li>
+  <li>17x buffered concurrency trên H100</li>
+  <li>Rating: 🔥 streaming ASR tốt nhất cho multi-language</li>
+</ul>
+
+<h3>MiMo-V2.5-ASR (Xiaomi, Apr 2026)</h3>
+<ul>
+  <li><strong>Apache 2.0</strong>, SOTA robust ASR</li>
+  <li>Dialect mixing, code-switching, noisy env, multi-speaker</li>
+  <li>Dùng RL (reinforcement learning) sau SFT</li>
+  <li>Focus: Mandarin + English, không rõ VN support</li>
+</ul>
+
+<h3>Mega-ASR (THU, May 2026)</h3>
+<ul>
+  <li>First foundation ASR for <strong>"in-the-wild"</strong> scenarios</li>
+  <li>2.4M training samples: noise, far-field, echo, distortion, dropout</li>
+  <li>7 atomic + 54 compound acoustic conditions</li>
+  <li>Up to <strong>30% gains</strong> over SOTA in challenging environments</li>
+  <li>vLLM streaming inference support</li>
+  <li>⚠️ Chinese-focused, chưa rõ VN support</li>
+</ul>
+
+<hr>
+
+<h2 id="vietnamese-models">3. Vietnamese-Specific Models (2026)</h2>
+
+<table>
+<thead><tr><th>Model</th><th>Params</th><th>VIVOS WER</th><th>License</th><th>Điểm mạnh</th></tr></thead>
+<tbody>
+<tr><td><strong>Gipformer-65M-RNNT</strong></td><td>65M</td><td><strong>4.12%</strong></td><td>MIT</td><td>#1 9/12 benchmarks, call center domain king</td></tr>
+<tr><td><strong>Zipformer-30M-RNNT-6000h</strong></td><td>30M</td><td>~4.6%</td><td>Apache 2.0</td><td>VLSP 2020/2023 SOTA, 0.3s/12s audio on CPU</td></tr>
+<tr><td><strong>VietASR-Zipformer-68M</strong></td><td>68M</td><td>6.92%</td><td>Apache 2.0</td><td>Beats Whisper Large-v3 with 50h labeled + 70K unlabeled! ASR-biased SSL pipeline</td></tr>
+<tr><td><strong>PhoWhisper-large</strong></td><td>1.55B</td><td>4.67%</td><td>MIT</td><td>99+ languages, fine-tuned on 844h VN</td></tr>
+<tr><td><strong>ChunkFormer-RNNT-113M</strong></td><td>113M</td><td><strong>2.49%</strong></td><td>Apache 2.0?</td><td>Best VIVOS WER, ICASSP 2025, Zalo AI</td></tr>
+</tbody>
+</table>
+
+<h3>New Vietnamese Datasets (2026)</h3>
+<ul>
+  <li><strong>VietSuperSpeech</strong> (May 2026) — 267h conversational VN (YouTube talk, casual), CC-BY-NC. Fills gap: conversational VN ASR data. Pseudo-labeled bằng Zipformer-30M-RNNT-6000h</li>
+  <li><strong>PhoASR</strong> (EACL 2026, Qualcomm) — 500h unified VN dataset từ nhiều nguồn noisy, pipeline data aggregation có word-level timestamps</li>
+  <li><strong>ViSpeechFormer</strong> (arXiv 2026) — First phoneme-based VN ASR framework. CER 5.30%, WER 10.39% trên VIVOS+LSVSC</li>
+  <li><strong>SIUBOT benchmark</strong> (ACM TALLIP, Apr 2026) — Dataset curation framework cho VN ASR: SNR, reverberation, naturalness MOS</li>
+</ul>
+
+<hr>
+
+<h2 id="streaming-models">4. Streaming ASR Models (2026)</h2>
+
+<table>
+<thead><tr><th>Model</th><th>Latency</th><th>Throughput</th><th>Languages</th><th>Runtime</th></tr></thead>
+<tbody>
+<tr><td><strong>sherpa-onnx Gipformer</strong></td><td>~200ms</td><td>3-4x realtime CPU</td><td>VI</td><td>ONNX int8, CPU</td></tr>
+<tr><td><strong>Nemotron 3.5</strong></td><td><strong>80ms-1.12s</strong></td><td>17x H100</td><td>40 locales</td><td>NeMo, GPU</td></tr>
+<tr><td><strong>Parakeet Unified 0.6B</strong></td><td>160ms</td><td>N/A</td><td>EN</td><td>ONNX, GPU</td></tr>
+<tr><td><strong>TRADE</strong></td><td>960ms chunk</td><td>N/A</td><td>EN (multi)</td><td>PyTorch, GPU</td></tr>
+<tr><td><strong>Whisper (faster-whisper, streaming)</strong></td><td>~500ms</td><td>~216x RTFx</td><td>99+</td><td>CTranslate2, GPU/CPU</td></tr>
+</tbody>
+</table>
+
+<p><strong>Kết luận</strong>: Nemotron 3.5 (600M, 80ms, 40 languages) là streaming model mạnh nhất H1 2026. Nhưng VN-specific thì Gipformer vẫn #1 và chạy local CPU.</p>
+
+<hr>
+
+<h2 id="speech-llm">5. Speech LLM Trends (2026)</h2>
+
+<p>ASR không còn đứng riêng — đang hội tụ vào Speech LLMs (một model làm ASR + understanding + generation):</p>
+
+<table>
+<thead><tr><th>Model</th><th>Params</th><th>Đặc điểm</th></tr></thead>
+<tbody>
+<tr><td><strong>TRADE</strong> (NVIDIA)</td><td>Dựa trên LLM</td><td>Transducer-Augmented DEcoder: kết hợp transducer alignment + LLM reasoning. 6.71% WER offline, 8.4% streaming từ 1 checkpoint. Punctuation timestamps built-in</td></tr>
+<tr><td><strong>TADA</strong> (Hume AI, 938★)</td><td>1B/3B</td><td>Text-Acoustic Dual Alignment. 1:1 token alignment, dynamic duration synthesis. RTF 0.12x trên H100</td></tr>
+<tr><td><strong>Raon-Speech</strong> (KRAFTON, 32★)</td><td><strong>9B</strong></td><td>Full-duplex speech LLM (có thể nói + nghe đồng thời). 1M+ giờ train, SOTA 42 benchmarks</td></tr>
+<tr><td><strong>MOSS-Speech</strong> (ICLR 2026)</td><td>~8B</td><td>True speech-to-speech, không cần text intermediate. Layer-splitting architecture</td></tr>
+<tr><td><strong>VocalNet</strong> (SJTU)</td><td>1B/8B</td><td>Multi-token prediction cho speech LLMs. Nhanh hơn + chất lượng cao hơn</td></tr>
+</tbody>
+</table>
+
+<p><strong>Kết luận</strong>: Speech LLMs chưa ready cho production meeting transcription (quá nặng, chưa stable). Vẫn cần ASR model riêng cho transcription + LLM riêng cho understanding.</p>
+
+<hr>
+
+<h2 id="benchmark">6. Benchmark Dataset sẵn có</h2>
+
+<p>Dataset tại <code>my_dataset/</code>:</p>
+<table>
+<thead><tr><th>Metric</th><th>Giá trị</th></tr></thead>
+<tbody>
+<tr><td>Số file</td><td>30</td></tr>
+<tr><td>Tổng thời lượng</td><td>148 phút (~2.5 tiếng)</td></tr>
+<tr><td>File dài nhất</td><td>17 phút (file 30)</td></tr>
+<tr><td>File ngắn nhất</td><td>73 giây (file 3)</td></tr>
+<tr><td>Định dạng</td><td>16kHz mono 16-bit PCM WAV</td></tr>
+<tr><td>Nội dung</td><td>Speech formal (quân sự/chính trị) + dialogue (phỏng vấn)</td></tr>
+<tr><td>Reference transcript</td><td>Kèm mỗi file</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="implications">7. Implications Cho E-Notebook</h2>
+
+<table>
+<thead><tr><th>Hướng</th><th>Đánh giá</th><th>Gợi ý</th></tr></thead>
+<tbody>
+<tr><td><strong>Giữ Cohere Transcribe</strong></td><td>✅ #1 Open ASR Leaderboard, 14 languages, Apache 2.0</td><td>Tiếp tục làm primary engine. Đã research kỹ custom vocab (không support, workaround qua post-processing + edge model)</td></tr>
+<tr><td><strong>Edge model: Gipformer</strong></td><td>✅ #1 9/12 VN benchmarks, sherpa-onnx, hotwords, offline</td><td>Giữ làm offline fallback + dual-model comparison</td></tr>
+<tr><td><strong>Nemotron 3.5</strong></td><td>⚠️ Mới ra (Jun 2026), 600M, 40 languages, streaming 80ms. OpenMDW-1.1 license cần xem xét kỹ</td><td>Cần nghiên cứu thêm license và VN accuracy chưa public</td></tr>
+<tr><td><strong>Qwen3-ASR 0.6B</strong></td><td>⚠️ Apache 2.0, 52 languages, 92ms TTFT, 2000x realtime. Nhưng không streaming-native</td><td>Cần kiểm tra VN accuracy. Có thể thay thế Gipformer cho file upload (batch) do tốc độ cực nhanh</td></tr>
+<tr><td><strong>PhoASR/VietSuperSpeech datasets</strong></td><td>✅ Mới public 2026, cải thiện fine-tune data</td><td>Có thể dùng để fine-tune Gipformer hoặc làm benchmark bổ sung</td></tr>
+<tr><td><strong>Speech LLMs</strong></td><td>❌ Chưa production-ready</td><td>Theo dõi, không đầu tư</td></tr>
+<tr><td><strong>nom-vn + dragonSwing</strong></td><td>✅ nom-vn v0.2.37 là SOTA, không có đối thủ mới</td><td>Giữ nguyên pipeline</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="ref">8. Tham Khảo</h2>
+<ul>
+  <li><a href="https://huggingface.co/blog/CohereLabs/cohere-transcribe-03-2026-release">Cohere Transcribe 03-2026 Release Blog</a></li>
+  <li><a href="https://arxiv.org/abs/2601.21337">Qwen3-ASR Technical Report</a></li>
+  <li><a href="https://github.com/xzf-thu/mega-asr">Mega-ASR (GitHub)</a></li>
+  <li><a href="https://www.marktechpost.com/2026/06/06/nvidia-releases-nemotron-3-5-asr/">Nemotron 3.5 ASR Release</a></li>
+  <li><a href="https://github.com/XiaomiMiMo/MiMo-V2.5-ASR">MiMo-V2.5-ASR (GitHub)</a></li>
+  <li><a href="https://github.com/zzasdf/VietASR">VietASR (GitHub)</a></li>
+  <li><a href="https://arxiv.org/abs/2603.01894">VietSuperSpeech (arXiv)</a></li>
+  <li><a href="https://aclanthology.org/2026.findings-eacl.345/">PhoASR (EACL 2026)</a></li>
+  <li><a href="https://arxiv.org/abs/2505.21527">VietASR Paper (Interspeech 2025)</a></li>
+  <li><a href="https://arxiv.org/html/2606.08486">TRADE (arXiv Jun 2026)</a></li>
+  <li><a href="https://github.com/HumeAI/tada">TADA (Hume AI)</a></li>
+  <li><a href="https://github.com/huggingface/open_asr_leaderboard">Open ASR Leaderboard</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

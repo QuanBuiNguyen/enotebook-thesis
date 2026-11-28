@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: ASR Models with Custom Vocabulary - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+        <div class="doc-status-not-implemented"><strong>❌ NOT IMPLEMENTED</strong> — Deepgram/Google/Azure custom vocab chưa tích hợp.</div>
+
+<h1 id="title">ASR Models hỗ trợ Custom Vocabulary + Tiếng Việt</h1>
+
+<p><strong>Vấn đề</strong>: Cohere Transcribe không hỗ trợ custom vocab. Cần tìm ASR model/service khác vừa chất lượng cao, vừa cho phép inject tên riêng/địa danh/từ chuyên ngành vào lúc inference.</p>
+
+<hr>
+
+<h2 id="comparison">Bảng So Sánh</h2>
+
+<table>
+<thead><tr><th>Service</th><th>Custom Vocab</th><th>Streaming</th><th>Latency</th><th>VN WER (VIVOS)</th><th>Giá</th><th>Model mới nhất</th></tr></thead>
+<tbody>
+<tr><td><strong>Deepgram Nova-3</strong></td><td>✅ Keyterm Prompting</td><td>✅ &lt;300ms</td><td>~200ms</td><td>Chưa public (Nova-3 mới)</td><td>$0.013-0.018/min</td><td>Mar 2026</td></tr>
+<tr><td><strong>Google Chirp 3</strong></td><td>✅ Model Adaptation (PhraseSet + CustomClass + boost)</td><td>✅</td><td>~500ms</td><td>~8-10% (ước lượng)</td><td>$0.016/min stream, $0.004 batch</td><td>2025, GA Jun 2026</td></tr>
+<tr><td><strong>Azure Speech</strong></td><td>✅ Phrase List (500 phrases) + Custom Speech fine-tune</td><td>✅</td><td>~500-1000ms</td><td>~8-10%</td><td>$0.0167/min stream, $0.006 batch</td><td>2025-2026</td></tr>
+<tr><td><strong>Rev AI</strong></td><td>✅ Custom Vocabulary (1000 phrases/job)</td><td>✅</td><td>~500ms</td><td>Chưa public</td><td>Sales-led</td><td>2025</td></tr>
+<tr><td><strong>Amazon Transcribe</strong></td><td>✅ Custom Vocabulary + Custom LM</td><td>✅</td><td>~1000ms</td><td>Chưa public VN specific</td><td>$0.024/min</td><td>2025</td></tr>
+<tr><td><strong>Cohere Transcribe</strong> (hiện tại)</td><td>❌</td><td>❌ (chỉ REST)</td><td>~1000ms</td><td>~6-8% (OpenASR #1)</td><td>5 req/min trial</td><td>Mar 2026</td></tr>
+<tr><td><strong>OpenAI gpt-4o-transcribe</strong></td><td>❌</td><td>❌</td><td>~1-2s</td><td>~2.4% (EN benchmark)</td><td>$0.006/min</td><td>Mar 2025</td></tr>
+<tr><td><strong>Whisper large-v3 (local)</strong></td><td>❌ (prompt param hạn chế)</td><td>❌</td><td>CPU chậm, GPU nhanh</td><td>~8.81% VIVOS</td><td>Free (self-host)</td><td>2024</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="deepgram">1. Deepgram Nova-3 — Khuyến Nghị Cao Nhất</h2>
+
+<h3>Tổng Quan</h3>
+<p>Deepgram Nova-3 là model mới nhất (March 2026) với nhiều cải tiến đáng chú ý:</p>
+<ul>
+  <li><strong>Keyterm Prompting</strong> (thay thế keywords cũ): inject từ/cụm từ để model ưu tiên nhận dạng — không giới hạn số lượng rõ ràng</li>
+  <li><strong>Hỗ trợ tiếng Việt</strong>: cả Nova-2 và Nova-3 đều support <code>vi</code></li>
+  <li><strong>Streaming realtime</strong>: latency ~200-400ms (WebSocket)</li>
+  <li><strong>Self-serve customization</strong>: không cần fine-tune, chỉ cần truyền keyterm qua query string</li>
+  <li><strong>53.4% reduction in WER</strong> so với competitor (theo Deepgram's benchmark)</li>
+  <li><strong>Model tùy chỉnh theo domain</strong>: có <code>nova-3-meeting</code>, <code>nova-3-phonecall</code>, v.v.</li>
+  <li><strong>Diarization</strong>: built-in, support multi-speaker</li>
+</ul>
+
+<h3>Keyterm Prompting API</h3>
+<pre><code class="language-bash"># Nova-3 (khuyên dùng)
+curl https://api.deepgram.com/v1/listen \
+  -H "Authorization: Token DEEPGRAM_API_KEY" \
+  -H "Content-Type: audio/wav" \
+  -d @meeting.wav \
+  -G \
+  -d model=nova-3 \
+  -d language=vi \
+  -d diarize=true \
+  -d smart_format=true \
+  -d "keyterm=Nguyễn Văn A" \
+  -d "keyterm=Công ty ABC" \
+  -d "keyterm=Dự án Enote"
+
+# Streaming WebSocket
+wss://api.deepgram.com/v1/listen?model=nova-3&language=vi&diarize=true&keyterm=Nguy%E1%BB%85n%20V%C4%83n%20A&keyterm=C%C3%B4ng%20ty%20ABC
+</code></pre>
+
+<h3>Dynamic Keyterm Updates (Flux model)</h3>
+<p>Với model Flux, có thể update keyterms mid-stream — thay đổi danh sách từ khi conversation context thay đổi mà không cần reconnect.</p>
+
+<h3>Giá</h3>
+<p>$0.013-0.018/min (~$0.78-1.08/giờ). Có free tier 12,000 phút/năm.</p>
+
+<h3>Hạn chế</h3>
+<ul>
+  <li>WER benchmark tiếng Việt chưa public (Nova-3 mới ra)</li>
+  <li>Keyterm prompting cần tuning — quá nhiều keyterm có thể giảm chất lượng</li>
+</ul>
+
+<hr>
+
+<h2 id="google">2. Google Chirp 3 — Model Adaptation Mạnh</h2>
+
+<h3>Tổng Quan</h3>
+<p>Google Chirp 3 là foundation model cho speech, trained trên millions of hours audio. V2 API support tiếng Việt (GA):</p>
+<ul>
+  <li><strong>Model Adaptation</strong>: PhraseSet (với boost level 1-20) + CustomClass (lists items) + pre-built classes ($MONTH, $DAY, v.v.)</li>
+  <li><strong>Chirp 3 GA</strong>: support tiếng Việt vi-VN</li>
+  <li><strong>Streaming</strong>: Speech.StreamingRecognize</li>
+  <li><strong>Speaker Diarization</strong>: available trong Batch</li>
+  <li><strong>Custom Speech Model</strong>: fine-tune riêng với data của mình (tối thiểu 100 hours audio)</li>
+  <li><strong>Custom Prompt</strong>: Preview — hướng dẫn model format output</li>
+</ul>
+
+<h3>Model Adaptation API</h3>
+<pre><code class="language-python">from google.cloud.speech_v2 import SpeechClient
+
+client = SpeechClient()
+
+config = cloud_speech.RecognitionConfig(
+    auto_decoding_config=cloud_speech.AutoDetectDecodingConfig(),
+    model="chirp_3",
+    language_codes=["vi-VN"],
+    adaptation=cloud_speech.SpeechAdaptation(
+        phrase_sets=[cloud_speech.SpeechAdaptation.AdaptationPhraseSet(
+            inline_phrase_set=cloud_speech.PhraseSet(
+                phrases=[
+                    {"value": "Nguyễn Văn A", "boost": 20},
+                    {"value": "Công ty ABC", "boost": 15},
+                    {"value": "Dự án Enote", "boost": 10},
+                ]
+            )
+        )]
+    )
+)
+</code></pre>
+
+<h3>Giá</h3>
+<p>$0.016/min streaming, $0.004/min batch — rẻ hơn Deepgram ở batch.</p>
+
+<h3>Hạn chế</h3>
+<ul>
+  <li>Latency ~500ms (cao hơn Deepgram)</li>
+  <li>Diarization chỉ có trong Batch (không streaming)</li>
+  <li>WER VN benchmark không bằng Deepgram (theo forasoft comparison)</li>
+</ul>
+
+<hr>
+
+<h2 id="azure">3. Azure Speech — Enterprise, Nhiều Tùy Chỉnh</h2>
+
+<h3>Tổng Quan</h3>
+<ul>
+  <li><strong>Phrase List</strong>: lightweight, up to 500 phrases, chạy realtime, không cần training</li>
+  <li><strong>Custom Speech</strong>: fine-tune base model với text data (plain text, structured text, pronunciation)</li>
+  <li><strong>Hỗ trợ tiếng Việt</strong>: <code>vi-VN</code> — cả base model và custom speech</li>
+  <li><strong>Structured text training</strong>: define lists + phonetic pronunciation trong Markdown</li>
+  <li><strong>Real-time + Fast Transcription API</strong></li>
+  <li><strong>HIPAA, SOC 2</strong>: nếu cần compliance</li>
+</ul>
+
+<h3>Phrase List API</h3>
+<pre><code class="language-python">import azure.cognitiveservices.speech as speechsdk
+
+speech_config = speechsdk.SpeechConfig(subscription=key, region=region)
+speech_config.set_property(
+    speechsdk.PropertyId.SpeechServiceResponse_PhraseList,
+    "Nguyễn Văn A;Công ty ABC;Dự án Enote"
+)
+</code></pre>
+
+<h3>Giá</h3>
+<p>$0.0167/min streaming, $0.006/min batch. Custom Speech: $1.20/hr realtime, $0.36/hr batch.</p>
+
+<h3>Hạn chế</h3>
+<ul>
+  <li>Latency ~500-1000ms</li>
+  <li>500 phrase limit</li>
+  <li>Phrase list không support batch transcription</li>
+</ul>
+
+<hr>
+
+<h2 id="verdict">4. Kết Luận &amp; Khuyến Nghị</h2>
+
+<table>
+<thead><tr><th>Tiêu chí</th><th>Deepgram Nova-3</th><th>Google Chirp 3</th><th>Azure Speech</th></tr></thead>
+<tbody>
+<tr><td><strong>Custom Vocab quality</strong></td><td>⭐⭐⭐⭐ (keyterm, dynamic update)</td><td>⭐⭐⭐⭐⭐ (PhraseSet + CustomClass + boost)</td><td>⭐⭐⭐ (phrases list, 500 limit)</td></tr>
+<tr><td><strong>Streaming latency</strong></td><td>⭐⭐⭐⭐⭐ (~200ms)</td><td>⭐⭐⭐ (~500ms)</td><td>⭐⭐ (~500-1000ms)</td></tr>
+<tr><td><strong>Vietnamese quality</strong></td><td>⭐⭐⭐ (chưa có benchmark VN)</td><td>⭐⭐⭐ (~8-10% WER ước lượng)</td><td>⭐⭐⭐ (~8-10%)</td></tr>
+<tr><td><strong>Diarization</strong></td><td>⭐⭐⭐⭐ (built-in, streaming)</td><td>⭐⭐ (batch only)</td><td>⭐⭐⭐ (add-on)</td></tr>
+<tr><td><strong>Giá</strong></td><td>⭐⭐⭐ ($0.013-0.018/min)</td><td>⭐⭐⭐⭐ ($0.016/$0.004)</td><td>⭐⭐⭐ ($0.0167/$0.006)</td></tr>
+<tr><td><strong>Dễ tích hợp</strong></td><td>⭐⭐⭐⭐⭐ (WebSocket, REST)</td><td>⭐⭐⭐⭐ (GCP SDK)</td><td>⭐⭐⭐⭐ (Azure SDK)</td></tr>
+</tbody>
+</table>
+
+<h3>Khuyến Nghị</h3>
+<p><strong>Nếu muốn thay thế Cohere ngay</strong> → <strong>Deepgram Nova-3</strong>:</p>
+<ul>
+  <li>Latency thấp nhất (~200ms), streaming realtime tốt nhất</li>
+  <li>Keyterm prompting dễ dùng, dynamic update mid-stream</li>
+  <li>Có model <code>nova-3-meeting</code> tối ưu cho conference room</li>
+  <li>Free tier 12,000 phút/năm để test</li>
+  <li>Tích hợp WebSocket tương tự Cohere hiện tại</li>
+</ul>
+
+<p><strong>Nếu muốn giữ Cohere + custom vocab như post-process</strong>:</p>
+<ul>
+  <li>Giữ Cohere cho ASR chính</li>
+  <li>Thêm LLM correction + NER + fuzzy match từ research trước</li>
+  <li>Chi phí thấp, tận dụng codebase hiện có</li>
+</ul>
+
+<p><strong>Nếu budget thấp, batch-heavy</strong> → <strong>Google Chirp 3</strong>:</p>
+<ul>
+  <li>Batch chỉ $0.004/min — rẻ nhất</li>
+  <li>Model Adaptation mạnh: PhraseSet + CustomClass + boost</li>
+  <li>85+ languages</li>
+</ul>
+
+<hr>
+
+<h2 id="ref">5. Tham Khảo</h2>
+<ul>
+  <li><a href="https://developers.deepgram.com/docs/keyterm">Deepgram Keyterm Prompting</a></li>
+  <li><a href="https://developers.deepgram.com/docs/models-languages-overview">Deepgram Models &amp; Languages</a></li>
+  <li><a href="https://cloud.google.com/speech-to-text/v2/docs/chirp_3-model">Google Chirp 3</a></li>
+  <li><a href="https://cloud.google.com/speech-to-text/v2/docs/adaptation-model">Google Model Adaptation</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list">Azure Phrase List</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support">Azure Language Support (VN supported)</a></li>
+  <li><a href="https://deepgram.com/product/speech-to-text/vietnamese">Deepgram Vietnamese page</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

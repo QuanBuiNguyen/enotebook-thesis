@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: ASR Quality & Dual-Model Architecture - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+        <div class="doc-status-implemented"><strong>✅ IMPLEMENTED</strong> — DualModelEngine đã code, wire vào realtime + file endpoint. Xem <code>cohere_asr/dual_model_engine.py</code> và <code>realtime_transcriber.py</code>.</div>
+
+<h1 id="asr-quality-dual-model">ASR Quality &amp; Dual-Model Architecture — Dual Model: CohereASR + Gipformer</h1>
+
+<p><strong>Mục tiêu</strong>: Chiến lược dual-model (server GPU + edge CPU) dùng CohereASR 2B làm engine chính + Gipformer-65M-RNNT làm edge model quality tốt nhất sub-100M cho tiếng Việt.</p>
+
+<hr>
+
+<h2 id="overall-strategy">1. Chiến Lược Tổng Thể</h2>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                    PIPELINE DUAL-MODEL                            │
+│                                                                   │
+│  Microphone array → Audio stream                                  │
+│       │                                                           │
+│       ├────────────────────────────────────────────────┐          │
+│       ▼                                                ▼          │
+│  ┌─────────────────────┐                  ┌────────────────────┐  │
+│  │ Gipformer-65M-RNNT   │                  │ Cohere-transcribe  │  │
+│  │ (sherpa-onnx, CPU)   │                  │ (GPU, 2B, #1 ASR)  │  │
+│  │                      │                  │                    │  │
+│  │ • ONNX int8 ~70MB    │                  │ • Chất lượng cao   │  │
+│  │ • Chạy trên Jetson/  │                  │ • PyAnnote diariz. │  │
+│  │   NUC CPU            │                  │ • Full pipeline    │  │
+│  │ • #1 9/12 benchmarks │                  │   (VAD, dedup,..)  │  │
+│  │   tiếng Việt         │                  │                    │  │
+│  │ • RTF thấp (RNNT)    │                  │ • ~200ms latency   │  │
+│  │ • ~100ms Jetson      │                  │                    │  │
+│  └──────────┬───────────┘                  └──────────┬─────────┘  │
+│             │                                         │           │
+│             ▼                                         ▼           │
+│  ┌──────────────────────────────────────────────────────────────┐ │
+│  │                 QUALITY SCORING ENGINE                        │ │
+│  │                                                               │ │
+│  │  So sánh output từ 2 models:                                  │ │
+│  │  • Agree → high confidence, dùng Cohere (chính xác hơn)      │ │
+│  │  • Disagree → confidence-based selection (ROVER-inspired)     │ │
+│  │  • Both low confidence → flag cho user review                 │ │
+│  │  • Gipformer nhanh hơn → realtime preview                     │ │
+│  │  • Cohere chính xác hơn → final transcript                    │ │
+│  └──────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+</code></pre>
+
+<hr>
+
+<h2 id="edge-model">2. Edge Model — Gipformer-65M-RNNT</h2>
+
+<h3 id="gipformer-overview">2.1 Tổng Quan</h3>
+<p><strong>Gipformer-65M-RNNT</strong> (G-Group AI Lab) là model ASR 65M parameters dựa trên Zipformer Transducer architecture, được tối ưu cho tiếng Việt. Đang #1 trên 9/12 benchmarks tiếng Việt, outperform cả PhoWhisper-medium (769M) trên nhiều task.</p>
+
+<table>
+<thead>
+<tr><th>Benchmark</th><th>Gipformer 65M</th><th>PhoWhisper Small 244M</th><th>PhoWhisper Medium 769M</th><th>ChunkFormer 110M</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>VIVOS</strong></td><td><strong>4.12</strong></td><td>6.23</td><td>4.93</td><td>4.18</td></tr>
+<tr><td><strong>ViMD</strong></td><td><strong>7.17</strong></td><td>14.09</td><td>11.34</td><td>11.77</td></tr>
+<tr><td><strong>VLSP 2020 Task 2</strong></td><td><strong>20.40</strong></td><td>34.20</td><td>26.38</td><td>25.81</td></tr>
+<tr><td><strong>tele-diff-north</strong></td><td><strong>25.10</strong></td><td>55.88</td><td>51.20</td><td>46.30</td></tr>
+<tr><td><strong>tele-diff-south</strong></td><td><strong>32.62</strong></td><td>62.35</td><td>55.39</td><td>49.09</td></tr>
+<tr><td><strong>MultiMED</strong></td><td><strong>19.35</strong></td><td>26.02</td><td>24.76</td><td>22.60</td></tr>
+<tr><td><strong>Fleurs</strong></td><td>12.92</td><td>16.11</td><td>14.44</td><td>14.17</td></tr>
+</tbody>
+</table>
+
+<h3 id="edge-deploy">2.2 Deployment Options</h3>
+
+<table>
+<thead>
+<tr><th>Phương án</th><th>Device</th><th>Latency</th><th>Runtime</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Jetson Orin Nano</strong></td><td>Phòng họp</td><td>~100ms</td><td>sherpa-onnx + TensorRT</td><td>Khuyến nghị, FP16 hoặc INT8</td></tr>
+<tr><td><strong>Intel NUC / Server CPU</strong></td><td>Tủ thiết bị / Server</td><td>~300ms</td><td>sherpa-onnx CPU</td><td>Software-only edge, song song Cohere GPU</td></tr>
+<tr><td><strong>x86 Desktop (CPU)</strong></td><td>Developer machine</td><td>~200ms</td><td>sherpa-onnx</td><td>Phát triển &amp; test</td></tr>
+</tbody>
+</table>
+
+<p><strong>Khuyến nghị</strong>: Dùng <strong>sherpa-onnx</strong> với ONNX int8 quantized (~70MB). Chạy trên Jetson Orin Nano cho phòng họp, hoặc trên server CPU song song với CohereASR GPU nếu chưa có edge hardware.</p>
+
+<h3 id="sub100m-compare">2.3 So Sánh Sub-100M Models Cho Tiếng Việt</h3>
+
+<table>
+<thead>
+<tr><th>Model</th><th>Params</th><th>VIVOS</th><th>Fleurs</th><th>VLSP T1</th><th>Tele-diff</th><th>Edge Ready</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Gipformer-65M-RNNT</strong></td><td>65M</td><td><strong>4.12</strong></td><td>12.92</td><td>13.39</td><td><strong>25.10</strong></td><td>✅ ONNX, sherpa-onnx</td></tr>
+<tr><td><strong>Zipformer-30M-RNNT</strong></td><td>30M</td><td>4.60</td><td>13.16</td><td><strong>11.76</strong></td><td>38.77</td><td>⚠️ PyTorch + k2</td></tr>
+<tr><td><strong>VietASR-zipformer</strong></td><td>68M</td><td>6.92</td><td>14.76</td><td>14.54</td><td>42.21</td><td>⚠️ PyTorch</td></tr>
+<tr><td><strong>Moonshine Tiny-vi</strong></td><td>27M</td><td>~6.43</td><td>13.32</td><td>~8.57</td><td>—</td><td>✅ ONNX, GGUF, WebGPU</td></tr>
+<tr><td><strong>PhoWhisper-tiny</strong></td><td>39M</td><td>10.41</td><td>—</td><td>20.74</td><td>55.88</td><td>⚠️ Whisper arch</td></tr>
+<tr><td><strong>ChunkFormer-large</strong></td><td>110M</td><td>4.18</td><td>14.17</td><td>14.09</td><td>46.30</td><td>❌ &gt;100M</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="dual-model">3. Dual-Model Architecture — Cách Hoạt Động</h2>
+
+<h3 id="scoring">3.1 Quality Scoring Engine</h3>
+
+<p><strong>Ý tưởng</strong>: Chạy cả server model (Cohere, 2B, GPU) và edge model (Gipformer-65M, CPU), so sánh output để đánh giá chất lượng real-time.</p>
+
+<pre><code>Edge (Gipformer-65M, sherpa-onnx CPU)
+  → Real-time preview (~100-300ms tùy hardware)
+  → Kết quả interim hiển thị ngay trên UI
+  → Confidence score per segment
+
+Server (Cohere, 2B GPU)
+  → Final transcription (~200ms)
+  → Chất lượng cao nhất
+  + Diarization đầy đủ
+
+Quality Scoring:
+  • Word-level agreement: từ giống nhau → score cao
+  • Word-level disagreement: từ khác nhau → low confidence flag
+  • Confidence-based ensemble:
+    - Agreement &gt; 90% → high confidence, dùng Cohere output
+    - Agreement 70-90% → medium, flag để review
+    - Agreement &lt; 70% → low confidence, gửi active learning pipeline
+</code></pre>
+
+<h3 id="rover">3.2 ROVER Ensemble</h3>
+<p>ROVER algorithm áp dụng cho E-Notebook:</p>
+<ol>
+<li>Align transcripts từ 2 models tại word level</li>
+<li>Majority voting: word accepted if both agree</li>
+<li>Disagreement → ưu tiên primary backbone (Cohere)</li>
+<li>Residual hallucination pruning</li>
+</ol>
+
+<h3 id="latency-strategy">3.3 Latency Strategy</h3>
+
+<table>
+<thead>
+<tr><th>Stage</th><th>Content</th><th>Nguồn</th><th>Latency</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>T1: Preview</strong></td><td>Text interim (edge model)</td><td>Gipformer on Jetson</td><td>~100ms</td></tr>
+<tr><td><strong>T2: Final</strong></td><td>Text chính thức (server)</td><td>Cohere on GPU</td><td>~200ms</td></tr>
+<tr><td><strong>T3: Quality Score</strong></td><td>So sánh edge vs server</td><td>Quality Engine</td><td>+50ms</td></tr>
+<tr><td><strong>T4: Correction</strong></td><td>User sửa lỗi</td><td>User action</td><td>Async</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="meeting-room">4. Phòng Họp — Kiến Trúc Chi Tiết</h2>
+
+<h3 id="hardware">4.1 Hardware Đề Xuất</h3>
+
+<table>
+<thead>
+<tr><th>Thành phần</th><th>Option 1 (Tối ưu)</th><th>Option 2 (Tiết kiệm)</th></tr>
+</thead>
+<tbody>
+<tr><td>Mic array</td><td>Jabra Speak / Shure MXA</td><td>USB mic đa hướng</td></tr>
+<tr><td>Edge device</td><td>NVIDIA Jetson Orin Nano (~$500)</td><td>Chạy Gipformer trên server CPU</td></tr>
+<tr><td>Edge model</td><td>Gipformer-65M ONNX int8 (sherpa-onnx + TensorRT)</td><td>Gipformer-65M ONNX int8 (CPU)</td></tr>
+<tr><td>Server GPU</td><td>NVIDIA RTX 4090 / A5000</td><td>CPU server + chạy đồng thời Gipformer</td></tr>
+<tr><td>Network</td><td>LAN (có dây)</td><td>WiFi 6</td></tr>
+</tbody>
+</table>
+
+<h3 id="meeting-pipeline">4.2 Pipeline Phòng Họp</h3>
+
+<pre><code>1. Mic array capture (16kHz, mono)
+2. VAD (SileroVAD — đã có)
+3. Gửi audio song song:
+   a. Edge (local) → Gipformer-65M → interim text + confidence
+   b. Server (GPU) → Cohere → final text + diarization
+4. Quality Engine so sánh 2 output
+5. Lưu transcript + quality metrics
+6. User correction → active learning loop
+</code></pre>
+
+<h3 id="benefits">4.3 Lợi Ích Cho Phòng Họp</h3>
+
+<ul>
+<li><strong>Realtime preview</strong>: Gipformer cho text ngay (~100ms Jetson, ~300ms CPU)</li>
+<li><strong>Offline fallback</strong>: Nếu mất mạng, Gipformer vẫn chạy local</li>
+<li><strong>Quality assurance</strong>: So sánh 2 model → biết segment nào đáng tin</li>
+<li><strong>Chất lượng cao nhất sub-100M</strong>: Gipformer #1 9/12 benchmarks tiếng Việt</li>
+<li><strong>Cost optimization</strong>: Edge xử lý preview, server chỉ xử lý final</li>
+</ul>
+
+<hr>
+
+<h2 id="implementation-roadmap">5. Lộ Trình Implement</h2>
+
+<h3 id="phase1-edge">Phase 1: Gipformer PoC (1-2 tuần)</h3>
+<ul>
+<li><input type="checkbox" disabled> Tải Gipformer-65M ONNX, chạy sherpa-onnx inference trên local</li>
+<li><input type="checkbox" disabled> Đo latency (CPU, Jetson), so sánh WER với Cohere trên my_dataset/</li>
+<li><input type="checkbox" disabled> Export ONNX int8 quantized, kiểm tra quality drop</li>
+</ul>
+
+<h3 id="phase2-dual">Phase 2: Dual-Model Pipeline (2-3 tuần)</h3>
+<ul>
+<li><input type="checkbox" disabled> Fork audio stream trong Go Backend: gửi tới cả Cohere + Gipformer</li>
+<li><input type="checkbox" disabled> Xây dựng Quality Scoring Engine (word alignment + ROVER)</li>
+<li><input type="checkbox" disabled> UI hiển thị confidence flags, disagreement highlights</li>
+</ul>
+
+<h3 id="phase3-meeting">Phase 3: Phòng Họp (3-4 tuần)</h3>
+<ul>
+<li><input type="checkbox" disabled> Kiến trúc LAN: Jetson Orin (sherpa-onnx) + server GPU</li>
+<li><input type="checkbox" disabled> Service endpoint Gipformer trong Python ASR server</li>
+<li><input type="checkbox" disabled> Offline mode: edge-only khi mất mạng</li>
+</ul>
+
+<h3 id="phase4-finetune">Phase 4: Fine-tune (liên tục)</h3>
+<ul>
+<li><input type="checkbox" disabled> Thu thập corrections từ phòng họp → fine-tune Gipformer</li>
+<li><input type="checkbox" disabled> Per-room model: mỗi phòng họp có edge model riêng</li>
+<li><input type="checkbox" disabled> A/B test: so sánh WER giữa các phiên bản Gipformer</li>
+</ul>
+
+<hr>
+
+<h2 id="summary">6. Tổng Kết — ASR Quality Roadmap</h2>
+
+<table>
+<thead>
+<tr><th>Hạng mục</th><th>Công nghệ</th><th>Tác động</th><th>Độ khó</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Active Learning</strong></td><td>User correction → fine-tune</td><td>Giảm WER dần theo time</td><td>Trung bình</td></tr>
+<tr><td><strong>Dual-Model Cohere + Gipformer</strong></td><td>Cohere 2B + Gipformer 65M</td><td>Quality scoring + offline fallback</td><td>Trung bình</td></tr>
+<tr><td><strong>ROVER Ensemble</strong></td><td>So sánh confidence, majority voting</td><td>Phát hiện low-quality segments</td><td>Cao</td></tr>
+<tr><td><strong>Fine-tune Gipformer</strong></td><td>PEFT LoRA</td><td>Per-room personalization</td><td>Cao</td></tr>
+<tr><td><strong>Audio Enhancement</strong></td><td>Beamforming mic array + denoising</td><td>Giảm noise, tăng accuracy</td><td>Trung bình</td></tr>
+<tr><td><strong>Vietnamese Text Post-processing</strong></td><td>Diacritic restoration, NER</td><td>Cải thiện readability</td><td>Thấp</td></tr>
+</tbody>
+</table>
+
+<p><strong>Kết luận</strong>: Gipformer-65M-RNNT là model sub-100M tốt nhất cho tiếng Việt hiện nay. Kết hợp với Cohere server (2B) tạo thành dual-model architecture vừa đảm bảo chất lượng cao nhất, vừa có cơ chế đánh giá realtime. sherpa-onnx runtime cho phép chạy trên Jetson hoặc server CPU.</p>
+
+<hr>
+
+<h2 id="references">7. Tham Khảo</h2>
+
+<ul>
+<li><strong>Gipformer-65M-RNNT</strong>: <a href="https://huggingface.co/g-group-ai-lab/gipformer-65M-rnnt">huggingface.co/g-group-ai-lab/gipformer-65M-rnnt</a></li>
+<li><strong>Gipformer GitHub</strong>: <a href="https://github.com/ggroup-ai-lab/gipformer">github.com/ggroup-ai-lab/gipformer</a> — ONNX inference scripts</li>
+<li><strong>sherpa-onnx</strong>: <a href="https://github.com/k2-fsa/sherpa-onnx">github.com/k2-fsa/sherpa-onnx</a> — Cross-platform ONNX runtime</li>
+<li><strong>Gipformer benchmark</strong>: #1 trên 9/12 benchmarks tiếng Việt (tele, y tế, VIVOS, ViMD)</li>
+<li><strong>ROVER Ensemble ASR</strong>: arXiv 2603.25750 — 37% WER reduction with 3-model ensemble</li>
+<li><strong>PhoWhisper</strong>: <a href="https://huggingface.co/vinai/PhoWhisper-tiny">huggingface.co/vinai/PhoWhisper-tiny</a> — VinAI Whisper fine-tune</li>
+<li><strong>Zipformer-30M</strong>: <a href="https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h">huggingface.co/hynt/Zipformer-30M-RNNT-6000h</a> — VLSP 2025 winner</li>
+</ul>
+
+        <div class="doc-footer">Nguồn: research từ OpenCode + web, 2026-06-11. Xem thêm <a href="active-learning-pipeline.html">Active Learning Pipeline</a> và <a href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

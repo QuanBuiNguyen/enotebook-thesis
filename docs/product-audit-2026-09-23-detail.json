@@ -1,0 +1,41 @@
+{
+  "/static/js/app.js": {
+    "matches_local": true
+  },
+  "/static/css/app.css": {
+    "matches_local": true
+  },
+  "detail": {
+    "bad_format": false,
+    "player_function": "function",
+    "audio": {
+      "time": 0,
+      "paused": false,
+      "error": null
+    },
+    "light1440": {
+      "overflow": false
+    },
+    "light390": {
+      "overflow": false
+    },
+    "dark1440": {
+      "overflow": false
+    },
+    "dark390": {
+      "overflow": false
+    }
+  },
+  "export": {
+    "status": 200,
+    "zip": true
+  },
+  "chat": {
+    "status": 200,
+    "answer_length": 211,
+    "citations": 1,
+    "error": null,
+    "no_match": false
+  },
+  "errors": []
+}

@@ -1,0 +1,428 @@
+{
+  "login": {
+    "ok": true,
+    "errors": [
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'"
+    ]
+  },
+  "navigation": [
+    "Tổng quan\nDịch thuật\nNgười dùng\nĐơn vị\nThiết lập ASR\nKết nối AI\nCài đặt"
+  ],
+  "meeting_create": {
+    "status": 201,
+    "id": 215
+  },
+  "meeting_id": 215,
+  "note_create": {
+    "status": 201,
+    "data": {
+      "id": 5,
+      "meeting_id": 215,
+      "user_id": 1,
+      "timestamp": 12.5,
+      "content": "QA note ti?ng Vi?t c? d?u",
+      "created_at": "2026-09-22T15:45:06.223886918Z"
+    }
+  },
+  "note_update": {
+    "status": 200,
+    "data": {
+      "id": 5,
+      "meeting_id": 215,
+      "user_id": 1,
+      "timestamp": 15.25,
+      "content": "QA note ?? s?a",
+      "created_at": "2026-09-22T15:45:06.223886918Z"
+    }
+  },
+  "note_list": {
+    "status": 200,
+    "data": {
+      "notes": [
+        {
+          "id": 5,
+          "meeting_id": 215,
+          "user_id": 1,
+          "timestamp": 15.25,
+          "content": "QA note ?? s?a",
+          "created_at": "2026-09-22T15:45:06.223886918Z"
+        }
+      ]
+    }
+  },
+  "note_empty": {
+    "status": 400
+  },
+  "note_delete": {
+    "status": 200
+  },
+  "template_create": {
+    "status": 201,
+    "id": 1
+  },
+  "template_id": 1,
+  "template_update": {
+    "status": 200,
+    "name": "QA-20260922-template-updated"
+  },
+  "template_list": {
+    "status": 200,
+    "contains_test": true
+  },
+  "chat_empty": {
+    "status": 400
+  },
+  "chat_no_match": {
+    "status": 200,
+    "body": {
+      "answer": "Khong tim thay noi dung lien quan trong cac cuoc hop cua ban.",
+      "citations": null
+    }
+  },
+  "search_no_match": {
+    "status": 200,
+    "body": []
+  },
+  "detail_ui": {
+    "errors": [
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'"
+    ],
+    "buttons": [
+      "Quay lại",
+      "\n\t\t\t\t\t\t Nâng cấp chất lượng\n\t\t\t\t\t",
+      "Sửa",
+      "AI sửa",
+      "Xóa",
+      " Văn bản",
+      " Tóm tắt",
+      " Việc cần làm",
+      " Thông tin",
+      " Ghi chú",
+      " Tổng hợp",
+      " Đoạn nhỏ",
+      "Hủy",
+      "Xác nhận"
+    ]
+  },
+  "file_asr": {
+    "status": 200,
+    "data": {
+      "ID": 216,
+      "Title": "QA-20260922-ASR-synthetic",
+      "Description": "Synthetic English speech for smoke testing; not a Vietnamese WER benchmark",
+      "StartTime": "2026-09-22T15:45:06.881952106Z",
+      "EndTime": "2026-09-22T15:45:22.621952106Z",
+      "UserID": 1,
+      "Status": "completed",
+      "source": "file_upload",
+      "TaskID": "",
+      "CreatedAt": "2026-09-22T15:45:06.881986245Z",
+      "UpdatedAt": "2026-09-22T15:45:06.887624778Z"
+    }
+  },
+  "asr_meeting_id": 216,
+  "asr_transcript": {
+    "status": 200,
+    "data": {
+      "segments": [
+        {
+          "end": 15.74,
+          "speaker": "SPEAKER_1",
+          "start": 0,
+          "text": "This is a tốt assurance test meeting."
+        }
+      ],
+      "text": "SPEAKER_1: This is a tốt assurance test meeting."
+    }
+  },
+  "asr_speakers": {
+    "status": 200,
+    "body": "\n\t\t\t<div class=\"flex-between-pad\"\n                 @click=\"highlightSpeaker('SPEAKER_1')\">\n\t\t\t\t<div class=\"flex-center gap-075\">\n\t\t\t\t\t<div class=\"speaker-avatar\">\n\t\t\t\t\t\t1\n\t\t\t\t\t</div>\n\t\t\t\t\t<div>\n\t\t\t\t\t\t<p class=\"font-mono-label\">SPEAKER_1</p>\n\t\t\t\t\t\t<p class=\"text-primary-sm\">SPEAKER_1</p>\n\t\t\t\t\t\t<p class=\"text-mono-uppercase\" style=\"color:text-warning\">Chưa có mẫu giọng</p>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"speaker-actions\"\n                     onmouseenter=\"this.style.opacity='1'\" onmouseleave=\"this.style.opacity='0'\">\n\t\t\t\t\t<button disabled title=\"Chưa có mẫu giọng từ pyannote để lưu nhận diện\" class=\"btn-enroll disabled\"><i class=\"fas fa-fingerprint fingerprint-icon\"></i></button>\n\t\t\t\t\t<button @click.stop=\"editingSpeaker = 'SPEAKER_1'; newName = 'SPEAKER_1'; showRenameModal = true\" class=\"btn-ghost-sm-icon\">\n\t\t\t\t\t\t<i class=\"fas fa-edit edit-icon\"></i>\n\t\t\t\t\t</button>\n\t\t\t\t</div>\n\t\t\t</div>"
+  },
+  "note_unicode": {
+    "status": 201,
+    "exact_roundtrip": true,
+    "id": 6
+  },
+  "template_prompt_corrected": {
+    "status": 200
+  },
+  "search_asr_phrase": {
+    "status": 200,
+    "hits": []
+  },
+  "chat_asr": {
+    "status": 500,
+    "body": {
+      "error": "AI provider HTTP 530: error code: 1016"
+    }
+  },
+  "ai_summary": {
+    "status": 200,
+    "body": "\n<div class=\"alert-box\">\n<i class=\"fas fa-triangle-exclamation mr-025\"></i>\n\t\t\t\tChưa lưu được bản tóm tắt vì AI provider lỗi.\n\t\t\t\t<div class=\"evidence-meta\">AI provider HTTP 530: error code: 1016</div>\n\t\t\t</div>\n\t\t"
+  },
+  "search_exact_present": {
+    "status": 200,
+    "qa_hits": [
+      {
+        "meeting_id": 216,
+        "snippet": "SPEAKER_1: This is a tốt assurance test meeting.",
+        "timestamp": 0
+      }
+    ]
+  },
+  "speaker_rename": {
+    "status": 500
+  },
+  "speaker_after": {
+    "segments": [
+      {
+        "end": 15.74,
+        "speaker": "SPEAKER_1",
+        "start": 0,
+        "text": "This is a tốt assurance test meeting."
+      }
+    ],
+    "text": "SPEAKER_1: This is a tốt assurance test meeting."
+  },
+  "summary_manual_save": {
+    "status": 200,
+    "error": false
+  },
+  "actions_render": {
+    "status": 200,
+    "ids": [
+      "1"
+    ],
+    "containsTask": true
+  },
+  "action_toggle": {
+    "status": 200,
+    "body": {
+      "done": true,
+      "status": "ok"
+    }
+  },
+  "action_persisted": {
+    "checked": true
+  },
+  "default_file_config": {
+    "language": "vi",
+    "use_enhancement": false,
+    "use_postprocess": true
+  },
+  "qa_config": {
+    "status": 201,
+    "id": 11
+  },
+  "config_id": 11,
+  "speaker_rename_form": {
+    "status": 200,
+    "body": "\n\t\t\t<div class=\"flex-between-pad\"\n                 @click=\"highlightSpeaker('QA Speaker Renamed')\">\n\t\t\t\t<div class=\"flex-center gap-075\">\n\t\t\t\t\t<div class=\"speaker-avatar\">\n\t\t\t\t\t\td\n"
+  },
+  "speaker_after_form": {
+    "segments": [
+      {
+        "confidence": 0,
+        "end": 15.74,
+        "speaker": "QA Speaker Renamed",
+        "start": 0,
+        "text": "This is a tốt assurance test meeting."
+      }
+    ],
+    "text": "QA Speaker Renamed: This is a tốt assurance test meeting."
+  },
+  "english_asr": {
+    "status": 200,
+    "data": {
+      "ID": 217,
+      "Title": "QA-20260922-English-ASR",
+      "Description": "",
+      "StartTime": "2026-09-22T15:46:45.376393148Z",
+      "EndTime": "2026-09-22T15:47:01.116393148Z",
+      "UserID": 1,
+      "Status": "completed",
+      "source": "file_upload",
+      "TaskID": "",
+      "CreatedAt": "2026-09-22T15:46:45.376438916Z",
+      "UpdatedAt": "2026-09-22T15:46:45.382609277Z"
+    }
+  },
+  "english_meeting_id": 217,
+  "english_transcript": {
+    "segments": [
+      {
+        "end": 15.74,
+        "speaker": "SPEAKER_1",
+        "start": 0,
+        "text": "This is a quality assurance test meeting. the team agreed to complete the project report on friday. anna will prepare the report. we will review the results next monday. this recording contains only synthetic test data."
+      }
+    ],
+    "text": "SPEAKER_1: This is a quality assurance test meeting. the team agreed to complete the project report on friday. anna will prepare the report. we will review the results next monday. this recording contains only synthetic test data."
+  },
+  "recording_live": {
+    "state": "recording",
+    "packets": 718,
+    "peaks": 718,
+    "backupChunks": 7,
+    "elapsed": 7.174
+  },
+  "pause_actual": {
+    "state": "paused",
+    "paused": true,
+    "timerDrift": 2.513000000000001
+  },
+  "resume_actual": {
+    "state": "recording",
+    "paused": false,
+    "elapsed": 13.735,
+    "packets": 1539
+  },
+  "upload_failure_backup": {
+    "groups": {
+      "215": 15
+    },
+    "stopping": true
+  },
+  "recovery_prompt": [
+    "Phát hiện 15 đoạn ghi âm chưa upload (1 cuộc họp). Khôi phục ngay?\n\nHủy\nKhôi phục"
+  ],
+  "visible_buttons_after_reload": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Tạo cuộc họp",
+    "Làm mới",
+    "Tất cả",
+    "Họp",
+    "Tệp",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "recovery_upload": {
+    "status": 201
+  },
+  "recovery_cleared": true,
+  "recording_final": {
+    "page_errors": [
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'",
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'"
+    ],
+    "audio_count": 1,
+    "audio_sources": [
+      "/api/files/155/stream"
+    ]
+  },
+  "realtime_transcript": {
+    "segments": [
+      {
+        "end": 6,
+        "speaker": "SPEAKER_1",
+        "start": 0,
+        "text": "Test meeting. the team agreed to complete the project report on friday and a view of the?"
+      },
+      {
+        "end": 12,
+        "speaker": "SPEAKER_1",
+        "start": 5,
+        "text": "The results next monday. this recording contains only synthetic test data. this is a."
+      }
+    ],
+    "text": "SPEAKER_1: Test meeting. the team agreed to complete the project report on friday and a view of the?\n\nSPEAKER_1: The results next monday. this recording contains only synthetic test data. this is a."
+  },
+  "detail_format_errors": {
+    "fmt_markers": [
+      "\t\t\t\t\t\t\t%!s(uint=215)",
+      "\t\t\t\t\tconst meetingId = %!d(string="
+    ],
+    "double_percent": []
+  },
+  "detail_script_parse": [
+    {
+      "i": 0,
+      "ok": true
+    },
+    {
+      "i": 1,
+      "ok": false,
+      "error": "Unexpected token '%'",
+      "percentLines": [
+        {
+          "line": 197,
+          "text": "\t\t\t\t\tconst meetingId = %!d(string="
+        }
+      ]
+    }
+  ],
+  "detail_functions": {
+    "seek": "undefined",
+    "notes": "undefined",
+    "player": "undefined",
+    "buttons": []
+  },
+  "audio_range": {
+    "status": 206,
+    "type": "audio/webm",
+    "bytes": 1024
+  },
+  "scope_user_create": {
+    "status": 200,
+    "id": 3
+  },
+  "member_scope": {
+    "meeting_read": 404,
+    "notes_read": 404,
+    "note_create": 404,
+    "action_toggle": 404,
+    "template_update": 404,
+    "search_status": 200,
+    "search_hits": 0
+  },
+  "scope_user_cleanup": {
+    "status": 204
+  },
+  "action_scope_unchanged": {
+    "checked": true
+  },
+  "docx_export": {
+    "status": 200,
+    "zip_magic": true,
+    "bytes": 1743
+  },
+  "unauth_/api/chat/meetings": {
+    "status": 401
+  },
+  "unauth_/api/action-items/1": {
+    "status": 401
+  },
+  "unauth_/api/summary-templates": {
+    "status": 401
+  },
+  "ui_action_playback": {
+    "initial_checked": true,
+    "patch_status": 200,
+    "unchecked": true,
+    "restore_status": 200,
+    "play_button_count": 1,
+    "errors": [
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'",
+      "Failed to execute 'insertBefore' on 'Node': Unexpected token '%'",
+      "enoteTogglePlay is not defined"
+    ]
+  }
+}

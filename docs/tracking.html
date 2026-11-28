@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracking - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+<div class="doc-meta"><span>Static HTML</span><span>Updated 2026-07-24</span></div>
+<h1 id="tien-o-du-an-v3-go-htmx">📊 Tiến độ dự án (v3 - Go/HTMX)</h1>
+<blockquote><p>Cập nhật 2026-07-24: toàn bộ codebase đã được khảo sát và docs cập nhật với Python ASR modules, Go handlers, Sprint 14-16 features, dual-model engine, speaker memory, feature flags, và correction dataset export.</p></blockquote>
+<h2 id="architecture-overview">Architecture Overview</h2>
+<pre><code>Browser (HTMX/Alpine.js)
+    │
+    ▼
+Go Backend (port 8080)         ◄── JWT Auth ──► SQLite DB
+    │
+    ├── WebSocket proxy /api/ws/transcribe
+    ├── HTTP proxy POST /transcribe_file
+    └── HTTP proxy POST /transcribe_file_async
+         │
+         ▼
+    Python Cohere ASR Server (port 2001)
+         ├── WebSocket  /asr
+         ├── POST       /transcribe_file
+         ├── POST       /transcribe_file_async
+         ├── GET        /transcription_tasks/{id}
+         ├── GET        /health
+         └── GET        /metrics</code></pre>
+<h3 id="cohere-asr-endpoint-connectivity">Cohere ASR Endpoint Connectivity</h3>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th><th>Go Connected?</th></tr></thead><tbody><tr><td>WebSocket</td><td><code>/asr</code></td><td>Realtime streaming</td><td>✅ Done</td></tr><tr><td>POST</td><td><code>/transcribe_file</code></td><td>Sync transcription</td><td>✅ Done</td></tr><tr><td>POST</td><td><code>/transcribe_file_async</code></td><td>Async, returns <code>task_id</code></td><td>✅ Done</td></tr><tr><td>GET</td><td><code>/transcription_tasks/{id}</code></td><td>Poll async result</td><td>✅ Done</td></tr><tr><td>DELETE</td><td><code>/transcription_tasks/{id}</code></td><td>Cancel task</td><td>⬜ Todo</td></tr><tr><td>GET</td><td><code>/health</code></td><td>Health check</td><td>✅ Done via <code>/api/system/stt/health</code></td></tr><tr><td>GET</td><td><code>/metrics</code></td><td>Metrics server</td><td>✅ Done via <code>/api/system/stt/metrics</code></td></tr></tbody></table>
+<h2 id="python-asr-layer">Python ASR Layer</h2>
+<h3 id="sprint-5-production-hardening-hoan-thanh">Sprint 5: Production Hardening ✅ HOÀN THÀNH</h3>
+<ul>
+<li>[x] 5.1 JSON Logging (<code>utils/logger.py</code>)</li>
+<li>[x] 5.2 Log Rotation tự động</li>
+<li>[x] 5.3 <code>/metrics</code> endpoint</li>
+<li>[x] 5.4 Memory leak check</li>
+</ul>
+<h3 id="sprint-6-quality-diarization-polish-gan-xong">Sprint 6: Quality &amp; Diarization Polish 🔄 GẦN XONG</h3>
+<ul>
+<li>[x] 6.1 VAD/Diarization Tuning (<code>streaming_config.py</code>)</li>
+<li>[x] 6.2 A/B Testing (<code>tests/test_ab_testing.py</code>, <code>benchmark_*.py</code>)</li>
+<li>[x] 6.3 Token Commitment Optimization (<code>token_committer.py</code>)</li>
+<li>[x] 6.4 Post-processing nâng cao (<code>text_postprocess.py</code>)</li>
+<li>[ ] 6.5 Chạy E2E benchmark diarization với dataset thực, ghi kết quả WER/DER vào docs</li>
+</ul>
+<h3 id="sprint-7-advanced-features-sdk-tam-hoan">Sprint 7: Advanced Features &amp; SDK ⬜ TẠM HOÃN</h3>
+<ul>
+<li>[ ] 7.1 JavaScript SDK (<code>sdk/javascript/</code>)</li>
+<li>[ ] 7.2 Wake Word Detection</li>
+<li>[ ] 7.3 Code-switching Detection</li>
+<li>[ ] 7.4 Emotion Detection</li>
+<li>[ ] 7.5 Python SDK/CLI</li>
+</ul>
+<blockquote><p>⚠️ Tạm hoãn — ưu tiên hoàn thiện Go layer trước</p></blockquote>
+<h2 id="go-htmx-layer">Go + HTMX Layer</h2>
+<h2 id="sprint-8-backend-engine-database-hoan-thanh">Sprint 8: Backend Engine &amp; Database ✅ HOÀN THÀNH</h2>
+<ul>
+<li>[x] 8.1 Setup Go project (Fiber framework)</li>
+<li>[x] 8.2 SQLite schema (User, Org, Meeting, Transcript, File, Speaker)</li>
+<li>[x] 8.3 CRUD API: User, Org, Meeting (JWT protected)</li>
+<li>[x] 8.4 File Storage API (local filesystem)</li>
+<li>[x] 8.5 STT Service integration (WebSocket client)</li>
+<li>[x] 8.6 JWT Auth middleware + default admin seed</li>
+</ul>
+<h2 id="sprint-9-core-ui-admin-panel-hoan-thanh">Sprint 9: Core UI &amp; Admin Panel ✅ HOÀN THÀNH</h2>
+<ul>
+<li>[x] 9.1 Dashboard layout (HTMX + Tailwind + Chart.js)</li>
+<li>[x] 9.2 Meeting list &amp; detail view</li>
+<li>[x] 9.3 Transcript viewer</li>
+<li>[x] 9.4 Export biên bản Word thật (<code>.docx</code>)</li>
+<li>[x] 9.5 AI Summary fragment</li>
+<li>[x] 9.6 User Management (CRUD + HTMX)</li>
+<li>[x] 9.7 Org/Đơn vị Management (CRUD + HTMX)</li>
+<li>[x] 9.8 Dashboard KPI cards + Charts</li>
+<li>[x] 9.9 Meeting CRUD hiển thị rõ trên UI: Xem/Sửa/Xoá ở bảng và detail, form edit HTMX, delete quay về dashboard</li>
+<li>[x] 9.10 Dashboard bỏ dữ liệu fake: tổng thời lượng/dung lượng/biểu đồ hoạt động/trạng thái lấy từ DB</li>
+<li>[x] 9.11 Meeting detail chuyển thành workspace tab: Transcript có search, Tóm tắt sơ bộ không bịa dữ liệu, Action items empty-state có cấu trúc, Metadata hiển thị thông tin thật</li>
+<li>[x] 9.12 AI summary gọi AI provider OpenAI-compatible qua <code>AI_BASE_URL/API_KEY/MODEL</code>, hỗ trợ cấu hình trong UI và fallback <code>OPENGATEWAY_*</code>, lỗi API hiển thị rõ ràng</li>
+<li>[x] 9.13 Action items tab gọi AI extractor khi bấm tab, render task/quyết định từ transcript thật, fallback không dùng dữ liệu mẫu; AI provider có nút test kết nối trước/sau khi lưu</li>
+<li>[x] 9.14 Lưu bản tóm tắt AI theo meeting, ưu tiên hiển thị bản đã lưu, cảnh báo khi transcript đã thay đổi, prompt yêu cầu tóm tắt trung thực và giữ đủ ý chính</li>
+</ul>
+<h2 id="sprint-10-diarization-ui-auth-hoan-thanh">Sprint 10: Diarization UI &amp; Auth ✅ HOÀN THÀNH</h2>
+<ul>
+<li>[x] 10.1 Login page nhái FE cũ (bg-login.jpg, btl86.png, glassmorphism)</li>
+<li>[x] 10.2 Login JS handler (fetch → JWT → localStorage)</li>
+<li>[x] 10.3 App-shell show/hide + logout</li>
+<li>[x] 10.4 Speaker list + rename modal (Alpine.js)</li>
+<li>[x] 10.5 New Meeting: tab Trực tiếp / Tải tệp</li>
+<li>[x] 10.6 File upload → proxy → Cohere /transcribe_file</li>
+<li>[x] 10.7 File upload lưu audio gốc vào kho file và hiển thị player nghe lại trong chi tiết cuộc họp</li>
+</ul>
+<h2 id="sprint-11-cohere-integration-realtime-hoan-thanh">Sprint 11: Cohere Integration &amp; Realtime ✅ HOÀN THÀNH</h2>
+<ul>
+<li>[x] 11.1 WebSocket proxy (binary frame format chuẩn)</li>
+<li>[x] 11.2 Audio capture worklet end-to-end test</li>
+<li>[x] 11.3 Transcript realtime hiển thị đầy đủ</li>
+<li>[x] 11.4 Async transcription + polling task status</li>
+<li>[x] 11.5 Segments/Diarization display từ Cohere response</li>
+<li>[x] 11.6 Lưu segments JSON vào DB</li>
+<li>[x] 11.7 Auto-populate speaker labels từ diarization</li>
+<li>[x] 11.8 Proxy Cohere <code>/health</code> + <code>/metrics</code> qua Go (<code>/api/system/stt/*</code>)</li>
+<li>[x] 11.9 Ghi âm realtime lưu audio gốc bằng MediaRecorder, upload vào kho file và nghe lại trong chi tiết cuộc họp</li>
+<li>[x] 11.10 Sửa WebSocket realtime về route protected <code>/api/ws/transcribe</code> và truyền JWT qua query token</li>
+</ul>
+<h2 id="sprint-12-transcript-correction-ang-lam">Sprint 12: Transcript Correction 🔄 ĐANG LÀM</h2>
+<ul>
+<li>[x] 12.1 Transcript inline editor</li>
+<li>[x] 12.2 Correction API + DB</li>
+<li>[x] 12.3 Highlight transcript theo speaker</li>
+<li>[x] 12.4 Full-text search trong transcript</li>
+<li>[x] 12.5 Thống kê thời lượng nói theo speaker (Chart)</li>
+<li>[x] 12.6 Bản transcript tổng hợp có rich editor: font, size, màu, căn dòng, giãn dòng, bold/italic, list, link, ảnh, file badge; lưu HTML + plain text</li>
+<li>[x] 12.7 UI biên bản thân thiện hơn cho người dùng lãnh đạo: chữ lớn hơn, nhãn tiếng Việt, nút Word/Nghe lại rõ ràng hơn</li>
+<li>[x] 12.8 Audio review UX: speaker timeline bar, click-to-seek từ timestamp/timeline, playback speed, current speaker indicator</li>
+<li>[x] 12.9 Realtime UX: phân biệt text tạm thời/final, current speaker indicator trong lúc ghi</li>
+<li>[x] 12.10 Bản tổng hợp tự dựng lại từ segments theo lượt người nói, có xuống dòng và dấu câu tối thiểu; cuộc họp cũ tự nâng cấp khi mở nếu chưa có rich-text người dùng sửa</li>
+</ul>
+  <h2 id="sprint-13-production-readiness-hoan-thanh">Sprint 13: Production Readiness ✅ HOÀN THÀNH</h2>
+  <ul>
+  <li>[x] 13.1 Docker Compose (Go + Python Cohere CPU/GPU)</li>
+  <li>[x] 13.2 .env config chuẩn hoá</li>
+  <li>[x] 13.3 Phân quyền Admin/User (scope-checked)</li>
+  <li>[x] 13.4 Rate limiting & upload hardening</li>
+  <li>[x] 13.5a Go vet debt free</li>
+  <li>[x] 13.5b Logging & Monitoring (structured logging, WebSocket auth, metrics)</li>
+  <li>[x] 13.6 Windows local launcher</li>
+  <li>[x] 13.7 System console UI</li>
+  <li>[x] 13.8 WebSocket Authentication (JWT query/meta)</li>
+  <li>[x] 13.9 SessionManagerV2 Integration (Lifecycle & cleanup)</li>
+  <li>[x] 13.10 Dual-Model Engine Realtime Integration</li>
+  </ul>
+<h2 id="asr-quality-research">ASR Quality Research</h2>
+<ul>
+<li>[x] Deep research archived: <code>docs/.archive/2026-06-cleanup/research/realtime_asr_deep_research_2026-06-05.md</code></li>
+<li>[x] Product research archived: <code>docs/.archive/2026-06-cleanup/research/meeting_note_apps_research_2026-06-05.md</code></li>
+<li>[x] Design focus research archived: <code>docs/.archive/2026-06-cleanup/research/ai_notetaker_design_focus_2026-06-08.md</code></li>
+<li>[x] NoobScribe reference cloned to <code>examples/NoobScribe</code> and summarized in <code>docs/.archive/2026-06-cleanup/research/noobscribe_reference.md</code></li>
+<li>[x] Deep research: sherpa-onnx + Gipformer robustness assessment — 12K stars, 179 releases, 210 contributors, 262K+ downloads, production-ready</li>
+<li>[x] Deep research: Audio preprocessing — webrtc-noise-gain (14K downloads/tháng, Home Assistant maintained) recommended thay pywebrtc-audio (3 stars, unproven)</li>
+<li>[x] Deep research: Offline mode feasibility — RẤT CAO, Gipformer serve.py local, 300-400MB RAM, &lt;0.2 RTF, cold start 4-5s (có thể giảm còn 0.6s với ORT format)</li>
+<li>[x] Deep research: nom-vn + dragonSwing post-processing — nom-vn v0.2.37 SOTA diacritic restoration (99.52% formal), dragonSwing punctuation (F1 0.72-0.89)</li>
+<li>[x] P1 CPU-safe punctuation fallback: <code>text_postprocess.py</code> tự thêm viết hoa + dấu kết câu cơ bản khi chưa bật model punctuation nặng</li>
+<li>[x] Benchmark harness: <code>scripts/asr_benchmark.py</code> tính WER/CER/latency/RTF từ JSON/JSONL/CSV manifest; DER còn là benchmark riêng cho diarization</li>
+<li>[ ] Hotwords UI + post-correction dictionary theo org/user/meeting</li>
+<li>[x] Optional nom-vn/dragonSwing model pipeline: <code>PostProcessor</code> class implemented but disabled — nom-vn requires transformers<5, dragonSwing uses custom architecture (Seq2LabelsModel) not auto-mapped in transformers v5. Both incompatible with Cohere ASR's transformers>=5.4. Basic post-processing (standardization, hotfix, number normalization) runs in <code>postprocess_text()</code>. For advanced post-processing, run separate service with transformers v4.</li>
+<li>[ ] Diarization DER benchmark harness</li>
+<li>[ ] Endpointing state machine + local-agreement token commit</li>
+<li>[ ] Final alignment/diarization post-pass POC</li>
+</ul>
+<h2 id="speaker-memory-identification">Speaker Memory / Identification</h2>
+<ul>
+<li>[x] SQLite speaker profiles + speaker embeddings schema</li>
+<li>[x] Backend cosine-similarity matcher scoped by org</li>
+<li>[x] Meeting speaker panel: save speaker memory button + clear fallback when no embedding exists</li>
+<li>[x] Auto-name diarized speaker when future ASR response includes a matching embedding</li>
+<li>[x] Python pyannote embedding extraction for file/async responses: return <code>embedding</code> per speaker when pyannote supports <code>return_embeddings=True</code></li>
+<li>[x] Lưu và nghe lại audio ghi âm realtime/browser recording</li>
+<li>[x] Auto-enroll speaker embedding khi đổi tên người nói nếu transcript đã có embedding từ pyannote</li>
+<li>[x] Python speaker memory foundation: <code>cohere_asr/speaker_memory.py</code> có ChromaDB backend tùy chọn, in-memory fallback, cosine search threshold 0.65 và unit tests</li>
+<li>[x] Streaming diarization không còn dummy cứng: có heuristic CPU speech-turn detector và embedding-first speaker ID mapping khi segment có vector</li>
+<li>[x] PyAnnote loader ưu tiên <code>pyannote/speaker-diarization-4.0</code>/<code>pyannote.audio&gt;=4.0.4</code>, tự fallback về 3.1 khi môi trường chưa tải được model mới</li>
+<li>[x] Go SpeakerMemoryService có ChromaDB REST direct access: enroll mirror sang Chroma, search Chroma trước rồi fallback SQLite</li>
+<li>[x] CPU Docker dùng <code>requirements-cpu.txt</code> để pin PyTorch CPU wheels, tránh tải CUDA packages khi build máy không GPU</li>
+<li>[x] Realtime WebRTC noise suppression + auto gain: <code>use_enhancement</code> trong realtime pipeline dùng <code>webrtc-noise-gain</code> nếu package có mặt, fallback no-op</li>
+<li>[x] Docker CPU chạy ChromaDB service thật với persistent volume; backend mặc định dùng <code>CHROMA_URL=http://chroma:8000</code></li>
+<li>[x] Realtime speaker embedding extraction: <code>StreamingDiarization</code> bật ECAPA speaker memory khi diarization enabled, trả embedding theo speaker segment</li>
+<li>[ ] E2E speaker memory test with real HF_TOKEN + diarization audio</li>
+<li>[ ] Retroactive relabel preview + confirm workflow</li>
+</ul>
+<h2 id="sprint-14-dynamic-asr-configuration-hoan-thanh">Sprint 14: Dynamic ASR Configuration ✅ HOÀN THÀNH</h2>
+<ul>
+<li>[x] 14.1 Table user_asr_configs (SQLite)</li>
+<li>[x] 14.2 Backend API CRUD cho ASR Configs</li>
+<li>[x] 14.3 Go Proxy: Inject flags từ DB vào metadata</li>
+<li>[x] 14.4 Python: Dynamic pipeline setup dựa trên flags</li>
+<li>[x] 14.5 UI: Settings page (HTMX)</li>
+<li>[x] 14.6 UI: Quick-select trong Recorder</li>
+<li>[x] 14.7 Seed config mặc định toàn hệ thống: &quot;Mặc định - Ổn định tiếng Việt&quot; + preset &quot;Chất lượng cao + Speaker&quot;</li>
+<li>[x] 14.8 Fix UI CRUD routes: <code>/api/asr-configs/*</code> alias đầy đủ cho create/update/delete/default</li>
+<li>[x] 14.9 Fix settings table render: ID/name/language/ON-OFF hiển thị đúng, không còn link rỗng</li>
+<li>[x] 14.10 Fix ASR config form parsing for HTMX form posts; add recommended reset buttons and expose overlap fields</li>
+</ul>
+<h2 id="sprint-15-meeting-room-architecture">Sprint 15: Meeting Room Architecture 🔄 ĐANG LÊN KẾ HOẠCH</h2>
+<ul>
+<li>[ ] 15.1 PoC Edge: Gipformer-65M ONNX int8 qua sherpa-onnx, đo WER vs Cohere</li>
+<li>[ ] 15.2 Fork audio stream trong Go Backend: gửi song song tới Gipformer + Cohere</li>
+<li>[ ] 15.3 Quality Engine: word-level alignment + confidence scoring</li>
+<li>[ ] 15.4 UI: interim/final toggle, disagreement highlights, confidence bar</li>
+<li>[ ] 15.5 Offline mode: edge-only (Gipformer local) khi mất mạng, sync khi có mạng</li>
+<li>[ ] 15.6 Software-only Edge: Gipformer trên server CPU song song Cohere GPU</li>
+<li>[ ] 15.7 Fine-tune Gipformer per-room với active learning loop</li>
+</ul>
+<h2 id="sprint-16-active-learning-foundation">Sprint 16: Active Learning Foundation 🔄 ĐANG LÀM</h2>
+<ul>
+<li>[x] 16.1 Correction DB metadata: segment index, speaker, start/end timestamp, error type, delta chars/words</li>
+<li>[x] 16.2 Segment correction logging: tự lưu original/corrected trước và sau khi user sửa chunk</li>
+<li>[x] 16.3 Meeting detail panel: thống kê số mẫu sửa ASR, loại lỗi phổ biến, speaker cần sửa nhiều</li>
+<li>[ ] 16.4 Extract audio segment WAV theo timestamp để build fine-tune dataset</li>
+<li>[x] 16.5a WER/CER per-correction: tự tính từ original/corrected khi user sửa ASR</li>
+<li>[x] 16.5b WER/CER trend theo thời gian: dashboard hiển thị WER/CER và số mẫu sửa 7 ngày gần nhất</li>
+<li>[x] 16.6 Dataset export train/dev/test cho LoRA fine-tune: tải ZIP gồm manifest + train/dev/test JSONL từ correction log</li>
+</ul>
+
+<h2 id="sprint-17-asr-realtime-hardening">Sprint 17: ASR Realtime Hardening ✅ HOÀN THÀNH (2026-07-23)</h2>
+<ul>
+<li>[x] 17.1 WebSocket <code>/asr</code> JWT auth: validate ADMIN_TOKEN qua query param hoặc metadata</li>
+<li>[x] 17.2 SessionManagerV2 wired vào WebSocket: tự động cleanup, max sessions enforcement, latency tracking</li>
+<li>[x] 17.3 Legacy engine code path removed: chỉ dùng RealtimeTranscriber v2</li>
+<li>[x] 17.4 Dual-Model Engine (Cohere + Gipformer) integrated vào RealtimeTranscriber pipeline</li>
+<li>[x] 17.5 Tourmii model pre-cache fixed: dùng <code>snapshot_download</code> thay vì deprecated <code>text2text-generation</code> pipeline</li>
+<li>[x] 17.6 README rewrite: detailed GPU/CPU deployment guides, CI/CD webhook setup, troubleshooting</li>
+<li>[x] 17.7 CPU Docker stable trên 192.168.200.35: ASR + Backend + Chroma + HTTPS đều running</li>
+</ul>
+
+<h2 id="bug-fixes">Bug Fixes</h2>
+<ul>
+<li>[x] Fix upload file: Python <code>transcribe_vad_chunked()</code> nhận <code>vad_threshold</code></li>
+<li>[x] Integrate OpenAI-compatible AI summary/action-item extractor; smoke verified API path returns real provider error instead of fake data</li>
+<li>[x] Add saved AI summary persistence and action-item parsing for owner/deadline/evidence when AI returns structured text</li>
+<li>[x] Implement UI/UX research P1: speaker timeline, click-to-seek, playback speed, interim/final realtime distinction, current speaker indicator, 3-way theme toggle</li>
+<li>[x] Add Docker CPU compose path for Ubuntu servers without NVIDIA GPU: <code>Dockerfile.cpu</code>, <code>docker-compose.cpu.yml</code></li>
+<li>[x] Validate Ubuntu CPU Docker on <code>192.168.200.11</code>: ASR healthy, backend healthy, login/default config/STT health OK, async file transcription through ASR and backend OK</li>
+<li>[x] Fix Docker runtime issues found on Ubuntu: writable HF cache mount, longer ASR CPU healthcheck, backend volume ownership for SQLite</li>
+<li>[x] Optimize Docker rebuild cache: ASR image copies only Python app dirs, backend image caches Go modules/build cache, static <code>public</code> no longer invalidates Go compile</li>
+<li>[x] Add <code>scripts/deploy_cpu_fast.sh</code> for backend-only/asr-only CPU Docker redeploys</li>
+<li>[x] Fix sync upload parser: Go đọc đúng response Python dạng <code>results[0]</code></li>
+<li>[x] Fix async upload status UI: hiển thị task id, config đang dùng, progress và lỗi Python rõ ràng</li>
+<li>[x] Fix Windows launcher UX: <code>start_windows.bat</code> giữ cửa sổ sau khi service sẵn sàng và in URL/logs</li>
+</ul>
+
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+</article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

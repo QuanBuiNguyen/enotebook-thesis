@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Contracts - E-Notebook Docs</title>
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="index.html">Documentation Home</a>
+<a class="nav-link" href="context.html">Project Context</a>
+<a class="nav-link" href="architecture.html">Architecture</a>
+<a class="nav-link" href="tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="api-contracts.html">API Contracts</a>
+<a class="nav-link" href="ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="research/diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="research/ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="research/active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="research/asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="research/vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="research/deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="research/asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="research/audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="research/asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="research/openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="research/offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="research/asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-07-24</span></div>
+<h1 id="api-contracts">API Contracts</h1>
+<h2 id="transcriptionengine">TranscriptionEngine</h2>
+<h3 id="base-interface">Base Interface</h3>
+<pre><code class="language-python">from abc import ABC, abstractmethod
+from typing import List
+from dataclasses import dataclass
+
+@dataclass
+class TranscriptionSegment:
+    &quot;&quot;&quot;Unified segment representation&quot;&quot;&quot;
+    text: str
+    start: float  # seconds
+    end: float    # seconds
+    confidence: float = 1.0
+
+class TranscriptionEngine(ABC):
+    &quot;&quot;&quot;Abstract base class for transcription engines.&quot;&quot;&quot;
+    
+    @abstractmethod
+    def transcribe_chunks(
+        self,
+        chunks: List[TranscriptionChunk],
+        language: str,
+        punctuation: bool = True
+    ) -&gt; List[TranscriptionSegment]:
+        &quot;&quot;&quot;Transcribe audio chunks.&quot;&quot;&quot;
+        pass
+    
+    @abstractmethod
+    def estimate_tokens(self, duration: float) -&gt; int:
+        &quot;&quot;&quot;Estimate token count from audio duration.&quot;&quot;&quot;
+        pass
+    
+    def validate_output(self, text: str) -&gt; bool:
+        &quot;&quot;&quot;Validate transcription quality.&quot;&quot;&quot;
+        pass
+    
+    def calculate_max_tokens(
+        self, 
+        estimated: int, 
+        min_tokens: int = 200, 
+        max_tokens: int = 256
+    ) -&gt; int:
+        &quot;&quot;&quot;Clamp tokens to valid range.&quot;&quot;&quot;
+        pass</code></pre>
+<h3 id="coheretranscriptionengine">CohereTranscriptionEngine</h3>
+<pre><code class="language-python">from cohere_asr.cohere_backend import CohereASR
+
+class CohereTranscriptionEngine(TranscriptionEngine):
+    &quot;&quot;&quot;Cohere-specific transcription engine.&quot;&quot;&quot;
+    
+    def __init__(self, asr_backend: CohereASR):
+        self.asr = asr_backend
+        self.tokens_per_second = 20
+    
+    def transcribe_chunks(
+        self,
+        chunks: List[TranscriptionChunk],
+        language: str = &quot;vi&quot;,
+        punctuation: bool = True
+    ) -&gt; List[TranscriptionSegment]:
+        &quot;&quot;&quot;Transcribe using Cohere backend.&quot;&quot;&quot;
+        # Convert chunks to format expected by CohereASR
+        chunk_tuples = [
+            (chunk.start_time, chunk.end_time, chunk.audio)
+            for chunk in chunks
+        ]
+        
+        # Delegate to existing implementation
+        segments = self.asr._transcribe_impl(
+            chunk_tuples,
+            language,
+            punctuation,
+            use_word_timestamps=False
+        )
+        
+        # Convert to unified format
+        return [
+            TranscriptionSegment(
+                text=seg.text,
+                start=seg.start,
+                end=seg.end,
+                confidence=1.0
+            )
+            for seg in segments
+        ]
+    
+    def estimate_tokens(self, duration: float) -&gt; int:
+        &quot;&quot;&quot;Estimate tokens based on audio duration.&quot;&quot;&quot;
+        return int(duration * self.tokens_per_second)</code></pre>
+<h3 id="usage-examples">Usage Examples</h3>
+<p><strong>Basic usage:</strong></p>
+<pre><code class="language-python">from cohere_asr.cohere_backend import CohereASR
+from cohere_asr.transcription_engine import CohereTranscriptionEngine
+
+asr = CohereASR()
+asr.load_model()
+
+engine = CohereTranscriptionEngine(asr)
+segments = engine.transcribe_chunks(chunks, language=&quot;vi&quot;)
+
+for seg in segments:
+    print(f&quot;[{seg.start:.1f}-{seg.end:.1f}] {seg.text}&quot;)</code></pre>
+<p><strong>Token estimation:</strong></p>
+<pre><code class="language-python"># Estimate tokens for 30 second audio
+tokens = engine.estimate_tokens(30.0)
+max_tokens = engine.calculate_max_tokens(tokens)
+print(f&quot;Estimated: {tokens}, Max: {max_tokens}&quot;)</code></pre>
+<p><strong>Output validation:</strong></p>
+<pre><code class="language-python"># Check if output is valid
+is_valid = engine.validate_output(&quot;Hello world this is a test.&quot;)
+print(f&quot;Valid: {is_valid}&quot;)</code></pre>
+<hr>
+<h2 id="chunkbuilder">ChunkBuilder</h2>
+<h3 id="base-interface">Base Interface</h3>
+<pre><code class="language-python">from abc import ABC, abstractmethod
+from typing import List, Optional
+from dataclasses import dataclass
+import numpy as np
+
+@dataclass
+class ChunkConfig:
+    &quot;&quot;&quot;Configuration for chunking strategies&quot;&quot;&quot;
+    chunk_size: float = 25.0       # seconds
+    overlap: float = 1.0         # seconds  
+    silence_threshold: float = 0.8 # seconds for VAD
+    min_chunk_duration: float = 2.0
+    max_chunk_duration: float = 30.0
+
+@dataclass
+class AudioChunk:
+    &quot;&quot;&quot;Audio chunk with metadata&quot;&quot;&quot;
+    audio: np.ndarray
+    start_time: float
+    end_time: float
+    
+    @property
+    def duration(self) -&gt; float:
+        return self.end_time - self.start_time
+
+class ChunkBuilder(ABC):
+    &quot;&quot;&quot;Abstract base class for audio chunking.&quot;&quot;&quot;
+    
+    def __init__(self, config: Optional[ChunkConfig] = None):
+        self.config = config or ChunkConfig()
+    
+    @abstractmethod
+    def build(self, audio: np.ndarray) -&gt; List[AudioChunk]:
+        &quot;&quot;&quot;Build chunks from audio.&quot;&quot;&quot;
+        pass
+    
+    def validate_chunk(self, chunk: AudioChunk) -&gt; bool:
+        &quot;&quot;&quot;Validate chunk meets minimum requirements.&quot;&quot;&quot;
+        if chunk.duration &lt; self.config.min_chunk_duration:
+            return False
+        if chunk.duration &gt; self.config.max_chunk_duration:
+            return False
+        return True</code></pre>
+<h3 id="fixedchunkbuilder">FixedChunkBuilder</h3>
+<pre><code class="language-python">class FixedChunkBuilder(ChunkBuilder):
+    &quot;&quot;&quot;Fixed-length chunking with optional overlap.&quot;&quot;&quot;
+    
+    def build(self, audio: np.ndarray) -&gt; List[AudioChunk]:
+        &quot;&quot;&quot;Build fixed-length chunks with overlap.&quot;&quot;&quot;
+        SAMPLING_RATE = 16000
+        chunk_size_samples = int(self.config.chunk_size * SAMPLING_RATE)
+        overlap_samples = int(self.config.overlap * SAMPLING_RATE)
+        step_size = chunk_size_samples - overlap_samples
+        
+        chunks = []
+        total_samples = len(audio)
+        
+        for start_idx in range(0, total_samples, step_size):
+            end_idx = min(start_idx + chunk_size_samples, total_samples)
+            
+            if end_idx &lt;= start_idx:
+                continue
+            
+            chunk_audio = audio[start_idx:end_idx]
+            start_time = start_idx / SAMPLING_RATE
+            end_time = end_idx / SAMPLING_RATE
+            
+            chunk = AudioChunk(chunk_audio, start_time, end_time)
+            
+            if self.validate_chunk(chunk):
+                chunks.append(chunk)
+        
+        return chunks</code></pre>
+<h3 id="vadchunkbuilder">VADChunkBuilder</h3>
+<pre><code class="language-python">from cohere_asr.vad_utils import SileroVAD
+
+class VADChunkBuilder(ChunkBuilder):
+    &quot;&quot;&quot;VAD-based chunking with silence detection.&quot;&quot;&quot;
+    
+    def __init__(
+        self, 
+        config: Optional[ChunkConfig] = None, 
+        vad_threshold: float = 0.25
+    ):
+        super().__init__(config)
+        self.vad = SileroVAD(threshold=vad_threshold)
+    
+    def build(self, audio: np.ndarray) -&gt; List[AudioChunk]:
+        &quot;&quot;&quot;Build chunks based on VAD speech segments.&quot;&quot;&quot;
+        # Get speech timestamps from VAD
+        speech_timestamps = self.vad(audio)
+        
+        if not speech_timestamps:
+            # Fallback to fixed chunking
+            return FixedChunkBuilder(self.config).build(audio)
+        
+        # Build chunks from speech segments
+        return self._build_from_vad_segments(audio, speech_timestamps)</code></pre>
+<h3 id="streamingvadchunkbuilder">StreamingVADChunkBuilder</h3>
+<pre><code class="language-python">class StreamingVADChunkBuilder(ChunkBuilder):
+    &quot;&quot;&quot;Incremental VAD-based chunking for realtime.&quot;&quot;&quot;
+    
+    def __init__(
+        self,
+        config: Optional[ChunkConfig] = None,
+        vad_threshold: float = 0.25
+    ):
+        super().__init__(config)
+        self.vad = SileroVAD(threshold=vad_threshold)
+        
+        # State
+        self.audio_buffer = np.array([], dtype=np.float32)
+        self.buffer_start_time = 0.0
+        self.vad_history = []
+    
+    def add_audio(self, audio_chunk: np.ndarray):
+        &quot;&quot;&quot;Add audio chunk to buffer.&quot;&quot;&quot;
+        self.audio_buffer = np.append(self.audio_buffer, audio_chunk)
+    
+    def get_ready_chunks(self) -&gt; List[AudioChunk]:
+        &quot;&quot;&quot;Get chunks ready for transcription.&quot;&quot;&quot;
+        # ... implementation
+        pass
+    
+    def has_pending(self) -&gt; bool:
+        &quot;&quot;&quot;Check if there's pending audio.&quot;&quot;&quot;
+        return len(self.audio_buffer) &gt; 0
+    
+    def reset(self):
+        &quot;&quot;&quot;Reset streaming state.&quot;&quot;&quot;
+        self.audio_buffer = np.array([], dtype=np.float32)
+        self.buffer_start_time = 0.0
+        self.vad_history.clear()</code></pre>
+<h3 id="usage-examples">Usage Examples</h3>
+<p><strong>Fixed chunking:</strong></p>
+<pre><code class="language-python">from cohere_asr.chunk_builder import (
+    FixedChunkBuilder, 
+    ChunkConfig,
+    SAMPLING_RATE
+)
+
+config = ChunkConfig(chunk_size=25.0, overlap=1.0)
+builder = FixedChunkBuilder(config)
+
+# Create 60 seconds of audio
+audio = np.random.randn(60 * SAMPLING_RATE).astype(np.float32)
+chunks = builder.build(audio)
+
+print(f&quot;Built {len(chunks)} chunks&quot;)
+for chunk in chunks:
+    print(f&quot;  {chunk.start_time:.1f}s - {chunk.end_time:.1f}s ({chunk.duration:.1f}s)&quot;)</code></pre>
+<p><strong>VAD chunking:</strong></p>
+<pre><code class="language-python">from cohere_asr.chunk_builder import VADChunkBuilder
+
+config = ChunkConfig(chunk_size=25.0, silence_threshold=0.8)
+builder = VADChunkBuilder(config)
+
+chunks = builder.build(audio)</code></pre>
+<p><strong>Streaming:</strong></p>
+<pre><code class="language-python">from cohere_asr.chunk_builder import StreamingVADChunkBuilder
+
+builder = StreamingVADChunkBuilder()
+
+# Simulate realtime audio chunks
+while True:
+    audio_chunk = receive_audio()  # Your audio source
+    if audio_chunk is None:
+        break
+    
+    builder.add_audio(audio_chunk)
+    
+    for chunk in builder.get_ready_chunks():
+        transcribe(chunk)</code></pre>
+<hr>
+<h2 id="deduplicationengine">DeduplicationEngine</h2>
+<h3 id="interface">Interface</h3>
+<pre><code class="language-python">from typing import List, Tuple
+from dataclasses import dataclass
+
+@dataclass
+class DeduplicationResult:
+    &quot;&quot;&quot;Result of deduplication&quot;&quot;&quot;
+    original_count: int
+    deduplicated_count: int
+    removed_count: int
+
+class DeduplicationEngine:
+    &quot;&quot;&quot;Engine for removing duplicate text between chunks.&quot;&quot;&quot;
+    
+    def __init__(self, min_ngram: int = 5, max_ngram: int = 15):
+        self.min_ngram = min_ngram
+        self.max_ngram = max_ngram
+    
+    def deduplicate_batch(
+        self, 
+        segments: List
+    ) -&gt; Tuple[List, DeduplicationResult]:
+        &quot;&quot;&quot;Deduplicate all segments at once.&quot;&quot;&quot;
+        pass
+    
+    def deduplicate_boundary(
+        self, 
+        prev_seg, 
+        curr_seg
+    ) -&gt; Tuple:
+        &quot;&quot;&quot;Deduplicate between two segments.&quot;&quot;&quot;
+        pass
+    
+    def find_overlap_ngram(
+        self, 
+        text1: str, 
+        text2: str
+    ) -&gt; int:
+        &quot;&quot;&quot;Find overlapping n-gram position.&quot;&quot;&quot;
+        pass</code></pre>
+<h3 id="streamingdeduplicator">StreamingDeduplicator</h3>
+<pre><code class="language-python">class StreamingDeduplicator:
+    &quot;&quot;&quot;Stateful deduplicator for realtime.&quot;&quot;&quot;
+    
+    def __init__(self, min_ngram: int = 5, max_ngram: int = 15):
+        self.engine = DeduplicationEngine(min_ngram, max_ngram)
+        self.last_segment = None
+    
+    def process_segment(self, segment) -&gt; Optional:
+        &quot;&quot;&quot;Process incoming segment.&quot;&quot;&quot;
+        if self.last_segment is None:
+            self.last_segment = segment
+            return segment
+        
+        # Deduplicate against last
+        _, adjusted = self.engine.deduplicate_boundary(
+            self.last_segment, 
+            segment
+        )
+        
+        if adjusted and adjusted.text.strip():
+            self.last_segment = adjusted
+            return adjusted
+        
+        return None
+    
+    def reset(self):
+        &quot;&quot;&quot;Reset state.&quot;&quot;&quot;
+        self.last_segment = None
+    
+    def get_stats(self) -&gt; dict:
+        &quot;&quot;&quot;Get deduplication stats.&quot;&quot;&quot;
+        pass</code></pre>
+<h3 id="usage-examples">Usage Examples</h3>
+<p><strong>Batch deduplication:</strong></p>
+<pre><code class="language-python">from cohere_asr.deduplication import DeduplicationEngine
+
+@dataclass
+class Segment:
+    text: str
+    start: float
+    end: float
+
+engine = DeduplicationEngine(min_ngram=5, max_ngram=15)
+
+segments = [
+    Segment(&quot;Hello world this is a test&quot;, 0.0, 5.0),
+    Segment(&quot;Hello world this is a test message&quot;, 5.0, 10.0),
+    Segment(&quot;Completely different&quot;, 10.0, 15.0),
+]
+
+deduped, result = engine.deduplicate_batch(segments)
+
+print(f&quot;Original: {result.original_count}&quot;)
+print(f&quot;Deduplicated: {result.deduplicated_count}&quot;)
+print(f&quot;Removed: {result.removed_count}&quot;)
+
+for seg in deduped:
+    print(f&quot;[{seg.start:.1f}-{seg.end:.1f}] {seg.text}&quot;)</code></pre>
+<p><strong>Streaming:</strong></p>
+<pre><code class="language-python">from cohere_asr.deduplication import StreamingDeduplicator
+
+dedup = StreamingDeduplicator()
+
+for segment in get_realtime_segments():
+    result = dedup.process_segment(segment)
+    
+    if result:
+        send_to_client(result)
+
+stats = dedup.get_stats()
+print(f&quot;Processed: {stats['total_processed']}&quot;)
+print(f&quot;Deduplicated: {stats['total_deduplicated']}&quot;)</code></pre>
+<p><strong>Boundary deduplication:</strong></p>
+<pre><code class="language-python">from cohere_asr.deduplication import DeduplicationEngine
+
+engine = DeduplicationEngine()
+
+prev = Segment(&quot;Hello world this is&quot;, 0.0, 5.0)
+curr = Segment(&quot;Hello world this is a test&quot;, 5.0, 10.0)
+
+adjusted_prev, adjusted_curr = engine.deduplicate_boundary(prev, curr)
+
+print(f&quot;Previous: {adjusted_prev.text}&quot;)
+print(f&quot;Current: {adjusted_curr.text}&quot;)</code></pre>
+<hr>
+<h2 id="constants">Constants</h2>
+<pre><code class="language-python"># SAMPLING_RATE
+SAMPLING_RATE = 16000
+
+# ChunkConfig defaults
+DEFAULT_CHUNK_SIZE = 25.0      # seconds
+DEFAULT_OVERLAP = 1.0          # seconds
+DEFAULT_SILENCE_THRESHOLD = 0.8 # seconds
+DEFAULT_MIN_CHUNK = 2.0         # seconds
+DEFAULT_MAX_CHUNK = 30.0         # seconds
+
+# Deduplication defaults  
+DEFAULT_MIN_NGRAM = 5
+DEFAULT_MAX_NGRAM = 15
+
+# Token estimation
+TOKENS_PER_SECOND = 20
+MIN_TOKENS = 200
+MAX_TOKENS = 256</code></pre>
+<hr>
+<h2 id="go-backend-api-v3">Go Backend API (v3)</h2>
+<p>Tech stack: Go (Fiber v2) + SQLite (GORM) + JWT auth. Routes are grouped under <code>/api</code>.
+Public routes (login) need no token. Protected routes require <code>Authorization: Bearer &lt;token&gt;</code>.
+Admin routes additionally require the <code>admin</code> role.</p>
+<h3 id="authentication">Authentication</h3>
+<ul>
+<li><code>POST /api/login</code>: Authenticate, receive JWT token. Public.</li>
+<li><code>PUT /api/me/password</code>: Change own password (verify old, hash new). Protected.</li>
+</ul>
+<h3 id="user-management-admin">User Management (Admin)</h3>
+<ul>
+<li><code>POST /api/register</code>: Create new user (Admin).</li>
+<li><code>GET /api/users</code>: List all users (Admin).</li>
+<li><code>GET /api/users/:id</code>: Get user details (Admin).</li>
+<li><code>PUT /api/users/:id</code>: Update user (Admin).</li>
+<li><code>DELETE /api/users/:id</code>: Delete user (Admin).</li>
+<li><code>GET /api/users/management</code>: User management page (Admin, HTMX).</li>
+<li><code>GET /api/users/table</code>: Users table HTML rows (Admin, HTMX).</li>
+<li><code>GET /api/users/new</code>: New user form (Admin, HTMX).</li>
+<li><code>GET /api/users/:id/edit</code>: Edit user form (Admin, HTMX).</li>
+</ul>
+<h3 id="organization-api">Organization Management (Admin)</h3>
+<ul>
+<li><code>GET /api/orgs</code>: List orgs (Admin).</li>
+<li><code>POST /api/orgs</code>: Create org (Admin).</li>
+<li><code>GET /api/orgs/:id</code>: Get org details (Admin).</li>
+<li><code>PUT /api/orgs/:id</code>: Update org (Admin).</li>
+<li><code>DELETE /api/orgs/:id</code>: Delete org (Admin).</li>
+<li><code>GET /api/orgs/management</code>: Org management page (Admin, HTMX).</li>
+<li><code>GET /api/orgs/table</code>: Orgs table HTML rows (Admin, HTMX).</li>
+<li><code>GET /api/orgs/new</code>: New org form (Admin, HTMX).</li>
+<li><code>GET /api/orgs/:id/edit</code>: Edit org form (Admin, HTMX).</li>
+</ul>
+<h3 id="asr-config-api">ASR Config API</h3>
+<p>Stores personalized ASR settings (VAD threshold, dedup, diarization, language, chunk size, etc.).</p>
+<ul>
+<li><code>GET /api/user-configs</code>: List configs (Protected).</li>
+<li><code>POST /api/user-configs</code>: Create config (Protected).</li>
+<li><code>GET /api/user-configs/:id</code>: Get config (Protected).</li>
+<li><code>PUT /api/user-configs/:id</code>: Update config (Protected).</li>
+<li><code>DELETE /api/user-configs/:id</code>: Delete config (Protected).</li>
+<li><code>GET /api/user-configs/default</code>: Get default config (Protected).</li>
+<li><code>POST /api/user-configs/:id/default</code>: Set default config (Protected).</li>
+<li><code>/api/asr-configs/*</code> aliases to same handlers for HTMX UI.</li>
+</ul>
+<h3 id="ai-provider-api">AI Provider API</h3>
+<p>Manages OpenAI-compatible providers for summary and action-items (URL, API key, model, default flag).</p>
+<ul>
+<li><code>GET /api/ai-providers/page</code>: Settings page (HTMX).</li>
+<li><code>GET /api/ai-providers/new</code>: New provider form (HTMX).</li>
+<li><code>GET /api/ai-providers/:id/edit</code>: Edit provider form (HTMX).</li>
+<li><code>POST /api/ai-providers/test</code>: Test connection with form data.</li>
+<li><code>POST /api/ai-providers/:id/test</code>: Test saved provider.</li>
+<li><code>POST /api/ai-providers</code>: Create provider.</li>
+<li><code>PUT /api/ai-providers/:id</code>: Update provider.</li>
+<li><code>DELETE /api/ai-providers/:id</code>: Delete provider.</li>
+<li><code>POST /api/ai-providers/:id/default</code>: Set as default.</li>
+</ul>
+<h3 id="meeting-api">Meeting API</h3>
+<ul>
+<li><code>GET /api/meetings</code>: List meetings with pagination (Protected).</li>
+<li>Query: <code>page</code> (default 1), <code>limit</code> (default 10), <code>search</code> (optional).</li>
+<li><code>GET /api/meetings/dashboard</code>: Dashboard page (HTMX).</li>
+<li><code>GET /api/meetings/new</code>: New meeting form (HTMX).</li>
+<li><code>GET /api/meetings/table</code>: Meeting table HTML rows (HTMX).</li>
+<li><code>GET /api/meetings/stats</code>: Meeting statistics.</li>
+<li><code>POST /api/meetings</code>: Create meeting.</li>
+<li><code>GET /api/meetings/:id</code>: Get meeting JSON.</li>
+<li><code>GET /api/meetings/:id/edit</code>: Edit meeting form (HTMX).</li>
+<li><code>GET /api/meetings/:id/detail</code>: Meeting detail page (HTMX).</li>
+<li><code>GET /api/meetings/:id/export</code>: Export as .docx.</li>
+<li><code>PUT /api/meetings/:id</code>: Update meeting.</li>
+<li><code>DELETE /api/meetings/:id</code>: Delete meeting.</li>
+<li><code>POST /api/meetings/transcribe</code>: Sync transcription.</li>
+<li><code>POST /api/meetings/transcribe-async</code>: Async transcription (returns task_id).</li>
+<li><code>GET /api/meetings/:id/status</code>: Poll async transcription status.</li>
+<li><code>GET /api/transcription/:id</code>: Get transcription data.</li>
+<li><code>POST /api/transcripts/:id/document</code>: Save rich-text transcript document.</li>
+<li><code>GET /api/meetings/:id/summary</code>: Get AI summary.</li>
+<li><code>POST /api/meetings/:id/summary</code>: Generate &amp; save AI summary.</li>
+<li><code>PUT /api/meetings/:id/summary</code>: Update AI summary.</li>
+<li><code>GET /api/meetings/:id/action-items</code>: Get action items.</li>
+<li><code>GET /api/meetings/:id/speakers</code>: Get speaker list.</li>
+<li><code>PUT /api/meetings/:id/speakers</code>: Update speaker labels.</li>
+<li><code>POST /api/meetings/:id/speakers/enroll</code>: Enroll speaker embedding.</li>
+</ul>
+<h3 id="correction-dataset-api">Correction &amp; Dataset API</h3>
+<ul>
+<li><code>POST /api/correction</code>: Submit full-transcript correction (scoped).</li>
+<li><code>POST /api/correction/segment</code>: Submit segment correction (with WER/CER, timestamps).</li>
+<li><code>GET /api/corrections/dataset/export</code>: Download ZIP correction dataset.</li>
+<li><code>POST /api/corrections/ground-truth</code>: Upload ground-truth transcript JSON.</li>
+<li><code>GET /api/corrections/ground-truth/stats</code>: Ground-truth statistics.</li>
+</ul>
+<h3 id="benchmark-api">Benchmark API</h3>
+<ul>
+<li><code>GET /api/benchmark/history</code>: Past benchmark runs.</li>
+<li><code>POST /api/benchmark/batch</code>: Run batch benchmark.</li>
+<li><code>GET /api/benchmark/template</code>: Download ground-truth CSV template.</li>
+<li><code>GET /api/benchmark/report</code>: Export benchmark report.</li>
+</ul>
+<h3 id="speaker-memory-api">Speaker Memory API</h3>
+<ul>
+<li><code>POST /api/speakers/:id/enroll</code>: Enroll speaker embedding (Protected).</li>
+<li><code>POST /api/speakers/search</code>: Search speakers by embedding (org-scoped).</li>
+<li><code>DELETE /api/speakers/:id/memory</code>: Remove speaker from memory.</li>
+</ul>
+<h3 id="system-stats-api">System &amp; Stats API</h3>
+<ul>
+<li><code>GET /api/stats/dashboard</code>: Aggregate dashboard stats (Protected).</li>
+<li><code>GET /api/system/console</code>: System console page (HTMX).</li>
+<li><code>GET /api/system/stt/health</code>: Proxy to Python ASR /health.</li>
+<li><code>GET /api/system/stt/metrics</code>: Proxy to Python ASR /metrics.</li>
+<li><code>GET /api/system/settings</code>: General settings page (HTMX).</li>
+</ul>
+<h3 id="file-api">File API</h3>
+<ul>
+<li><code>POST /api/files/upload</code>: Upload file (rate-limited, extension whitelist, body limit).</li>
+<li><code>GET /api/files/:id</code>: Download file.</li>
+<li><code>GET /api/files/:id/stream</code>: Stream file (e.g. audio player).</li>
+</ul>
+<h3 id="translate-api">Translate API</h3>
+<ul>
+<li><code>GET /api/utilities/translate</code>: Translate page (HTML fragment). Query: <code>mode</code> (online/offline, default <strong>offline</strong>), <code>type</code> (text/image). Engine selection is a compact select, not radio cards.</li>
+<li><code>POST /api/utilities/translate</code>: Translate text or image(s) (multipart/form-data). Fields: <code>mode</code> (online/offline), <code>source_lang</code> (lo/km/zh/auto), <code>text</code> or <code>image</code>. <code>image</code> accepts <strong>multiple files</strong> (batch OCR translation — each image yields its own result card, concatenated in response). Online mode = AI provider OCR/translation; offline mode = Tesseract OCR + NLLB-200. Successful requests are persisted to history.</li>
+<li><code>GET /api/utilities/translate/history</code>: Recent translation history (HTML fragment, latest 10 per user).</li>
+<li><code>GET /api/utilities/translate/history/:id</code>: Load a saved translation by ID and render it into the result area (HTML fragment) — no re-translation required. Label derivation: text → "Văn bản gốc"; image → "Văn bản nhận diện (OCR)".</li>
+<li><code>DELETE /api/utilities/translate/history</code>: Clear all history for the current user.</li>
+</ul>
+<p><strong>Result layout</strong>: the translate page renders as a DeepL-style two-column split — input (language bar, mode tabs, form) on the left, result + history on the right; below 1024px it stacks vertically. The result card is layout-aware: <strong>text mode renders a single full-width translation panel</strong> (input is already the original, no duplication); <strong>image mode renders a two-column panel</strong> (recognized text vs Vietnamese translation) stacking below 768px. Source images are not persisted or re-displayed (only the recognized OCR text is kept). Result text uses a 1rem monospace font. Text mode supports auto-translate (800ms debounce on input) and Ctrl+Enter; downloads include the original text when present.</p>
+<p><strong>History model</strong> (<code>translations</code> table, SQLite via GORM AutoMigrate): <code>id</code>, <code>user_id</code> (indexed), <code>source_lang</code>, <code>mode</code> (online/offline), <code>input_type</code> (text/image), <code>source_text</code>, <code>result_text</code>, <code>created_at</code>.</p>
+<p><strong>History rules</strong>: image translations persist the OCR text (offline / online-with-vision) as <code>source_text</code>; dedup — same user + source_text + mode + input_type within 10 minutes updates <code>result_text</code>/<code>created_at</code> instead of inserting; capped at 50 records per user (oldest evicted). Online OCR returns <code>{"source_text","translation"}</code> JSON from the vision model so the original language text is shown; if the model returns plain text (older providers), the whole response is treated as the translation.</p>
+<h3 id="websocket-transcription">WebSocket Transcription</h3>
+<ul>
+<li><code>GET /api/ws/transcribe</code>: WebSocket endpoint for real-time audio streaming.</li>
+<li><strong>Auth</strong>: JWT passed as <code>?token=...</code> query param (proxied to Python ASR for validation).</li>
+<li><strong>Protocol</strong>: Binary frames (PCM int16 audio prefixed by 4-byte JSON metadata length + JSON metadata) + JSON text segments back.</li>
+<li><strong>Logic</strong>: Proxies audio to Python ASR /asr and streams back JSON segments.</li>
+</ul>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research: OpenASR Custom Vocabulary - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Research</span><span>Updated 2026-06-11</span></div>
+        <div class="doc-status-not-implemented"><strong>❌ NOT IMPLEMENTED</strong> — sherpa-onnx hotwords chưa wire.</div>
+
+<h1 id="title">OpenASR với Custom Vocabulary — sherpa-onnx Hotwords</h1>
+
+<p><strong>Kết luận chính</strong>: Gipformer-65M-RNNT (sherpa-onnx) có sẵn hotwords/contextual biasing. Giải pháp tốt nhất là dùng luôn edge model + custom vocab mà không cần thêm service nào.</p>
+
+<hr>
+
+<h2 id="sherpa-hotwords">1. sherpa-onnx Hotwords — Giải Pháp Có Sẵn</h2>
+
+<p>sherpa-onnx hỗ trợ hotwords cho transducer models (cả Zipformer, Gipformer) qua decoding method <code>modified_beam_search</code>.</p>
+
+<h3>Cách dùng</h3>
+<pre><code># hotwords.txt — mỗi dòng 1 từ/cụm từ, có thể gán boosting score
+Nguyễn Văn A :3.0
+Công ty Cổ phần ABC :2.5
+Dự án Enote :2.0
+Hồ Chí Minh :2.0
+</code></pre>
+
+<pre><code class="language-python">import sherpa_onnx
+
+recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
+    tokens="tokens.txt",
+    encoder="gipformer-65M/encoder.int8.onnx",
+    decoder="gipformer-65M/decoder.onnx",
+    joiner="gipformer-65M/joiner.int8.onnx",
+    num_threads=4,
+    decoding_method="modified_beam_search",
+    hotwords_file="hotwords.txt",
+    hotwords_score=2.0,  # global score cho hotwords không có score riêng
+    # modeling_unit="bpe",  # hoặc "cjkchar+bpe" tùy model
+    # bpe_vocab="bpe.vocab",  # cần cho BPE models
+)
+
+stream = recognizer.create_stream()
+stream.accept_waveform(16000, audio)
+recognizer.decode_stream(stream)
+print(stream.result.text)
+</code></pre>
+
+<h3>Hỗ trợ cả streaming</h3>
+<p>Hotwords hoạt động với cả model offline và online (streaming). API sherpa-onnx cũng support qua <code>sherpa-onnx-microphone</code>, <code>sherpa-onnx-online-websocket-server</code>.</p>
+
+<h3>Params</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Mô tả</th></tr></thead>
+<tbody>
+<tr><td><code>hotwords-file</code></td><td>File path, mỗi dòng 1 hotword, có thể kèm score riêng (vd: <code>từ :3.0</code>)</td></tr>
+<tr><td><code>hotwords-score</code></td><td>Global boosting score cho hotwords không có score riêng (default: 1.5)</td></tr>
+<tr><td><code>modeling-unit</code></td><td><code>bpe</code>, <code>cjkchar</code>, hoặc <code>cjkchar+bpe</code></td></tr>
+<tr><td><code>bpe-vocab</code></td><td>BPE vocabulary file (cần cho BPE models)</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="openasr-models">2. OpenASR Models hỗ trợ Custom Vocab</h2>
+
+<table>
+<thead><tr><th>Model</th><th>Params</th><th>Custom Vocab</th><th>Streaming</th><th>VN WER (VIVOS)</th><th>Runtime</th></tr></thead>
+<tbody>
+<tr><td><strong>Gipformer-65M-RNNT</strong></td><td>65M</td><td>✅ sherpa-onnx hotwords</td><td>✅</td><td><strong>4.12%</strong></td><td>sherpa-onnx (C++, ONNX int8)</td></tr>
+<tr><td><strong>Zipformer-30M</strong> (VLSP #1)</td><td>30M</td><td>✅ sherpa-onnx hotwords</td><td>✅</td><td>4.60%</td><td>sherpa-onnx</td></tr>
+<tr><td><strong>Zipformer-291M (telephony)</strong></td><td>291M</td><td>✅ sherpa-onnx hotwords + RNNLM shallow fusion</td><td>✅</td><td>Chưa public (telephony optimized)</td><td>sherpa-onnx</td></tr>
+<tr><td><strong>ChunkFormer-RNNT-113M</strong></td><td>113M</td><td>⚠️ Chưa rõ (PyTorch native, không qua sherpa)</td><td>✅</td><td><strong>2.49%</strong></td><td>PyTorch</td></tr>
+<tr><td><strong>VietASR-Zipformer-68M</strong></td><td>68M</td><td>✅ sherpa-onnx hotwords</td><td>✅</td><td>6.92%</td><td>sherpa-onnx / PyTorch</td></tr>
+<tr><td><strong>PhoWhisper-large</strong></td><td>1.55B</td><td>⚠️ initial_prompt + hotwords PR</td><td>❌</td><td>4.67%</td><td>CTranslate2 / faster-whisper</td></tr>
+</tbody>
+</table>
+
+<h3>Khuyến Nghị: Gipformer-65M-RNNT</h3>
+<p>Vì đã chọn cho edge deployment, nay thêm hotwords = custom vocabulary luôn:</p>
+<ul>
+  <li><strong>#1 9/12 benchmarks</strong> VI, đặc biệt mạnh call center domain</li>
+  <li><strong>sherpa-onnx hotwords</strong> built-in cho transducer models — không cần thêm thư viện</li>
+  <li><strong>ONNX int8</strong> ~70MB, chạy CPU, cross-platform</li>
+  <li><strong>Streaming</strong> native với chunk-based decoding</li>
+</ul>
+
+<hr>
+
+<h2 id="whisper">3. Whisper Hotwords (Nếu Giữ PhoWhisper)</h2>
+<p>Có 2 hướng biasing cho Whisper models:</p>
+
+<h3>faster-whisper hotwords</h3>
+<pre><code class="language-python">from faster_whisper import WhisperModel
+model = WhisperModel("large-v3", device="cuda")
+segments, _ = model.transcribe(
+    "audio.wav",
+    hotwords="Nguyễn Văn A, Công ty ABC, Dự án Enote",
+    beam_size=5,
+)
+</code></pre>
+<p>Giới hạn: ~227 tokens đầu tiên. Hoạt động bằng cách inject hotwords vào decoding window.</p>
+
+<h3>Whisper BiDec (Mozilla.ai) — N-gram biasing</h3>
+<pre><code class="language-bash">python -m whisper_bidec \
+    --audio meeting.wav \
+    --text sentences.txt \  # câu mẫu chứa từ cần bias
+    --bias-towards-lm 0.5 \
+    --model large-v3
+</code></pre>
+<p>Dùng KenLM n-gram model để bias beam search. Mạnh hơn hotwords đơn giản, nhưng cần file text mẫu.</p>
+
+<hr>
+
+<h2 id="pipeline">4. Pipeline Đề Xuất — Gipformer + Hotwords</h2>
+
+<pre><code>Audio stream (16kHz)
+  │
+  ▼
+┌────────────────────────┐
+│ 1. Audio Preprocessing  │  HPF → NS → AGC (pywebrtc-audio)
+│    (~0.2ms/chunk)       │
+└────────────────────────┘
+  │
+  ▼
+┌────────────────────────┐
+│ 2. Silero VAD           │  Phát hiện speech segments
+│    (~2ms)               │
+└────────────────────────┘
+  │
+  ▼
+┌────────────────────────┐
+│ 3. Gipformer + Hotwords │  sherpa-onnx với hotwords file
+│    (edge, CPU)          │  decoding_method=modified_beam_search
+└────────────────────────┘
+  │
+  ▼
+┌────────────────────────┐
+│ 4. Post-processing      │  vietnormalizer + NER + fuzzy match
+│    (&lt;50ms interim)      │  LLM correction (final)
+└────────────────────────┘
+  │
+  ▼
+Final transcript
+</code></pre>
+
+<h3>Custom Dictionary Flow</h3>
+<pre><code>User tạo meeting
+  │
+  ├── Lấy agenda → extract entities → tạo hotwords file
+  ├── Lấy user profile → thêm tên người tham gia
+  └── Lấy org chart → thêm tên công ty, phòng ban
+        │
+        ▼
+Hotwords file (per-meeting)
+  │
+  ▼
+sherpa-onnx inference
+  │
+  ▼
+Post-hoc correction (LLM) → lưu corrections → enrich dictionary
+</code></pre>
+
+<hr>
+
+<h2 id="comparison">5. So Sánh: Gipformer+Hotwords vs Cohere</h2>
+
+<table>
+<thead><tr><th>Tiêu chí</th><th>Gipformer + hotwords</th><th>Cohere Transcribe</th></tr></thead>
+<tbody>
+<tr><td><strong>Custom vocab</strong></td><td>✅ Có (hotwords file)</td><td>❌ Không</td></tr>
+<tr><td><strong>Streaming</strong></td><td>✅ Native</td><td>❌ REST only</td></tr>
+<tr><td><strong>WER VIVOS</strong></td><td>4.12%</td><td>Chưa public (OpenASR #1)</td></tr>
+<tr><td><strong>Latency</strong></td><td>~200ms (CPU edge)</td><td>~1000ms (cloud)</td></tr>
+<tr><td><strong>Giá</strong></td><td>Free (self-host)</td><td>5 req/min trial</td></tr>
+<tr><td><strong>Privacy</strong></td><td>✅ Local, on-device</td><td>❌ Qua cloud API</td></tr>
+<tr><td><strong>Offline</strong></td><td>✅ Có</td><td>❌ Cần internet</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2 id="robustness">6. Đánh Giá Độ Robust — sherpa-onnx + Gipformer</h2>
+
+<p><strong>Kết luận: Robust cao — ready cho production PoC.</strong> Đây là hướng research có độ robust cao nhất trong tất cả các hướng đang xét.</p>
+
+<h3>sherpa-onnx Engine</h3>
+<table>
+<thead><tr><th>Metric</th><th>Giá trị</th><th>Nguồn</th></tr></thead>
+<tbody>
+<tr><td><strong>GitHub Stars</strong></td><td>12,356</td><td>k2-fsa/sherpa-onnx</td></tr>
+<tr><td><strong>Releases</strong></td><td>179 (v1.13.2, May 2026)</td><td>GitHub Releases</td></tr>
+<tr><td><strong>Contributors</strong></td><td>210</td><td>GitHub insights</td></tr>
+<tr><td><strong>PyPI Downloads</strong></td><td>262K+ lifetime</td><td>PyPI Stats</td></tr>
+<tr><td><strong>CI/CD Tests</strong></td><td>170+ test scripts, 40+ workflows</td><td>DeepWiki CI/CD docs</td></tr>
+<tr><td><strong>Languages</strong></td><td>12+ language bindings (Python, Go, C++, Java, JS, Rust...)</td><td>GitHub README</td></tr>
+<tr><td><strong>Production Docs</strong></td><td>AMD production guide (Jan 2026), deployment checklist, WebSocket server pattern</td><td>AMD.com, DeepWiki</td></tr>
+<tr><td><strong>License</strong></td><td>Apache 2.0</td><td>GitHub</td></tr>
+</tbody>
+</table>
+
+<h3>Gipformer-65M-RNNT</h3>
+<table>
+<thead><tr><th>Metric</th><th>Giá trị</th></tr></thead>
+<tbody>
+<tr><td><strong>License</strong></td><td>MIT</td></tr>
+<tr><td><strong>Dependencies</strong></td><td><code>sherpa-onnx &gt;= 1.10.0</code> + numpy + soundfile — cực nhẹ</td></tr>
+<tr><td><strong>ONNX int8 size</strong></td><td>~70MB (encoder int8 + decoder + joiner)</td></tr>
+<tr><td><strong>Performance</strong></td><td>3-4x realtime on CPU (Cohere Transcribe benchmark tương tự)</td></tr>
+<tr><td><strong>Accuracy</strong></td><td>#1 trên 9/12 Vietnamese benchmarks, 4.12% VIVOS WER</td></tr>
+<tr><td><strong>Serving script</strong></td><td>Có sẵn <code>scripts/serve.py</code> với VAD chunking + batch processing</td></tr>
+<tr><td><strong>Hotwords</strong></td><td>✅ Qua <code>modified_beam_search</code> + <code>hotwords-file</code></td></tr>
+</tbody>
+</table>
+
+<h3>Cohere Transcribe cũng được sherpa-onnx support</h3>
+<p>Issue #3442 (Mar 30, 2026) yêu cầu support Cohere Transcribe 03-2026 → merged trong 3 ngày.
+PR #3453 upload models, PR #3456 thêm C++ runtime + Python API.
+Maintainer csukuangfj phản hồi rất nhanh, chứng tỏ dự án được maintain tích cực.</p>
+
+<h3>Rủi Ro &amp; Mitigation</h3>
+<table>
+<thead><tr><th>Rủi ro</th><th>Mức</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Windows MT/MD runtime conflict (sherpa-onnx static CRT vs app dynamic CRT)</td><td>Medium</td><td>Dùng Docker (Linux container) hoặc pre-built binary; hoặc build lại sherpa-onnx ở MD mode theo hướng dẫn của AMD</td></tr>
+<tr><td>Gipformer HF downloads chỉ ~62/tháng</td><td>Thấp</td><td>Model quality đã được benchmark độc lập (9/12 #1), không phải popularity contest; code Apache/MIT, đầy đủ inference script</td></tr>
+<tr><td>Go bindings chỉ 1.7% codebase</td><td>Thấp</td><td>Dùng Python API (existing ASR server) — không cần Go native; Go có thể proxy HTTP tới Gipformer server</td></tr>
+<tr><td>568 open issues trên sherpa-onnx</td><td>Thấp</td><td>Dự án rất active với 210 contributors; open issues bao gồm feature requests và các nền tảng nhỏ; core ASR path rất ổn định</td></tr>
+</tbody>
+</table>
+
+<h3>Integration Path</h3>
+<pre><code>Gipformer scripts/serve.py (port 8911)
+  └── HTTP POST /transcribe (VAD chunking + batching via sherpa-onnx)
+        └── Go backend proxy thêm route /api/system/stt/gipformer/*
+              └── Dual-model UI: Cohere vs Gipformer comparison
+</code></pre>
+<p>Chi phí implement ước tính: <strong>2-3 ngày</strong> (cài đặt model + serve.py + Go proxy route + UI toggle).</p>
+
+<hr>
+
+<h2 id="ref">7. Tham Khảo</h2>
+<ul>
+  <li><a href="https://k2-fsa.github.io/sherpa/onnx/hotwords/index.html">sherpa-onnx Hotwords Documentation</a></li>
+  <li><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx (GitHub)</a></li>
+  <li><a href="https://huggingface.co/g-group-ai-lab/gipformer-65M-rnnt">Gipformer-65M-RNNT (HuggingFace)</a></li>
+  <li><a href="https://github.com/ggroup-ai-lab/gipformer">Gipformer source (GitHub)</a></li>
+  <li><a href="https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h">Zipformer-30M VLSP 2025 winner</a></li>
+  <li><a href="https://github.com/SYSTRAN/faster-whisper/pull/731">faster-whisper hotwords PR</a></li>
+  <li><a href="https://github.com/OHF-Voice/whisper-bidec">Whisper BiDec (Mozilla.ai)</a></li>
+  <li><a href="https://github.com/openai/whisper/pull/2070">Whisper original hotwords PR</a></li>
+</ul>
+
+        <div class="doc-footer">Nguồn: deep research via WebSearch, 2026-06-11.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

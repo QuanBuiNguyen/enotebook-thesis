@@ -1,0 +1,116 @@
+{
+  "login": 200,
+  "api": {
+    "/health": {
+      "status": 200,
+      "result": "{\"message\":\"Go backend running\",\"status\":\"ok\"}"
+    },
+    "/api/meetings?limit=100": {
+      "status": 200,
+      "result": "[{\"ID\": 218, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"d2cc9082-2d56-4f78-a0d1-20695f98d59d\", \"UpdatedAt\": \"2026-09-23T01:08:13.81016407Z\"}, {\"ID\": 214, \"Status\": \"completed\", \"source\": \"meeting\", \"TaskID\": \"62a9d624-0fd0-48f5-8ecf-4019e3da92f4\", \"UpdatedAt\": \"2026-09-15T02:16:06.31479989Z\"}, {\"ID\": 213, \"Status\": \"completed\", \"source\": \"meeting\", \"TaskID\": \"df8c2113-e6f3-43c3-8cd6-7b3a1b513000\", \"UpdatedAt\": \"2026-09-14T16:28:23.780227054Z\"}, {\"ID\": 206, \"Status\": \"completed\", \"source\": \"meeting\", \"TaskID\": \"1a28032a-eff5-4058-aa9b-21781a2d1010\", \"UpdatedAt\": \"2026-09-14T15:13:05.883166041Z\"}, {\"ID\": 193, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"d9be2fd5-a18a-4dd2-923c-7605d8763371\", \"UpdatedAt\": \"2026-08-28T00:50:09.187402273Z\"}, {\"ID\": 179, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"e176901c-ef70-42bc-b5ec-d3961897748a\", \"UpdatedAt\": \"2026-08-25T09:16:36.505525663Z\"}, {\"ID\": 178, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"8cabcac4-7e25-4fe9-9409-e93ffbc5ecef\", \"UpdatedAt\": \"2026-08-25T09:11:27.193714645Z\"}, {\"ID\": 119, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"3bcb2b3c-995a-484a-a5aa-df3e2f12b159\", \"UpdatedAt\": \"2026-08-13T07:18:24.933578981Z\"}, {\"ID\": 76, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"17795239-7f90-4c89-bc26-bcd9f98d1e31\", \"UpdatedAt\": \"2026-08-04T03:28:58.611279036Z\"}, {\"ID\": 75, \"Status\": \"completed\", \"source\": \"file_upload\", \"TaskID\": \"87ca88fa-38df-4e07-a13e-f1f9463ae166\", \"UpdatedAt\": \"2026-08-02T20:37:44.01340126Z\"}]"
+    },
+    "/api/system/stt/health": {
+      "status": 200,
+      "result": "{\"model\":\"CohereLabs/cohere-transcribe-03-2026\",\"status\":\"ok\"}"
+    },
+    "/api/summary-templates": {
+      "status": 200,
+      "result": "response received"
+    },
+    "/api/meetings/207": {
+      "status": 0,
+      "result": "HTTP Error 404: Not Found"
+    },
+    "/api/meetings/205": {
+      "status": 0,
+      "result": "HTTP Error 404: Not Found"
+    }
+  },
+  "ui": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": "Không gian cuộc họp\n\nTừ cuộc trò chuyện đến biên bản và những việc cần làm.\n\nLàm mới\n\nTổng cuộc họp\n\n10\n\nTổng thời lượng\n\n38M\n\nDung lượng dữ liệu\n\n48.6MB\n\n Biểu đồ hoạt động\n Phân ",
+      "unlabeledInputs": 10,
+      "route": "/api/meetings/dashboard"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": "Không gian cuộc họp\n\nTừ cuộc trò chuyện đến biên bản và những việc cần làm.\n\nLàm mới\n\nTổng cuộc họp\n\n10\n\nTổng thời lượng\n\n38M\n\nDung lượng dữ liệu\n\n48.6MB\n\n Biểu đồ hoạt động\n Phân ",
+      "unlabeledInputs": 10,
+      "route": "/api/meetings/dashboard"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": "\t7Tệp\t23/09/2026 01:08\tHoàn thành\t\n\n\tgiao banHọp\t15/09/2026 02:08\tHoàn thành\t\n\n\tgiao banHọp\t14/09/2026 16:26\tHoàn thành\t\n\n\tgiao ban nga`yHọp\t14/09/2026 15:12\tHoàn thành\t\n\n\t4Tệp\t28/",
+      "unlabeledInputs": 10,
+      "route": "/api/meetings/table"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": "\t7Tệp\t23/09/2026 01:08\tHoàn thành\t\n\n\tgiao banHọp\t15/09/2026 02:08\tHoàn thành\t\n\n\tgiao banHọp\t14/09/2026 16:26\tHoàn thành\t\n\n\tgiao ban nga`yHọp\t14/09/2026 15:12\tHoàn thành\t\n\n\t4Tệp\t28/",
+      "unlabeledInputs": 10,
+      "route": "/api/meetings/table"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": " TẠO BIÊN BẢN MỚI\nTải tệp âm thanh\nGhi trực tiếp\nTiêu đề cuộc họp\nCấu hình nhận diện\nRealtime tách giọng · speaker\nRealtime\nMặc định - Xử lý tệp · speaker\n\nChọn tệp âm thanh hoặc k",
+      "unlabeledInputs": 7,
+      "route": "/api/meetings/new"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": " TẠO BIÊN BẢN MỚI\nTải tệp âm thanh\nGhi trực tiếp\nTiêu đề cuộc họp\nCấu hình nhận diện\nRealtime tách giọng · speaker\nRealtime\nMặc định - Xử lý tệp · speaker\n\nChọn tệp âm thanh hoặc k",
+      "unlabeledInputs": 7,
+      "route": "/api/meetings/new"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": "Thiết lập ASR\n\nCấu hình tham số nhận diện giọng nói\n\nTạo mới\n\tTên\tNgôn ngữ\tVAD\tDiarization\tDual\tStrategy\tHậu xử lý\tModel\tThao tác\n☆\t\n\nRealtime tách giọng\n\n\tvi\tON\tON\tOFF\tcohere\tON\tt",
+      "unlabeledInputs": 0,
+      "route": "/api/asr-configs/page"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": "Thiết lập ASR\n\nCấu hình tham số nhận diện giọng nói\n\nTạo mới\n\tTên\tNgôn ngữ\tVAD\tDiarization\tDual\tStrategy\tHậu xử lý\tModel\tThao tác\n☆\t\n\nRealtime tách giọng\n\n\tvi\tON\tON\tOFF\tcohere\tON\tt",
+      "unlabeledInputs": 0,
+      "route": "/api/asr-configs/page"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": "Cài đặt chung\n\nThông tin hệ thống và cấu hình chung\n\n Hồ sơ người dùng\n\nTên đăng nhập\n\nadmin\n\nVai trò\n\nadmin\n\nĐổi mật khẩu\n\nCập nhật mật khẩu\n CẤU HÌNH NHANH\n\nCấu hình ASR\n\nNhận dạ",
+      "unlabeledInputs": 2,
+      "route": "/api/system/settings"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": "Cài đặt chung\n\nThông tin hệ thống và cấu hình chung\n\n Hồ sơ người dùng\n\nTên đăng nhập\n\nadmin\n\nVai trò\n\nadmin\n\nĐổi mật khẩu\n\nCập nhật mật khẩu\n CẤU HÌNH NHANH\n\nCấu hình ASR\n\nNhận dạ",
+      "unlabeledInputs": 2,
+      "route": "/api/system/settings"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "text": "Dịch thuật\n\nDịch văn bản hoặc ảnh (OCR) từ Lào, Campuchia, Trung Quốc sang tiếng Việt\n\nLào\nCampuchia (Khmer)\nTrung Quốc\nTiếng Anh\nTự động phát hiện\nTiếng Việt\nTiếng Anh\n Văn bản\n Ả",
+      "unlabeledInputs": 1,
+      "route": "/api/utilities/translate"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "text": "Dịch thuật\n\nDịch văn bản hoặc ảnh (OCR) từ Lào, Campuchia, Trung Quốc sang tiếng Việt\n\nLào\nCampuchia (Khmer)\nTrung Quốc\nTiếng Anh\nTự động phát hiện\nTiếng Việt\nTiếng Anh\n Văn bản\n Ả",
+      "unlabeledInputs": 1,
+      "route": "/api/utilities/translate"
+    }
+  ],
+  "errors": []
+}

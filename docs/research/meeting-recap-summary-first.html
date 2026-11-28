@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting Recap &amp; Summary-First UX - E-Notebook Docs</title>
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>E-Notebook Docs</strong>
+        <span>Design, context, tracking</span>
+      </div>
+      <input id="doc-search" class="search" type="search" placeholder="Search docs...">
+      <nav><div class="nav-group">Read First</div>
+<a class="nav-link" href="../index.html">Documentation Home</a>
+<a class="nav-link" href="../context.html">Project Context</a>
+<a class="nav-link" href="../architecture.html">Architecture</a>
+<a class="nav-link" href="../tracking.html">Tracking</a>
+<div class="nav-group">Build And Operate</div>
+<a class="nav-link" href="../e2e-test-guide.html">E2E Test Guide</a>
+<a class="nav-link" href="../tech-stack-decision.html">Tech Stack Decision</a>
+<div class="nav-group">Reference</div>
+<a class="nav-link" href="../api-contracts.html">API Contracts</a>
+<a class="nav-link" href="../ui-design-system.html">UI Design System</a>
+<div class="nav-group">Research</div>
+<a class="nav-link" href="diarization-speaker-memory.html">Diarization &amp; Speaker Memory</a>
+<a class="nav-link" href="ui-ux-patterns.html">UI/UX Patterns</a>
+<a class="nav-link" href="active-learning-pipeline.html">Active Learning &amp; Data Pipeline</a>
+<a class="nav-link" href="asr-quality-dual-model.html">ASR Quality &amp; Dual-Model</a>
+<a class="nav-link" href="vietnamese-text-post-processing.html">Text Post-Processing</a>
+<a class="nav-link" href="deep-research-june-2026.html">Deep Research Brief</a>
+<a class="nav-link" href="asr-benchmarking.html">ASR Benchmarking</a>
+<a class="nav-link" href="audio-preprocessing-custom-vocab.html">Audio Preproc &amp; Custom Vocab</a>
+<a class="nav-link" href="asr-models-custom-vocab.html">ASR Custom Vocab Models</a>
+<a class="nav-link" href="openasr-custom-vocab.html">OpenASR Custom Vocab</a>
+<a class="nav-link" href="offline-mode-postproc.html">Offline Mode &amp; Post-Proc</a>
+<a class="nav-link" href="asr-landscape-2026.html">ASR Landscape 2026</a>
+<a class="nav-link" href="meeting-recap-summary-first.html">Meeting Recap &amp; Summary-First UX</a></nav>
+    </aside>
+    <main class="content-wrap">
+      <article class="content">
+        <div class="doc-meta"><span>Static HTML</span><span>Updated 2026-08-06</span></div>
+<h1 id="meeting-recap-summary-first-ux">📋 Meeting Recap &amp; Summary-First UX — Research for E-Notebook</h1>
+<p><strong>Trạng thái</strong>: 🕐 Tạm hoãn (ghi lại để triển khai sau) — session hiện tại tập trung vào UI/UX anti-AI-slop.</p>
+<h2 id="mot-van-de">1. Vấn đề</h2>
+<p>E-Notebook hiện đặt <strong>transcript (dòng text phiên âm thô) làm trung tâm</strong>: tab mặc định của meeting workspace là <code>Văn bản</code>, AI summary/action items nằm sau 1 cú click và render on-demand (<code>hx-trigger="click once"</code>). Người dùng quan sát thấy <strong>Microsoft Teams làm ngược lại</strong>: họ hướng sự chú ý về tóm tắt và biên bản thay vì dòng text.</p>
+<h2 id="bang-chung-microsoft">2. Bằng chứng — Microsoft Teams làm summary-first như thế nào</h2>
+<h3 id="recap-tab-la-dich-den">2.1 Recap tab là đích đến, transcript chỉ là tài sản phụ</h3>
+<blockquote>
+<p>&quot;Found on the new 'Recap' tab in Teams calendar and chat, users will see AI-powered insights like automatic generated meeting notes, recommended tasks, and personalized highlights to help users quickly find the most important information, even if you miss the meeting.&quot;</p>
+</blockquote>
+<p>— <a href="https://techcommunity.microsoft.com/blog/microsoftteamsblog/intelligent-meeting-recap-in-teams-premium-now-available/3832541">Microsoft Tech Community: Intelligent meeting recap in Teams Premium</a></p>
+<p>Sau cuộc họp, người dùng được đưa tới <strong>Recap</strong> (AI notes + tasks + markers), không phải transcript. Transcript chỉ nằm trong danh sách asset của recap: <em>&quot;recording, transcript, shared files, notes, agenda, and follow-up tasks in one place&quot;</em> (<a href="https://mstechtalk.com/microsoft-teams-meeting-notes-recap-and-copilot-explained">mstechtalk</a>).</p>
+<h3 id="ai-tu-chay-khi-hop-ket-thuc">2.2 AI tự chạy KHI cuộc họp kết thúc — không cần user click</h3>
+<blockquote>
+<p>&quot;This automation kicks in once a meeting wraps up, quietly turning audio, chat, and shared files into well-organized summaries and highlights.&quot;</p>
+</blockquote>
+<p>— <a href="https://www.m365.fm/blog/essential-meeting-recap-features-in-microsoft-teams/">m365.fm: Essential Meeting Recap Features</a></p>
+<p>Khác biệt lớn nhất với E-Notebook hiện tại: summary chỉ chạy khi user bấm tab. Teams tự xử lý và <strong>đưa kết quả tới workspace</strong>.</p>
+<h3 id="thu-tu-noi-dung-trong-recap">2.3 Thứ tự nội dung trong Recap (IA cố định)</h3>
+<ol>
+<li><strong>AI meeting notes</strong> — key points + takeaways (GPT).</li>
+<li><strong>AI recommended tasks</strong> — action items kèm owner/due date (<em>&quot;who's on the hook for what&quot;</em>).</li>
+<li><strong>Timeline markers</strong> — tên được nhắc, screen share, join/leave.</li>
+<li><strong>Speaker timeline</strong> — ai nói khi nào, click để jump.</li>
+<li><strong>Chapters + topics</strong> — chia cuộc họp thành section, jump theo chủ đề.</li>
+</ol>
+<p>Nguồn: <a href="https://learn.microsoft.com/en-us/microsoftteams/intelligent-recap-calls-meetings">Microsoft Learn: Intelligent recap for Teams calls, meetings, and events</a> · <a href="https://support.microsoft.com/en-us/teams/meetings/recap-in-microsoft-teams">Microsoft Support: Recap in Microsoft Teams</a></p>
+<h3 id="share-export-recap">2.4 Recap có thể share/export</h3>
+<p>&quot;Share to Outlook&quot; tự soạn email gồm summary + follow-up tasks — ánh xạ trực tiếp với tính năng <strong>Xuất Word biên bản</strong> đã có của E-Notebook.</p>
+<h3 id="microsoft-research-2025">2.5 Microsoft Research (2025)</h3>
+<p><a href="https://www.microsoft.com/en-us/research/publication/summaries-highlights-and-action-items-design-implementation-and-evaluation-of-an-llm-powered-meeting-recap-system/">Summaries, Highlights, and Action Items: Design, Implementation and Evaluation of an LLM-powered Meeting Recap System</a> — nghiên cứu chính thức kết luận 2 dạng recap đều có giá trị: <strong>highlights</strong> (điểm nổi bật) và <strong>structured hierarchical minutes view</strong> (biên bản phân cấp); khuyến nghị link recap tới <strong>organizational artifacts</strong> (tài liệu gốc) → chính là evidence link AI→timestamp.</p>
+<h2 id="anh-xa-vao-enotebook">3. Ánh xạ vào E-Notebook — IA đề xuất</h2>
+<table>
+<thead>
+<tr><th>Teams</th><th>E-Notebook hiện tại</th><th>Đề xuất</th></tr>
+</thead>
+<tbody>
+<tr><td>Recap tab = landing</td><td>Tab mặc định = Văn bản</td><td>Đổi default về &quot;Tóm tắt &amp; Biên bản&quot; khi đã có summary</td></tr>
+<tr><td>AI tự chạy khi họp kết thúc</td><td>Chạy khi user click tab</td><td>Auto-trigger summary khi hoàn tất (realtime stop + async task done)</td></tr>
+<tr><td>AI notes → tasks → markers</td><td>Summary/actions tách tab, không thấy cùng lúc</td><td>Tóm tắt là màn hình chính, transcript là pane bên dưới/đi kèm</td></tr>
+<tr><td>Speaker timeline + jump</td><td>Đã có trong detail sidebar</td><td>Giữ, đưa lên gần summary</td></tr>
+<tr><td>Share/export recap</td><td>Có &quot;Xuất Word&quot;</td><td>&quot;Xuất biên bản&quot; thành CTA chính trên màn hình tóm tắt</td></tr>
+<tr><td>Evidence link → artifact</td><td>Không có</td><td>P2: mỗi ý chính/decision link về timestamp</td></tr>
+</tbody>
+</table>
+<h2 id="quyet-dinh">4. Quyết định</h2>
+<p><strong>🕐 Tạm hoãn</strong> — user duyệt: &quot;tạm thời chưa đến mức đấy&quot;. Đây là thay đổi cấu trúc lớn nhất (đụng <code>GetMeetingDetail</code>, tab mặc định, trigger flow). Khi triển khai cần:</p>
+<ul>
+<li>Đổi default tab của meeting workspace.</li>
+<li>Auto-trigger summary khi meeting hoàn tất.</li>
+<li>Xem lại render path của <code>renderAISummary</code> + <code>renderActionItems</code>.</li>
+</ul>
+<p><strong>Liên quan</strong>: <code>docs/research/ui-ux-patterns.html</code> · <code>docs/ui-ux-upgrade-plan.md</code> (Phase 2: 3-column layout) · <code>backend/internal/handlers/meeting_handler.go</code> (GetMeetingDetail, GetSummary, renderAISummary).</p>
+        <div class="doc-footer">Markdown source is archived in <code>docs/.archive/source-md-2026-06-11</code>.</div>
+      </article>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>
