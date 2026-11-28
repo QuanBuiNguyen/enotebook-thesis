@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+  <!-- Chưa có nội dung ghi: trang giấy + sóng âm -->
+  <rect x="30" y="16" width="60" height="56" rx="4" stroke="#a67c00"/>
+  <path d="M38 64v-8" stroke="#d0201a"/>
+  <path d="M46 64v-16" stroke="#d0201a"/>
+  <path d="M54 64v-26" stroke="#d0201a"/>
+  <path d="M62 64v-12" stroke="#d0201a"/>
+  <path d="M70 64v-20" stroke="#d0201a"/>
+  <path d="M78 64v-6" stroke="#d0201a" stroke-opacity="0.55"/>
+  <circle cx="24" cy="26" r="2" fill="#d0201a" stroke="none"/>
+</svg>

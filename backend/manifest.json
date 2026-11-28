@@ -1,0 +1,14 @@
+{
+  "name": "Thu ky ao hoi nghi - Ghi bien ban hop truc tiep",
+  "short_name": "Ghi hop",
+  "description": "Ghi am, chuyen thanh van ban va tom tat cuoc hop truc tiep",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/vendor/img/logo-2.png", "sizes": "any", "type": "image/png" }
+  ]
+}

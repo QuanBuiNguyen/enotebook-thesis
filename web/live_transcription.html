@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cohere Transcribe - Streaming ASR</title>
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    sans-serif;
+                background: #1a1a2e;
+                color: #fff;
+                min-height: 100vh;
+                padding: 20px;
+            }
+            .container {
+                max-width: 900px;
+                margin: 0 auto;
+            }
+            h1 {
+                text-align: center;
+                margin-bottom: 20px;
+                color: #00d4ff;
+            }
+            .status {
+                text-align: center;
+                padding: 10px;
+                margin-bottom: 20px;
+                background: #16213e;
+                border-radius: 8px;
+            }
+            .status.connected {
+                color: #00ff88;
+            }
+            .status.disconnected {
+                color: #ff4444;
+            }
+            .status.connecting {
+                color: #ffaa00;
+            }
+
+            .controls {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+            }
+            button {
+                padding: 12px 24px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 16px;
+                font-weight: 600;
+            }
+            .btn-start {
+                background: #00d4ff;
+                color: #000;
+            }
+            .btn-stop {
+                background: #ff4444;
+                color: #fff;
+            }
+            .btn-file {
+                background: #ff6b6b;
+                color: #fff;
+            }
+            button:hover {
+                transform: scale(1.05);
+            }
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            /* Tabs */
+            .tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+            .tab {
+                flex: 1;
+                padding: 15px;
+                text-align: center;
+                background: #16213e;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+            .tab:hover {
+                background: #0f3460;
+            }
+            .tab.active {
+                background: #00d4ff;
+                color: #000;
+                font-weight: 600;
+            }
+
+            .tab-content {
+                display: none;
+            }
+            .tab-content.active {
+                display: block;
+            }
+
+            /* File Upload */
+            .upload-area {
+                border: 3px dashed #00d4ff;
+                border-radius: 12px;
+                padding: 40px;
+                text-align: center;
+                margin-bottom: 20px;
+                transition: all 0.3s;
+                cursor: pointer;
+            }
+            .upload-area:hover,
+            .upload-area.dragover {
+                background: #0f3460;
+                border-color: #00ff88;
+            }
+            .upload-area p {
+                margin: 10px 0;
+            }
+            .upload-area .icon {
+                font-size: 48px;
+            }
+            #file-input {
+                display: none;
+            }
+
+            .file-info {
+                background: #16213e;
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+            .progress-bar {
+                width: 100%;
+                height: 8px;
+                background: #0f3460;
+                border-radius: 4px;
+                overflow: hidden;
+                margin: 10px 0;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #00d4ff, #00ff88);
+                transition: width 0.3s;
+            }
+
+            .task-list {
+                background: #16213e;
+                border-radius: 8px;
+                padding: 15px;
+                max-height: 300px;
+                overflow-y: auto;
+                margin-bottom: 20px;
+            }
+            .task-item {
+                padding: 10px;
+                margin-bottom: 10px;
+                background: #0f3460;
+                border-radius: 6px;
+            }
+            .task-item:last-child {
+                margin-bottom: 0;
+            }
+            .task-status {
+                display: inline-block;
+                padding: 2px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .status-pending {
+                background: #ffaa00;
+                color: #000;
+            }
+            .status-processing {
+                background: #00d4ff;
+                color: #000;
+            }
+            .status-completed {
+                background: #00ff88;
+                color: #000;
+            }
+            .status-failed {
+                background: #ff4444;
+                color: #fff;
+            }
+
+            #transcript {
+                background: #16213e;
+                border-radius: 8px;
+                padding: 20px;
+                min-height: 300px;
+                max-height: 600px;
+                overflow-y: auto;
+                margin-bottom: 20px;
+            }
+            .line {
+                margin-bottom: 15px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid #333;
+            }
+            .speaker {
+                color: #00d4ff;
+                font-weight: bold;
+            }
+            .timestamp {
+                color: #666;
+                font-size: 12px;
+            }
+
+            .buffer {
+                background: #0f3460;
+                padding: 10px;
+                border-radius: 8px;
+                color: #aaa;
+            }
+            .speakers {
+                background: #1a1a2e;
+                padding: 10px;
+                border-radius: 8px;
+                margin-bottom: 10px;
+            }
+            .speaker-tag {
+                display: inline-block;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-right: 8px;
+                margin-bottom: 4px;
+                border: 1px solid #333;
+            }
+            .speaker-speaker_1,
+            .speaker-1 {
+                background: #ff6b6b;
+                color: #fff;
+            }
+            .speaker-speaker_2,
+            .speaker-2 {
+                background: #4ecdc4;
+                color: #000;
+            }
+            .speaker-speaker_3,
+            .speaker-3 {
+                background: #45b7d1;
+                color: #fff;
+            }
+            .speaker-speaker_4,
+            .speaker-4 {
+                background: #f9ca24;
+                color: #000;
+            }
+            .speaker-speaker_5,
+            .speaker-5 {
+                background: #a29bfe;
+                color: #fff;
+            }
+            .speaker-speaker_6,
+            .speaker-6 {
+                background: #fd79a8;
+                color: #fff;
+            }
+            .speaker-speaker_7,
+            .speaker-7 {
+                background: #00b894;
+                color: #fff;
+            }
+            .speaker-speaker_8,
+            .speaker-8 {
+                background: #fdcb6e;
+                color: #000;
+            }
+
+            #buffer-text {
+                color: #ffaa00;
+            }
+
+            .info {
+                text-align: center;
+                color: #666;
+                font-size: 14px;
+            }
+
+            .result-text {
+                background: #0f3460;
+                padding: 15px;
+                border-radius: 8px;
+                margin-top: 15px;
+                white-space: pre-wrap;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🎙️ Cohere Transcribe Streaming ASR</h1>
+
+            <div class="status disconnected" id="status">Disconnected</div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('microphone')">
+                    🎤 Microphone
+                </div>
+                <div class="tab" onclick="switchTab('file')">
+                    📁 File Upload
+                </div>
+            </div>
+
+            <!-- Microphone Tab -->
+            <div class="tab-content active" id="tab-microphone">
+                <div class="controls">
+                    <button
+                        class="btn-start"
+                        id="btn-start"
+                        onclick="startStreaming()"
+                    >
+                        Start Microphone
+                    </button>
+                    <button
+                        class="btn-stop"
+                        id="btn-stop"
+                        onclick="stopStreaming()"
+                        disabled
+                    >
+                        Stop
+                    </button>
+                </div>
+
+                <div class="speakers" id="speakers"></div>
+                <div id="transcript"></div>
+                <div class="buffer">
+                    <strong>Buffer:</strong> <span id="buffer-text"></span>
+                </div>
+            </div>
+
+            <!-- File Upload Tab -->
+            <div class="tab-content" id="tab-file">
+                <div
+                    class="upload-area"
+                    id="upload-area"
+                    onclick="document.getElementById('file-input').click()"
+                >
+                    <div class="icon">📂</div>
+                    <p><strong>Click to upload</strong> or drag & drop</p>
+                    <p>Supported: WAV, MP3, FLAC, M4A, OGG, WEBM, AAC, WMA</p>
+                </div>
+                <div style="margin: 15px 0">
+                    <label><strong>Language:</strong></label>
+                    <select
+                        id="language-select"
+                        style="
+                            margin-left: 10px;
+                            padding: 8px;
+                            border-radius: 4px;
+                        "
+                    >
+                        <option value="vi" selected>Tiếng Việt</option>
+                        <option value="en">English</option>
+                        <option value="zh">中文</option>
+                        <option value="ja">日本語</option>
+                        <option value="ko">한국어</option>
+                        <option value="de">Deutsch</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="ru">Русский</option>
+                        <option value="th">ภาษาไทย</option>
+                        <option value="pl">Polski</option>
+                        <option value="el">Ελληνικά</option>
+                        <option value="nl">Nederlands</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+                <div style="margin: 15px 0">
+                    <label
+                        ><input
+                            type="checkbox"
+                            id="punctuation-toggle"
+                            checked
+                        />
+                        <strong>Include Punctuation</strong></label
+                    >
+                </div>
+                <input
+                    type="file"
+                    id="file-input"
+                    accept=".wav,.mp3,.flac,.m4a,.ogg,.webm,.aac,.wma"
+                />
+
+                <div class="controls">
+                    <button
+                        class="btn-file"
+                        id="btn-transcribe"
+                        onclick="transcribeFile()"
+                        disabled
+                    >
+                        Transcribe File
+                    </button>
+                    <button
+                        class="btn-file"
+                        id="btn-transcribe-async"
+                        onclick="transcribeFileAsync()"
+                        disabled
+                    >
+                        Transcribe Async (Background)
+                    </button>
+                </div>
+
+                <div id="file-info" class="file-info" style="display: none">
+                    <strong>Selected:</strong> <span id="file-name"></span>
+                    <div class="progress-bar">
+                        <div
+                            class="progress-fill"
+                            id="upload-progress"
+                            style="width: 0%"
+                        ></div>
+                    </div>
+                    <span id="upload-status"></span>
+                </div>
+
+                <div id="file-result"></div>
+
+                <h3 style="margin: 20px 0 10px">Recent Tasks</h3>
+                <div class="task-list" id="task-list">
+                    <p style="color: #666; text-align: center">No tasks yet</p>
+                </div>
+            </div>
+
+            <p class="info">
+                Model: CohereLabs/cohere-transcribe-03-2026 | Server:
+                ws://localhost:2001/asr
+            </p>
+        </div>
+
+        <script>
+            let ws = null;
+            let mediaStream = null;
+            let audioContext = null;
+            let processor = null;
+            let selectedFile = null;
+            const recordId = "rec_" + Date.now();
+            const userId = "user_001";
+
+            // Check for microphone support on page load
+            window.addEventListener("DOMContentLoaded", () => {
+                if (
+                    !navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia
+                ) {
+                    const statusEl = document.getElementById("status");
+                    statusEl.textContent =
+                        "⚠️ Microphone not supported: Open this page via http://localhost:2001 (not file://)";
+                    statusEl.className = "status disconnected";
+                    document.getElementById("btn-start").disabled = true;
+                }
+
+                // Load recent tasks
+                loadTaskList();
+            });
+
+            // Tab switching
+            function switchTab(tab) {
+                document
+                    .querySelectorAll(".tab")
+                    .forEach((t) => t.classList.remove("active"));
+                document
+                    .querySelectorAll(".tab-content")
+                    .forEach((c) => c.classList.remove("active"));
+
+                event.target.classList.add("active");
+                document.getElementById(`tab-${tab}`).classList.add("active");
+            }
+
+            // File upload drag & drop
+            const uploadArea = document.getElementById("upload-area");
+            const fileInput = document.getElementById("file-input");
+
+            ["dragenter", "dragover", "dragleave", "drop"].forEach(
+                (eventName) => {
+                    uploadArea.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    });
+                },
+            );
+
+            ["dragenter", "dragover"].forEach((eventName) => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.add("dragover");
+                });
+            });
+
+            ["dragleave", "drop"].forEach((eventName) => {
+                uploadArea.addEventListener(eventName, () => {
+                    uploadArea.classList.remove("dragover");
+                });
+            });
+
+            uploadArea.addEventListener("drop", (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            fileInput.addEventListener("change", (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            function handleFileSelect(file) {
+                selectedFile = file;
+                document.getElementById("file-name").textContent =
+                    `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                document.getElementById("file-info").style.display = "block";
+                document.getElementById("btn-transcribe").disabled = false;
+                document.getElementById("btn-transcribe-async").disabled =
+                    false;
+            }
+
+            // File transcription
+            async function transcribeFile() {
+                if (!selectedFile) {
+                    alert("Please select a file first");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("file", selectedFile);
+                const lang = document.getElementById("language-select").value;
+                formData.append("language", lang);
+                const punctuation =
+                    document.getElementById("punctuation-toggle").checked;
+                formData.append("punctuation", punctuation);
+
+                document.getElementById("upload-status").textContent =
+                    "Uploading and transcribing...";
+                document.getElementById("upload-progress").style.width = "50%";
+
+                try {
+                    const response = await fetch("/transcribe_file", {
+                        method: "POST",
+                        body: formData,
+                    });
+
+                    document.getElementById("upload-progress").style.width =
+                        "100%";
+
+                    const result = await response.json();
+                    displayFileResult(result);
+                    document.getElementById("upload-status").textContent =
+                        "Completed!";
+                } catch (error) {
+                    document.getElementById("upload-status").textContent =
+                        `Error: ${error.message}`;
+                }
+            }
+
+            async function transcribeFileAsync() {
+                if (!selectedFile) {
+                    alert("Please select a file first");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("file", selectedFile);
+                const lang = document.getElementById("language-select").value;
+                formData.append("language", lang);
+                const punctuation =
+                    document.getElementById("punctuation-toggle").checked;
+                formData.append("punctuation", punctuation);
+
+                document.getElementById("upload-status").textContent =
+                    "Submitting task...";
+                document.getElementById("upload-progress").style.width = "25%";
+
+                try {
+                    const response = await fetch("/transcribe_file_async", {
+                        method: "POST",
+                        body: formData,
+                    });
+
+                    document.getElementById("upload-progress").style.width =
+                        "50%";
+
+                    const result = await response.json();
+                    document.getElementById("upload-status").textContent =
+                        `Task submitted: ${result.task_id}`;
+
+                    // Poll for progress
+                    pollTaskStatus(result.task_id);
+                    loadTaskList();
+                } catch (error) {
+                    document.getElementById("upload-status").textContent =
+                        `Error: ${error.message}`;
+                }
+            }
+
+            async function pollTaskStatus(taskId) {
+                const interval = setInterval(async () => {
+                    try {
+                        const response = await fetch(
+                            `/transcription_tasks/${taskId}`,
+                        );
+                        const task = await response.json();
+
+                        document.getElementById("upload-progress").style.width =
+                            `${task.progress || 0}%`;
+                        document.getElementById("upload-status").textContent =
+                            `Status: ${task.status} (${task.progress || 0}%)`;
+
+                        if (task.status === "completed") {
+                            clearInterval(interval);
+                            displayFileResult(task.result);
+                            document.getElementById(
+                                "upload-status",
+                            ).textContent = "Completed!";
+                            loadTaskList();
+                        } else if (task.status === "failed") {
+                            clearInterval(interval);
+                            document.getElementById(
+                                "upload-status",
+                            ).textContent = `Failed: ${task.error}`;
+                        }
+                    } catch (error) {
+                        clearInterval(interval);
+                    }
+                }, 1000);
+            }
+
+            function displayFileResult(result) {
+                const resultDiv = document.getElementById("file-result");
+
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="result-text" style="color: #ff4444;">Error: ${result.error}</div>`;
+                    return;
+                }
+
+                // Handle sync response (from /transcribe_file)
+                if (result.results && result.results.length > 0) {
+                    const fileResult = result.results[0];
+                    let html = `
+            <div class="result-text">
+                <strong>Duration:</strong> ${fileResult.duration_sec || "N/A"}s |
+                <strong>Processing Time:</strong> ${result.processing_time_sec}s |
+                <strong>Language:</strong> ${result.language}
+            </div>
+            <div class="result-text" style="margin-top: 15px;">
+                <strong>Transcript:</strong><br>
+                ${fileResult.transcript || "N/A"}
+            </div>
+        `;
+
+                    // Segments
+                    if (fileResult.segments && fileResult.segments.length > 0) {
+                        html += `<div class="result-text" style="margin-top: 15px;"><strong>Segments:</strong><br>`;
+                        fileResult.segments.forEach((seg) => {
+                            let segmentText = `[${seg.start}s - ${seg.end}s] ${seg.text}`;
+                            if (seg.speaker) {
+                                const label = getSpeakerLabel(seg.speaker);
+                                const colorClass = getSpeakerClass(seg.speaker);
+                                segmentText = `<span class="speaker-tag ${colorClass}">[${seg.start}s - ${seg.end}s] Speaker ${label}:</span> ${seg.text}`;
+                            }
+                            html += `${segmentText}<br>`;
+                        });
+                        html += `</div>`;
+                    }
+
+                    // Speakers
+                    if (fileResult.speakers && fileResult.speakers.length > 0) {
+                        html += `<div class="result-text" style="margin-top: 15px;"><strong>Speakers:</strong><br>`;
+                        fileResult.speakers.forEach((sp) => {
+                            const label = getSpeakerLabel(sp.speaker);
+                            const colorClass = getSpeakerClass(sp.speaker);
+                            html += `<span class="speaker-tag ${colorClass}" style="margin: 2px 4px 2px 0;">[${sp.start}s - ${sp.end}s] Speaker ${label}</span>`;
+                        });
+                        html += `</div>`;
+                    }
+
+                    resultDiv.innerHTML = html;
+                    return;
+                }
+
+                // Handle async response (from /transcription_tasks)
+                let html = `
+        <div class="result-text">
+            <strong>Duration:</strong> ${result.duration_sec}s |
+            <strong>Processing Time:</strong> ${result.processing_time_sec}s |
+            <strong>Language:</strong> ${result.language}
+        </div>
+        <div class="result-text" style="margin-top: 15px;">
+            <strong>Transcript:</strong><br>
+            ${result.transcript}
+        </div>
+    `;
+
+                // Segments
+                if (result.segments && result.segments.length > 0) {
+                    html += `<div class="result-text" style="margin-top: 15px;"><strong>Segments:</strong><br>`;
+                    result.segments.forEach((seg) => {
+                        let segmentText = `[${seg.start}s - ${seg.end}s] ${seg.text}`;
+                        if (seg.speaker) {
+                            const label = getSpeakerLabel(seg.speaker);
+                            const colorClass = getSpeakerClass(seg.speaker);
+                            segmentText = `<span class="speaker-tag ${colorClass}">[${seg.start}s - ${seg.end}s] Speaker ${label}:</span> ${seg.text}`;
+                        }
+                        html += `${segmentText}<br>`;
+                    });
+                    html += `</div>`;
+                }
+
+                // Speakers
+                if (result.speakers && result.speakers.length > 0) {
+                    html += `<div class="result-text" style="margin-top: 15px;"><strong>Speakers:</strong><br>`;
+                    result.speakers.forEach((sp) => {
+                        const label = getSpeakerLabel(sp.speaker);
+                        const colorClass = getSpeakerClass(sp.speaker);
+                        html += `<span class="speaker-tag ${colorClass}" style="margin: 2px 4px 2px 0;">[${sp.start}s - ${sp.end}s] Speaker ${label}</span>`;
+                    });
+                    html += `</div>`;
+                }
+
+                resultDiv.innerHTML = html;
+            }
+
+            async function loadTaskList() {
+                try {
+                    const response = await fetch("/transcription_tasks");
+                    const data = await response.json();
+
+                    const taskList = document.getElementById("task-list");
+                    if (!data.tasks || data.tasks.length === 0) {
+                        taskList.innerHTML =
+                            '<p style="color: #666; text-align: center;">No tasks yet</p>';
+                        return;
+                    }
+
+                    taskList.innerHTML = data.tasks
+                        .slice(-10)
+                        .reverse()
+                        .map((task) => {
+                            let statusHtml = `<span class="task-status status-${task.status}">${task.status}</span>`;
+                            if (task.progress)
+                                statusHtml += ` - ${task.progress}%`;
+
+                            let contentHtml = "";
+                            if (task.result) {
+                                contentHtml += `<br><small>${task.result.transcript?.substring(0, 100)}...</small>`;
+                            }
+                            if (task.error) {
+                                contentHtml += `<br><small style="color: #ff4444;">${task.error}</small>`;
+                            }
+
+                            return `
+                <div class="task-item">
+                    <strong>${task.file_name}</strong><br>
+                    ${statusHtml}
+                    ${contentHtml}
+                </div>
+            `;
+                        })
+                        .join("");
+                } catch (error) {
+                    console.error("Error loading tasks:", error);
+                }
+            }
+
+            function connect() {
+                return new Promise((resolve, reject) => {
+                    // Auto-detect ws:// or wss:// based on current protocol
+                    const protocol =
+                        window.location.protocol === "https:"
+                            ? "wss://"
+                            : "ws://";
+                    ws = new WebSocket(
+                        protocol + window.location.host + "/asr",
+                    );
+
+                    ws.onopen = () => {
+                        document.getElementById("status").textContent =
+                            "Connected";
+                        document.getElementById("status").className =
+                            "status connected";
+                        resolve();
+                    };
+
+                    ws.onclose = () => {
+                        document.getElementById("status").textContent =
+                            "Disconnected";
+                        document.getElementById("status").className =
+                            "status disconnected";
+                        ws = null;
+                    };
+
+                    ws.onerror = (e) => reject(e);
+
+                    ws.onmessage = (event) => {
+                        const data = JSON.parse(event.data);
+                        displayTranscript(data);
+                    };
+                });
+            }
+
+            async function startStreaming() {
+                try {
+                    if (
+                        !navigator.mediaDevices ||
+                        !navigator.mediaDevices.getUserMedia
+                    ) {
+                        throw new Error(
+                            "Your browser does not support microphone access. Please use a modern browser (Chrome, Firefox, Edge).",
+                        );
+                    }
+
+                    if (
+                        !window.isSecureContext &&
+                        location.protocol !== "http:" &&
+                        location.hostname !== "localhost"
+                    ) {
+                        alert(
+                            "Warning: Microphone access requires a secure context (HTTPS or localhost).",
+                        );
+                    }
+
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            channelCount: 1,
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false,
+                        },
+                    });
+
+                    await connect();
+
+                    audioContext = new AudioContext({ sampleRate: 16000 });
+
+                    if (!window.AudioWorklet) {
+                        startStreamingLegacy();
+                        return;
+                    }
+
+                    await audioContext.audioWorklet.addModule(
+                        "/static/audio_processor_worklet.js",
+                    );
+
+                    const worklet = new AudioWorkletNode(
+                        audioContext,
+                        "audio-capture-processor",
+                        {
+                            channelCount: 1,
+                            channelCountMode: "explicit",
+                            channelInterpretation: "speakers"
+                        }
+                    );
+                    worklet.port.postMessage({ type: "start" });
+
+                    worklet.port.onmessage = (e) => {
+                        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+                        if (e.data.type !== "audio") return;
+
+                        const input = e.data.data;
+                        const pcm = new Int16Array(input.length);
+
+                        for (let i = 0; i < input.length; i++) {
+                            pcm[i] =
+                                Math.max(-1, Math.min(1, input[i])) * 0x7fff;
+                        }
+
+                        sendAudioChunk(pcm);
+                    };
+
+                    const source =
+                        audioContext.createMediaStreamSource(mediaStream);
+                    source.connect(worklet);
+                    // Workaround Chromium 1016104: recording-only graphs get silence.
+                    const silentGain = audioContext.createGain();
+                    silentGain.gain.value = 0;
+                    worklet.connect(silentGain);
+                    silentGain.connect(audioContext.destination);
+
+                    window._audioWorklet = worklet;
+
+                    document.getElementById("btn-start").disabled = true;
+                    document.getElementById("btn-stop").disabled = false;
+                } catch (e) {
+                    alert("Error: " + e.message);
+                }
+            }
+
+            function sendAudioChunk(pcm) {
+                if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+                // Ensure pcm is Int16Array
+                if (!(pcm instanceof Int16Array)) {
+                    pcm = new Int16Array(pcm);
+                }
+
+                const metadata = {
+                    sampleRate: 16000,
+                    user_id: userId,
+                    record_id: recordId,
+                    finalized: false,
+                };
+                const metaJson = JSON.stringify(metadata);
+                const metaEncoder = new TextEncoder();
+                const metaArr = metaEncoder.encode(metaJson);
+                const metaLen = metaArr.length;
+
+                // Calculate total size: 4 bytes (length) + metadata + audio
+                const audioLen = pcm.byteLength || pcm.length * 2;
+                const combined = new ArrayBuffer(4 + metaLen + audioLen);
+                const view = new Uint8Array(combined);
+
+                // 4 bytes: metadata length (little-endian)
+                view[0] = metaLen & 0xff;
+                view[1] = (metaLen >> 8) & 0xff;
+                view[2] = (metaLen >> 16) & 0xff;
+                view[3] = (metaLen >> 24) & 0xff;
+
+                // Copy metadata bytes
+                for (let i = 0; i < metaLen; i++) {
+                    view[4 + i] = metaArr[i];
+                }
+
+                // Copy audio bytes
+                const pcmView = new Uint8Array(pcm.buffer);
+                for (let i = 0; i < audioLen; i++) {
+                    view[4 + metaLen + i] = pcmView[i];
+                }
+
+                ws.send(combined);
+            }
+
+            function startStreamingLegacy() {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    alert("Please wait for connection...");
+                    return;
+                }
+
+                const source =
+                    audioContext.createMediaStreamSource(mediaStream);
+                processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+                processor.onaudioprocess = (e) => {
+                    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+                    const input = e.inputBuffer.getChannelData(0);
+                    const pcm = new Int16Array(input.length);
+
+                    for (let i = 0; i < input.length; i++) {
+                        pcm[i] = Math.max(-1, Math.min(1, input[i])) * 0x7fff;
+                    }
+
+                    sendAudioChunk(pcm);
+                };
+
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+            }
+
+            function stopStreaming() {
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach((t) => t.stop());
+                }
+                if (processor) {
+                    processor.disconnect();
+                    processor = null;
+                }
+                if (window._audioWorklet) {
+                    window._audioWorklet.port.postMessage({ type: "stop" });
+                    window._audioWorklet.disconnect();
+                    window._audioWorklet = null;
+                }
+                if (ws) {
+                    ws.close();
+                }
+
+                document.getElementById("btn-start").disabled = false;
+                document.getElementById("btn-stop").disabled = true;
+            }
+
+            // Speaker mapping utilities
+            const speakerColors = [
+                "speaker-1",
+                "speaker-2",
+                "speaker-3",
+                "speaker-4",
+                "speaker-5",
+                "speaker-6",
+                "speaker-7",
+                "speaker-8",
+            ];
+            const speakerLabels = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+            function getSpeakerLabel(speaker) {
+                // Convert SPEAKER_1, SPEAKER_2, 1, 2, etc. to A, B, C...
+                let speakerNum;
+                if (
+                    typeof speaker === "string" &&
+                    speaker.startsWith("SPEAKER_")
+                ) {
+                    speakerNum = parseInt(speaker.split("_")[1]) - 1;
+                } else {
+                    speakerNum = parseInt(speaker) - 1;
+                }
+                return speakerLabels[speakerNum] || `S${speakerNum + 1}`;
+            }
+
+            function getSpeakerClass(speaker) {
+                // Convert SPEAKER_1, SPEAKER_2, 1, 2, etc. to CSS class
+                let speakerNum;
+                if (
+                    typeof speaker === "string" &&
+                    speaker.startsWith("SPEAKER_")
+                ) {
+                    speakerNum = parseInt(speaker.split("_")[1]) - 1;
+                } else {
+                    speakerNum = parseInt(speaker) - 1;
+                }
+                return speakerColors[speakerNum % speakerColors.length];
+            }
+
+            function displayTranscript(data) {
+                // Display speakers summary
+                if (data.speakers && data.speakers.length > 0) {
+                    const speakerDiv = document.getElementById("speakers");
+                    const uniqueSpeakers = [
+                        ...new Set(data.speakers.map((s) => s.speaker)),
+                    ];
+
+                    speakerDiv.innerHTML = uniqueSpeakers
+                        .map((speaker) => {
+                            const label = getSpeakerLabel(speaker);
+                            const colorClass = getSpeakerClass(speaker);
+                            return `<span class="speaker-tag ${colorClass}">Speaker ${label}</span>`;
+                        })
+                        .join(" ");
+                }
+
+                if (!data.lines || data.lines.length === 0) return;
+
+                const container = document.getElementById("transcript");
+
+                data.lines.forEach((line) => {
+                    const div = document.createElement("div");
+                    div.className = "line";
+
+                    const speakerLabel = getSpeakerLabel(line.speaker);
+                    const speakerColorClass = getSpeakerClass(line.speaker);
+
+                    div.innerHTML =
+                        `<span class="speaker ${speakerColorClass}">Speaker ${speakerLabel}:</span> ` +
+                        `<span class="text">${line.text}</span> ` +
+                        `<span class="timestamp">[${line.beg} - ${line.end}]</span>`;
+                    container.appendChild(div);
+                });
+
+                container.scrollTop = container.scrollHeight;
+
+                if (data.buffer_transcription) {
+                    document.getElementById("buffer-text").textContent =
+                        data.buffer_transcription;
+                }
+            }
+        </script>
+    </body>
+</html>

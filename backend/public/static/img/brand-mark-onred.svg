@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Thư ký ảo hội nghị">
+  <!-- Bản dùng TRÊN NỀN ĐỎ (bìa đăng nhập): bỏ tấm son, chỉ giữ sóng âm trắng + một
+       vạch vàng. Đặt tấm son đỏ lên nền đỏ thì nó biến thành cái khung, không đọc ra
+       hình con dấu — đo trên trang thật rồi mới đổi sang bản này. -->
+  <rect x="14" y="23" width="6" height="18" rx="3" fill="#ffffff"/>
+  <rect x="24" y="17" width="6" height="30" rx="3" fill="#ffffff"/>
+  <rect x="34" y="17" width="6" height="30" rx="3" fill="#f5c518"/>
+  <rect x="44" y="23" width="6" height="18" rx="3" fill="#ffffff"/>
+</svg>

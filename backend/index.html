@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="Hệ thống chuyển đổi giọng nói thành văn bản - Thư Ký Ảo Hội Nghị" />
+        <meta name="theme-color" content="#0f766e" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <link rel="manifest" href="/static/manifest.json" />
+        <link rel="apple-touch-icon" href="/vendor/img/logo-2.png" />
+        <title>Thư ký ảo hội nghị</title>
+        <script src="/vendor/js/htmx.min.js"></script>
+        <script src="/vendor/js/htmx-ws.js"></script>
+        <script defer src="/vendor/js/alpine.min.js"></script>
+        <script src="/vendor/js/chart.umd.min.js"></script>
+        <link rel="stylesheet" href="/vendor/css/all.min.css">
+        <link rel="stylesheet" href="/vendor/fonts/inter.css">
+        <link rel="stylesheet" href="/vendor/fonts/be-vietnam-pro.css">
+        <link rel="stylesheet" href="/vendor/fonts/jetbrains-mono.css">
+        <link rel="stylesheet" href="/static/css/app.css">
+    </head>
+    <body>
+        <a href="#main-area" class="skip-link">Bỏ qua điều hướng</a>
+        <div id="global-progress"></div>
+        <div id="toast-area" role="status" aria-live="polite" aria-atomic="false"></div>
+
+        <!-- Login Overlay -->
+        <div id="login-overlay" class="flex-center fixed inset-0">
+            <section class="login-intro" aria-labelledby="login-intro-title">
+                <div class="login-intro-brand"><img src="/vendor/img/logo-2.png" alt="Thư ký ảo hội nghị" width="52" height="52"><span>Thư ký ảo hội nghị</span></div>
+                <div class="login-intro-content">
+                    <div class="login-soundmark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                    <h1 id="login-intro-title">Tập trung vào cuộc họp.<br>Giữ lại từng ý quan trọng.</h1>
+                    <p>Ghi âm, xem lại nội dung và hoàn thiện biên bản trong cùng một không gian làm việc.</p>
+                    <ul class="login-capabilities"><li><i class="fas fa-microphone" aria-hidden="true"></i>Ghi âm trực tiếp</li><li><i class="fas fa-file-lines" aria-hidden="true"></i>Văn bản có thể chỉnh sửa</li><li><i class="fas fa-list-check" aria-hidden="true"></i>Theo dõi việc cần làm</li></ul>
+                </div>
+                <p class="login-intro-footer">Thư ký ảo hội nghị</p>
+            </section>
+            <div class="login-wrap">
+                <!-- Logo -->
+                <img src="/vendor/img/logo-2.png" alt="Thư ký ảo hội nghị" width="64" height="64" class="login-logo">
+
+                <!-- Login Card -->
+                <div class="login-card">
+                    <!-- Header -->
+                    <div class="login-header login-header-accent">
+                        <div class="flex-center mb-3">
+                            <img src="/vendor/img/logo-2.png" alt="Enote" style="width:2.5rem;height:2.5rem;object-fit:contain">
+                        </div>
+                        <h2 class="login-brand">Chào mừng trở lại</h2>
+                        <p class="login-tagline">Đăng nhập để tiếp tục công việc của bạn.</p>
+                    </div>
+
+                    <!-- Form body -->
+                    <form id="login-form" class="login-body flex-col gap-4">
+                        <div id="login-error" class="login-error hidden" role="alert"></div>
+                        <div>
+                            <label for="login-username" class="form-label">Tên đăng nhập</label>
+                            <div class="relative">
+                                <i class="fas fa-user input-icon" aria-hidden="true"></i>
+                                <input id="login-username" name="username" type="text" placeholder="Nhập tên đăng nhập…" autocomplete="username" autocapitalize="none" spellcheck="false" required class="input input-has-icon">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="login-password" class="form-label">Mật khẩu</label>
+                            <div class="relative">
+                                <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+                                <input id="login-password" name="password" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password" required class="input input-has-icon">
+                            </div>
+                        </div>
+                        <button type="submit" id="login-btn" class="btn btn-primary w-full flex-center" style="padding:0.625rem 0.75rem">
+                            <span>Đăng nhập</span>
+                            <span id="login-spinner" class="hidden animate-spin"><i class="fas fa-circle-notch" aria-hidden="true"></i></span>
+                        </button>
+                    </form>
+
+                    <!-- Footer -->
+                    <div class="login-footer">
+                        <p class="login-footer-brand fw-800 mb-3">Thư ký ảo hội nghị</p>
+                        <p class="login-footer-note">Hệ thống ghi biên bản họp trực tuyến</p>
+                        <div class="login-footer-contact mt-3">
+                            <p>Hỗ trợ kỹ thuật: liên hệ quản trị hệ thống</p>
+                        </div>
+                        <div class="flex-between login-status-row text-dim mt-4">
+                            <span>Ver 3.0.0 · Stable</span>
+                            <span class="flex items-center gap-1"><i class="fas fa-lock" aria-hidden="true"></i> Đăng nhập tài khoản</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="app-shell" class="flex h-screen overflow-hidden" style="display:none" x-data="enoteShell()" @enote-set-tab.window="activeTab = $event.detail" :class="{ 'sidebar-collapsed': !sidebarOpen && !mobile, 'mobile-menu-open': mobileOpen && mobile }" @keydown.escape.window="closeMenu()" @resize.window="syncViewport()" @keydown.tab="trapMenuFocus($event)" x-effect="$refs.main.inert = mobile && mobileOpen; $refs.side.inert = mobile && !mobileOpen">
+            <button class="sidebar-backdrop" x-show="mobile && mobileOpen" x-cloak @click="closeMenu()" tabindex="-1" aria-label="Đóng điều hướng"></button>
+            <!-- Sidebar -->
+            <aside id="app-sidebar" x-ref="side" aria-label="Điều hướng chính">
+                <div class="flex items-center sidebar-brand-row">
+                    <img src="/vendor/img/logo.png" alt="Enote" class="sidebar-logo-img">
+                    <div class="sidebar-logo-text">
+                        <span class="font-display text-base fw-700 sidebar-logo-text-inner">Thư ký ảo</span>
+                    </div>
+                    <button @click="toggleMenu()" class="icon-btn ml-auto sidebar-collapse-toggle" :aria-expanded="mobile ? mobileOpen : sidebarOpen" aria-controls="app-sidebar" aria-label="Thu gọn hoặc đóng thanh bên">
+                        <i class="fas fa-chevron-left text-xs" x-show="sidebarOpen" aria-hidden="true"></i>
+                        <i class="fas fa-chevron-right text-xs" x-show="!sidebarOpen" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <nav class="flex-1 sidebar-nav" @click="if ($event.target.closest('a')) closeMenu()">
+                    <p class="sidebar-label">Không gian làm việc</p>
+                    <a id="dashboard-link" href="/dashboard" data-ui-path="/dashboard" hx-get="/api/meetings/dashboard" hx-target="#main-area" @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'active-link' : ''">
+                        <i class="fas fa-layer-group" aria-hidden="true"></i> <span class="sidebar-text">Tổng quan</span>
+                    </a>
+                    <a href="/translate" data-ui-path="/translate" hx-get="/api/utilities/translate" hx-target="#main-area" @click="activeTab = 'utilities'" :class="activeTab === 'utilities' ? 'active-link' : ''">
+                        <i class="fas fa-language" aria-hidden="true"></i> <span class="sidebar-text">Dịch thuật</span>
+                    </a>
+                    <!-- W12 (giao diện): cuộc họp đã xoá nằm trong thùng rác, khôi phục được. -->
+                    <a href="/trash" data-ui-path="/trash" hx-get="/trash" hx-target="#main-area" @click="activeTab = 'trash'" :class="activeTab === 'trash' ? 'active-link' : ''">
+                        <i class="fas fa-trash-can" aria-hidden="true"></i> <span class="sidebar-text">Thùng rác</span>
+                    </a>
+                    <!-- W12 (giao diện): thư mục để xếp cuộc họp. Danh sách do app.js nạp từ
+                         /api/folders; mỗi thư mục là một ĐƯỜNG DẪN THẬT (/dashboard?folder=…) nên
+                         mở lại/F5 vẫn đúng thư mục đang xem. -->
+                    <p class="sidebar-label">Thư mục</p>
+                    <div id="folder-tree" class="folder-tree" aria-label="Thư mục cuộc họp">
+                        <span class="text-dim text-xs">Đang tải…</span>
+                    </div>
+                    <!-- W12 (bước 4): thư mục người khác chia sẻ cho tôi — nói rõ "của ai, quyền gì"
+                         để người dùng hiểu vì sao thấy thư mục không phải của mình. -->
+                    <p class="sidebar-label hidden" id="folder-shared-label">Được chia sẻ với tôi</p>
+                    <div id="folder-shared-tree" class="folder-tree" aria-label="Thư mục được chia sẻ với tôi"></div>
+                    <p class="sidebar-label" data-role="admin">Quản trị</p>
+                    <a href="/users" data-ui-path="/users" hx-get="/api/users/management" hx-target="#main-area" @click="activeTab = 'users'" :class="activeTab === 'users' ? 'active-link' : ''" data-role="admin">
+                        <i class="fas fa-user-shield" aria-hidden="true"></i> <span class="sidebar-text">Người dùng</span>
+                    </a>
+                    <a href="/orgs" data-ui-path="/orgs" hx-get="/api/orgs/management" hx-target="#main-area" @click="activeTab = 'orgs'" :class="activeTab === 'orgs' ? 'active-link' : ''" data-role="admin">
+                        <i class="fas fa-sitemap" aria-hidden="true"></i> <span class="sidebar-text">Đơn vị</span>
+                    </a>
+                    <p class="sidebar-label">Cấu hình</p>
+                    <a href="/asr-configs" data-ui-path="/asr-configs" hx-get="/api/asr-configs/page" hx-target="#main-area" @click="activeTab = 'asr'" :class="activeTab === 'asr' ? 'active-link' : ''">
+                        <i class="fas fa-microchip" aria-hidden="true"></i> <span class="sidebar-text">Thiết lập ASR</span>
+                    </a>
+                    <a href="/ai-providers" data-ui-path="/ai-providers" hx-get="/api/ai-providers/page" hx-target="#main-area" @click="activeTab = 'ai'" :class="activeTab === 'ai' ? 'active-link' : ''">
+                        <i class="fas fa-plug" aria-hidden="true"></i> <span class="sidebar-text">Kết nối AI</span>
+                    </a>
+                    <a href="/settings" data-ui-path="/settings" hx-get="/api/system/settings" hx-target="#main-area" @click="activeTab = 'settings'" :class="activeTab === 'settings' ? 'active-link' : ''">
+                        <i class="fas fa-cog" aria-hidden="true"></i> <span class="sidebar-text">Cài đặt</span>
+                    </a>
+                </nav>
+                <div class="border-t sidebar-footer">
+                    <div class="flex-between">
+                        <div class="flex items-center gap-2 overflow-hidden">
+                            <div id="user-avatar" class="flex-center flex-shrink-0 rounded-sm font-mono fw-800 bg-primary-subtle text-primary user-avatar-chip">AD</div>
+                            <div class="sidebar-user-text" style="min-width:0">
+                                <p id="user-name" class="truncate user-name-text">Administrator</p>
+                                <p id="user-email" class="text-dim font-mono truncate user-email-text">OP_SECURED</p>
+                            </div>
+                        </div>
+                        <button id="logout-btn" class="icon-btn flex-shrink-0" aria-label="Đăng xuất">
+                            <i class="fas fa-power-off" style="font-size:0.625rem" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main x-ref="main" class="flex-1 flex flex-col shell-main">
+                <!-- Header -->
+                <header>
+                    <div class="flex items-center gap-3">
+                        <button id="mobile-menu-toggle" x-ref="menuToggle" @click="toggleMenu()" class="icon-btn shell-toggle" :aria-expanded="mobile ? mobileOpen : sidebarOpen" aria-controls="app-sidebar" aria-label="Mở điều hướng">
+                            <i class="fas fa-bars" style="font-size:0.6875rem" aria-hidden="true"></i>
+                        </button>
+                        <h2 id="page-title" x-text="tabNames[activeTab] || activeTab">Tổng quan</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="theme-toggle" title="Giao diện sáng/tối">
+                            <button type="button" data-theme-mode="system" onclick="setTheme('system')" aria-label="Theo hệ thống"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i></button>
+                            <button type="button" data-theme-mode="light" onclick="setTheme('light')" aria-label="Giao diện sáng"><i class="fas fa-sun" aria-hidden="true"></i></button>
+                            <button type="button" data-theme-mode="dark" onclick="setTheme('dark')" aria-label="Giao diện tối"><i class="fas fa-moon" aria-hidden="true"></i></button>
+                        </div>
+                        <button id="new-meeting-btn" data-ui-path="/meetings/new" hx-get="/api/meetings/new" hx-target="#main-area" class="btn btn-primary">
+                            <i class="fas fa-plus-square" aria-hidden="true"></i> Tạo cuộc họp
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Dashboard Area -->
+                <div id="main-area" tabindex="-1">
+                    <!-- Statistics Area - loaded dynamically -->
+                    <div id="stats-area" hx-get="/api/meetings/stats" hx-trigger="load" style="margin-bottom:0.75rem">
+                        <div class="card skeleton-pad animate-pulse-soft">
+                            <div class="skeleton skeleton-bar-sm"></div>
+                            <div class="skeleton skeleton-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Meetings Table -->
+                    <div class="card">
+                        <div class="card-header flex-wrap" style="gap:0.5rem">
+                            <div class="flex items-center gap-3">
+                                <span class="card-title"><i class="fas fa-list text-primary mr-15" aria-hidden="true"></i>Lịch sử</span>
+                                <!-- W09 — bộ lọc đi cùng URL, MỘT quy ước `active`, mặc định "Tất cả" khớp query mặc định. -->
+                                <div class="flex gap-1" id="source-tabs" role="group" aria-label="Lọc theo nguồn">
+                                    <button type="button" class="source-tab active" data-source="">Tất cả</button>
+                                    <button type="button" class="source-tab" data-source="meeting">Họp</button>
+                                    <button type="button" class="source-tab" data-source="file_upload">Tệp</button>
+                                </div>
+                                <!-- W09 — lọc theo trạng thái: máy chủ lọc trong SQL (trước phân trang). -->
+                                <div class="flex gap-1" id="status-tabs" role="group" aria-label="Lọc theo trạng thái">
+                                    <button type="button" class="source-tab active" data-status="">Mọi trạng thái</button>
+                                    <button type="button" class="source-tab" data-status="completed">Hoàn thành</button>
+                                    <button type="button" class="source-tab" data-status="processing">Đang xử lý</button>
+                                    <button type="button" class="source-tab" data-status="pending">Chờ xử lý</button>
+                                    <button type="button" class="source-tab" data-status="failed">Lỗi</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                            <div class="bulk-controls">
+                                <div id="bulk-bar" class="bulk-bar hidden">
+                                    <span id="selected-count" class="text-muted">0</span>
+                                    <!-- W12: xếp các cuộc họp đang chọn vào thư mục (gọi đúng API W12p3). -->
+                                    <select id="bulk-folder-select" class="bulk-folder-select" aria-label="Thư mục để xếp cuộc họp"></select>
+                                    <button id="bulk-folder-btn" class="bulk-cancel-btn" type="button">
+                                        <i class="fas fa-folder-plus" aria-hidden="true"></i> Xếp vào thư mục
+                                    </button>
+                                    <span class="bulk-sep">|</span>
+                                    <button id="bulk-delete-btn" class="bulk-delete-btn">
+                                        <i class="fas fa-trash-can" aria-hidden="true"></i> Xóa
+                                    </button>
+                                    <span class="bulk-sep">|</span>
+                                    <button id="bulk-cancel-btn" class="bulk-cancel-btn">Bỏ chọn</button>
+                                </div>
+                                <div class="search-wrapper">
+                                    <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                                    <input type="text" name="search" id="meeting-search" class="input search-input" placeholder="Tìm kiếm..." autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Vùng bảng: máy chủ trả về TRỌN một <table> (kèm vùng đếm và phân trang)
+                             trong một mảnh HTML hợp lệ — xem meetingsTableRegion (meeting_handler.go). -->
+                        <div id="meetings-table-region" hx-get="/api/meetings/table" hx-trigger="load" hx-swap="innerHTML">
+                            <p class="empty-message">Đang tải dữ liệu…</p>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- Recorder Area (Hidden by default) -->
+            <div id="recorder-area" class="hidden">
+                <div class="card flex-col recording-workspace">
+                    <!-- Tabs -->
+                    <div class="flex border-b relative" role="tablist" aria-label="Chế độ ghi âm">
+                        <div id="tab-indicator"></div>
+                        <button onclick="switchTab('mic')" class="recorder-tab active relative" style="z-index:1" id="tab-mic" role="tab" aria-selected="true" aria-controls="content-mic"><i class="fas fa-microphone recorder-tab-icon" aria-hidden="true"></i>Ghi âm</button>
+                        <button onclick="switchTab('upload')" class="recorder-tab relative" style="z-index:1" id="tab-upload" role="tab" aria-selected="false" aria-controls="content-upload"><i class="fas fa-file-audio recorder-tab-icon" aria-hidden="true"></i>Tệp ASR</button>
+
+                    </div>
+
+                    <div class="recording-toolbar border-b">
+                        <div>
+                            <h3 id="mode-title" class="text-lg fw-700 m-0">Đang chuẩn bị...</h3>
+                            <p id="status-text" class="text-dim" role="status">Kết nối: <span class="fw-700 text-warning">Đang khởi tạo…</span></p>
+                            <div class="flex items-center gap-2" style="margin-top:0.5rem">
+                                <span id="rec-indicator" class="font-mono text-xs fw-800 ls-01 animate-pulse-soft hidden flex items-center gap-1" style="color:var(--error)"><span class="status-dot" style="background:var(--error)"></span>REC</span>
+                                <div id="vu-meter">
+                                    <div style="height:4px"></div><div style="height:4px"></div><div style="height:4px"></div><div style="height:4px"></div>
+                                    <div style="height:4px"></div><div style="height:4px"></div><div style="height:4px"></div><div style="height:4px"></div>
+                                    <div style="height:4px"></div><div style="height:4px"></div>
+                                </div>
+                                <span id="packet-count" class="font-mono text-xs text-dim">0 pkt</span>
+                                <canvas id="wave-strip" width="220" height="28" title="Lịch sử âm lượng buổi ghi"></canvas>
+                            </div>
+                        </div>
+                        <div class="recording-actions">
+                            <button id="invite-view-btn" class="btn btn-ghost hidden" style="padding:0.5rem 1rem" title="Copy link cho người khác xem trực tiếp">
+                                <i class="fas fa-share-nodes" aria-hidden="true"></i> Mời xem <span id="viewer-count-badge" class="hidden font-mono text-xs fw-700" style="color:var(--primary)"></span>
+                            </button>
+                            <button id="pause-btn" class="btn btn-ghost hidden" style="padding:0.5rem 1rem" title="Tạm dừng ghi âm (file vẫn liền mạch)">
+                                <i class="fas fa-pause" aria-hidden="true"></i> Tạm dừng
+                            </button>
+                            <button id="stop-btn" class="btn btn-danger" style="padding:0.5rem 1rem">
+                                <i class="fas fa-stop-circle" aria-hidden="true"></i> Kết thúc &amp; Lưu
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="content-mic" class="tab-content flex-1 flex overflow-hidden" role="tabpanel" aria-labelledby="tab-mic">
+                        <!-- Transcript View -->
+                        <div class="flex-1 overflow-y-auto" style="padding:1rem 1.25rem" id="transcript-output">
+                            <p class="text-dim text-center transcript-hint">Bắt đầu nói để thấy nội dung...</p>
+                        </div>
+                        <!-- Sidebar for Speakers -->
+                        <div class="border-l flex-col recorder-sidebar">
+                            <div id="speaker-roster-wrap" class="hidden">
+                                <h4 class="label mb-15">Đang nói — bấm để chuyển</h4>
+                                <div id="speaker-roster" class="attendee-roster"></div>
+                            </div>
+                            <div id="turn-summary-panel" class="hidden border-t flex flex-col" style="padding-top:0.75rem;gap:0.5rem;min-height:0;flex-shrink:0">
+                                <h4 class="label mb-15">Biên bản từng lượt</h4>
+                                <div id="turn-summary-list" class="notes-list" style="max-height:18rem;overflow-y:auto;min-height:0"></div>
+                            </div>
+                            <div id="secretary-panel" class="hidden border-t flex flex-col" style="padding-top:0.75rem;gap:0.5rem;min-height:0;flex-shrink:0">
+                                <h4 class="label mb-15">Thư ký</h4>
+                                <div id="secretary-list" class="notes-list" style="max-height:12rem;overflow-y:auto;min-height:0"></div>
+                            </div>
+                            <div>
+                                <h4 class="label mb-3">Người tham gia</h4>
+                                <div id="speakers-list" class="flex-col gap-2" style="display:flex"></div>
+                            </div>
+                            <div class="border-t pt-3">
+                                <h4 class="label mb-15">Thông số</h4>
+                                <div class="flex-col" style="display:flex;gap:0.25rem">
+                                    <p class="text-muted justify-between text-sm flex-between"><span>Đang nói:</span> <span id="live-current-speaker" class="font-mono text-primary">--</span></p>
+                                    <p class="text-muted justify-between text-sm flex-between"><span>Độ trễ:</span> <span id="debug-latency" class="font-mono">--</span>ms</p>
+                                    <p class="text-muted justify-between text-sm flex-between"><span>Xác suất giọng nói:</span> <span id="vad-prob" class="font-mono text-success">--</span></p>
+                                </div>
+                            </div>
+                            <div class="border-t flex flex-col" style="padding-top:0.75rem;gap:0.5rem;min-height:0;flex-shrink:0">
+                                <h4 class="label mb-15">Ghi chú</h4>
+                                <div class="flex items-center gap-2">
+                                    <span id="realtime-note-timer" class="font-mono text-xs text-primary" style="min-width:3.5rem">00:00</span>
+                                    <button type="button" id="realtime-note-add" class="btn btn-primary" aria-label="Thêm ghi chú tại mốc thời gian hiện tại" title="Thêm ghi chú tại mốc thời gian hiện tại">
+                                        <i class="fas fa-plus" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <textarea id="realtime-note-input" class="input input-sm" rows="2" aria-label="Nội dung ghi chú trực tiếp" placeholder="Ghi lại ý quan trọng…"></textarea>
+                                <div id="realtime-notes-list" class="notes-list" style="max-height:14rem;overflow-y:auto;min-height:0"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-upload" class="tab-content hidden flex-1 flex-center flex-col" style="padding:2rem" role="tabpanel" aria-labelledby="tab-upload">
+                        <div class="dropzone w-full" id="upload-dropzone">
+                            <i class="fas fa-cloud-upload-alt dropzone-icon" aria-hidden="true"></i>
+                            <p class="dropzone-text m-0">Kéo thả hoặc nhấn để tải tệp âm thanh</p>
+                            <input type="file" id="file-input" class="hidden" accept="audio/*">
+                        </div>
+                    </div>
+
+                    <div id="jump-to-live">
+                        <button onclick="jumpToLive()">
+                            <i class="fas fa-arrow-down" aria-hidden="true"></i> Về cuối
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </main>
+        </div>
+
+        <!-- Scripts -->
+        <script src="/static/js/app.js"></script>
+        <script>
+            // Bulk operations — delegated, works with HTMX-loaded rows
+            document.addEventListener('change', function(e) {
+                var selectAll = document.getElementById('select-all');
+                var bulkBar = document.getElementById('bulk-bar');
+                var count = document.getElementById('selected-count');
+                if (!bulkBar) return;
+
+                if (e.target === selectAll) {
+                    document.querySelectorAll('.meeting-checkbox').forEach(function(cb) {
+                        cb.checked = selectAll.checked;
+                    });
+                }
+                var checked = document.querySelectorAll('.meeting-checkbox:checked').length;
+                if (checked > 0) {
+                    bulkBar.classList.remove('hidden');
+                    bulkBar.style.display = 'flex';
+                    if (count) count.textContent = checked;
+                } else {
+                    bulkBar.classList.add('hidden');
+                    bulkBar.style.display = 'none';
+                    if (count) count.textContent = '0';
+                }
+            });
+            document.addEventListener('click', function(e) {
+                var cancelBtn = document.getElementById('bulk-cancel-btn');
+                if (cancelBtn && (e.target === cancelBtn || cancelBtn.contains(e.target))) {
+                    document.querySelectorAll('.meeting-checkbox').forEach(function(cb) { cb.checked = false; });
+                    var selectAll = document.getElementById('select-all');
+                    if (selectAll) selectAll.checked = false;
+                    var bulkBar = document.getElementById('bulk-bar');
+                    if (bulkBar) { bulkBar.classList.add('hidden'); bulkBar.style.display = 'none'; }
+                    return;
+                }
+                var folderBtn = document.getElementById('bulk-folder-btn');
+                if (folderBtn && (e.target === folderBtn || folderBtn.contains(e.target))) {
+                    if (window.enoteAssignSelectedToFolder) { window.enoteAssignSelectedToFolder(); }
+                    return;
+                }
+                var deleteBtn = document.getElementById('bulk-delete-btn');
+                if (deleteBtn && (e.target === deleteBtn || deleteBtn.contains(e.target))) {
+                    var selected = Array.from(document.querySelectorAll('.meeting-checkbox:checked')).map(function(cb) { return parseInt(cb.value, 10); }).filter(function(n) { return !isNaN(n); });
+                    if (selected.length === 0) { showToast('Chưa chọn cuộc họp nào.', 'error'); return; }
+                    confirmDialog('Xóa ' + selected.length + ' cuộc họp đã chọn? Hành động này không thể hoàn tác.', { confirmText: 'Xóa' }).then(function(ok) {
+                        if (!ok) return;
+                        fetchWithAuth('/api/meetings/bulk-delete', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ ids: selected })
+                        }).then(function(r) {
+                            if (r.ok) {
+                                showToast('Đã xóa ' + selected.length + ' cuộc họp.', 'success');
+                                if (window.enoteReloadMeetingTable) { window.enoteReloadMeetingTable(); } else { htmx.ajax('GET', '/api/meetings/table', { target: '#meetings-table-region' }); }
+                                htmx.ajax('GET', '/api/meetings/stats', { target: '#stats-area' });
+                                document.querySelectorAll('.meeting-checkbox').forEach(function(cb) { cb.checked = false; });
+                                if (document.getElementById('select-all')) document.getElementById('select-all').checked = false;
+                                var bb = document.getElementById('bulk-bar');
+                                if (bb) { bb.classList.add('hidden'); bb.style.display = 'none'; }
+                            } else {
+                                showToast('Lỗi khi xóa.', 'error');
+                            }
+                        });
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>

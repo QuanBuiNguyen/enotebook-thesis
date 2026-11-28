@@ -1,0 +1,1563 @@
+/* ── Font hiển thị: Lora (serif, có bộ dấu tiếng Việt) ─────────────────────
+   Học từ Granola: serif cho tiêu đề tài liệu + sans cho giao diện.
+   Với Enote, serif gợi "văn bản/biên bản" — đúng chất hơn sans toàn bộ.
+   Tệp nằm trên máy chủ, không gọi CDN. */
+@font-face {
+    font-family: 'Lora';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('/static/fonts/lora-var-vietnamese.woff2') format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Lora';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('/static/fonts/lora-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ============================================================
+   Enote — Design System v7 · "Đỏ · Vàng · Trắng"
+   Sáng, sạch, trang trọng. Nạp SAU app.css + app-v2.css.
+
+   A. Độ sâu bề mặt  (ba mức nền, hai mức viền, bóng có kiểm soát)
+   B. Nhịp màu trong nội dung (đỏ/vàng ở phần đọc, không rải lên vỏ)
+   C. Tương phản chữ   (26/32 cho việc quan trọng, 12–15 cho phần còn lại)
+   D. Trạng thái & chuyển động (rê, chọn, khoá, tiêu điểm)
+   E. Biểu tượng: chuẩn hoá cỡ (thay bộ khác là việc riêng)
+
+   Không đổi id/class/HTMX. Chỉ hình thức.
+   ============================================================ */
+
+/* ── 1. Token ─────────────────────────────────────────────── */
+:root {
+    /* Nền: sáng, hơi lạnh để đỏ nổi */
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --surface-alt: #fafbfc;
+    --surface-raised: #ffffff;
+    --surface-sunken: #efe9e0;
+    --border: #e7e0d5;
+    --border-light: #cfc5b6;
+
+    /* Mực */
+    --text: #14181d;
+    --text-muted: rgba(20, 24, 29, 0.68);
+    --text-dim: rgba(20, 24, 29, 0.62);
+
+    /* Đỏ cờ */
+    --primary: #d0201a;
+    --primary-hover: #b01610;
+    --primary-subtle: #fdeceb;
+    --primary-border: #f3bcb7;
+    --on-primary: #ffffff;
+
+    /* Vàng sao */
+    --gold: #f5c518;
+    --gold-ink: #8a6500;
+    --gold-subtle: #fff8e1;
+    --gold-border: #f3d27a;
+    --gold-bar: #e6b800;
+    --warning-ink: #8a5c00;
+    --error-strong: #9e1b14;
+    --error-tint: #eeb3ad;
+
+    /* Trạng thái */
+    --success: #157347;
+    --success-subtle: #e8f5ee;
+    --success-border: #a8d5bb;
+    --warning: #9a6700;
+    --warning-subtle: #fff4d6;
+    --warning-border: #f0d18a;
+    --error: #b3261e;
+    --error-subtle: #fdeceb;
+    --error-border: #f2b8b3;
+    --info: #14539a;
+    --info-subtle: #eaf2fb;
+    --focus: #d0201a;
+    /* Viền tiêu điểm phải ≥ 3:1 (WCAG 2.2): bản 0.18 alpha chỉ được 1,33:1 trên nền trang.
+       Đặc rgb(208,32,26) = 4,90:1 trên #f7f4ef và 5,38:1 trên thẻ trắng. */
+    --ring: rgb(208, 32, 26);
+    --pulse-a: rgba(179, 38, 30, 0.35);
+    --pulse-b: rgba(179, 38, 30, 0);
+    --primary-glow: rgba(208, 32, 26, 0.28);
+    --overlay: rgba(20, 24, 29, 0.45);
+
+    /* Khung */
+    --nav-bg: #ffffff;
+    --nav-text: #14181d;
+    --nav-muted: rgba(20, 24, 29, 0.62);
+    --font-serif: 'Lora', 'Be Vietnam Pro', Georgia, serif;
+    --nav-active: #fdeceb;
+
+    /* Hình khối: mềm hơn v6 nhưng vẫn dứt khoát */
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    /* Bóng: ba tầng, chỉ dùng khi có tầng thật */
+    --shadow-sm: 0 1px 2px rgba(20, 24, 29, 0.06), 0 1px 3px rgba(20, 24, 29, 0.04);
+    --shadow-md: 0 6px 16px rgba(20, 24, 29, 0.08);
+    --shadow-lg: 0 16px 40px rgba(20, 24, 29, 0.14);
+    --shadow-xl: 0 24px 56px rgba(20, 24, 29, 0.18);
+
+    /* Chuyển động: MỘT thang duy nhất (11/11/2026). --transition-slow đã bỏ: 0 chỗ dùng. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --transition-fast: 120ms ease;
+    --transition: 150ms ease;
+    --transition-large: 400ms var(--ease-drawer);
+
+    /* Bìa đăng nhập: nền đỏ, chữ trắng, đường vàng */
+    --cover-bg: #c81e17;
+    --cover-text: #ffffff;
+    --cover-muted: #ffe3a8;
+    --cover-dim: #ffd0c6;
+    --cover-rule: #e8564a;
+    --cover-accent: #ffd75e;
+    --cover-foot: rgba(255, 255, 255, 0.92);
+
+    /* Màu dữ liệu (JS đọc) */
+    --vu-1: #157347;
+    --vu-2: #7d8a1f;
+    --vu-3: #d9a400;
+    --vu-4: #e2701a;
+    --vu-5: #d0201a;
+    --speaker-1: #d0201a;
+    --speaker-2: #14539a;
+    --speaker-3: #157347;
+    --speaker-4: #a86a00;
+    --speaker-5: #6b3fa0;
+    --speaker-6: #b03a6a;
+    --speaker-7: #0d7c86;
+    --speaker-8: #6b5a3a;
+
+    /* Lưới biểu đồ */
+    --chart-grid: #eee4c4;
+    --chart-ink: #46505c;
+}
+
+.theme-dark {
+    --bg: #14171b;
+    --surface: #1b1f24;
+    --surface-alt: #20252b;
+    --surface-raised: #232a31;
+    --surface-sunken: #101317;
+    --border: #2e353d;
+    --border-light: #454e58;
+    --text: #f2f4f7;
+    --text-muted: #c1c8d1;
+    --text-dim: #9aa4af;
+    --primary: #ff6b5e;
+    --primary-hover: #ff8578;
+    --primary-subtle: #3a1a17;
+    --primary-border: #7a3a33;
+    --on-primary: #1a0c0a;
+    --gold: #f5c518;
+    --gold-ink: #f0d18a;
+    --gold-subtle: #2e2712;
+    --gold-border: #6b5a1e;
+    --success: #7fcf9f;
+    --success-subtle: #12291d;
+    --success-border: #2f6b4a;
+    --warning: #f0c05a;
+    --warning-subtle: #2e2612;
+    --warning-border: #6b5a1e;
+    --error: #ff9d92;
+    --error-subtle: #331412;
+    --error-border: #7a3a33;
+    --info: #8fb8e8;
+    --info-subtle: #12233a;
+    --focus: #ff6b5e;
+    /* Theme tối: 0,25 alpha chỉ 1,48:1 trên #1b1f24; #ff8578 đặc = 7,00:1. */
+    --ring: rgb(255, 133, 120);
+    --primary-glow: rgba(255, 107, 94, 0.3);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --nav-bg: #171b20;
+    --nav-text: #f2f4f7;
+    --nav-muted: #9aa4af;
+    --nav-active: #3a1a17;
+    --chart-grid: #3a3423;
+    --chart-ink: #c1c8d1;
+}
+
+/* ── A. Độ sâu bề mặt ─────────────────────────────────────── */
+body { background-image: none; background-color: var(--bg); }
+h1, h2 { letter-spacing: -0.022em; }
+
+.card {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition), border-color var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); border-color: var(--border-light); }
+.card-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--gold-border);
+    padding: 12px 16px;
+}
+.card-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text);
+    border-left: 3px solid var(--primary);
+    padding-left: 8px;
+    line-height: 1.2;
+}
+.card-title i { color: var(--primary); }
+
+.stats-grid {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    box-shadow: inset 0 3px 0 var(--gold), var(--shadow-sm);
+    border: 1px solid var(--border);
+}
+.stats-grid > .card { box-shadow: none; border-left: 1px solid var(--border); }
+.stats-grid > .card:hover { background: var(--surface-alt); box-shadow: none; }
+.stat-label { color: var(--text-dim); font-weight: 500; font-size: 0.8125rem; }
+.stat-value { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+.stats-grid > .card:first-child .stat-value { color: var(--primary); }
+
+.chart-container { box-shadow: var(--shadow-sm); border-color: var(--border); }
+
+/* ── Khung: đầu trang + thanh bên ─────────────────────────── */
+header {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 2px solid var(--primary);
+    box-shadow: 0 1px 0 0 var(--gold);
+    height: var(--header-h);
+    padding: 0 20px;
+}
+header.scrolled { box-shadow: 0 1px 0 0 var(--gold), var(--shadow-md); }
+#page-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+#app-shell > aside {
+    background: var(--nav-bg);
+    border-right: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+}
+.sidebar-brand-row { border-bottom: 1px solid var(--gold-border); }
+.sidebar-logo-text-inner { font-size: 0.9375rem; font-weight: 700; color: var(--primary); }
+.sidebar-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 16px 8px 8px;
+}
+.sidebar-nav a {
+    border-radius: var(--radius);
+    font-weight: 500;
+    color: var(--text-muted);
+    min-height: 36px;
+}
+.sidebar-nav a i { color: var(--text-dim); }
+.sidebar-nav a:hover { background: var(--surface-sunken); color: var(--text); }
+.sidebar-nav .active-link,
+.sidebar-nav .active-link:hover {
+    background: var(--nav-active);
+    color: var(--primary) !important;
+    box-shadow: inset 3px 0 0 var(--primary);
+    font-weight: 600;
+}
+.sidebar-nav .active-link i { color: var(--primary); }
+.sidebar-footer { border-top: 1px solid var(--gold-border); }
+.user-avatar-chip { background: var(--primary); color: var(--on-primary); border-radius: var(--radius-sm); }
+
+/* ── Điều khiển ───────────────────────────────────────────── */
+.btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+.btn:hover { background: var(--surface-alt); border-color: var(--text-dim); }
+.btn:active { transform: none; box-shadow: none; }
+/* Viền tiêu điểm là thông tin: hiện ngay, không mờ dần (11/11/2026). */
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); transition: none; }
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+    box-shadow: 0 1px 2px var(--primary-glow);
+}
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
+.btn-secondary { background: var(--surface); border-color: var(--border-light); }
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--text-muted); }
+.btn-ghost:hover { background: var(--surface-sunken); border-color: transparent; color: var(--text); }
+.btn-danger { background: var(--surface); border-color: var(--error-border); color: var(--error); }
+.btn-danger:hover { background: var(--error-subtle); border-color: var(--error); color: var(--error); }
+.page-head .btn-ghost { border-color: var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
+.btn-sm { height: 30px; padding: 0 12px; font-size: 0.75rem; }
+.btn-icon-sm, .btn-action { height: 30px; min-width: 30px; border-radius: var(--radius-sm); }
+.btn-icon-sm:hover, .btn-action:hover { background: var(--primary-subtle); border-color: var(--primary-border); color: var(--primary); }
+.icon-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: var(--radius); }
+.icon-btn:hover { background: var(--surface-sunken); border-color: var(--border); }
+
+.input, select.input, textarea.input {
+    min-height: 36px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    font-size: 0.8125rem;
+    /* Viền tiêu điểm hiện NGAY: `app.css` khai transition cả box-shadow, nên viền mờ dần 120ms.
+       Chỉ giữ border-color trong transition (11/11/2026). */
+    transition: border-color var(--transition-fast);
+}
+.input:hover { border-color: var(--text-dim); }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+.form-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
+
+/* Lọc: gạch chân đỏ, không viên thuốc */
+.source-tab { border-bottom: 2px solid transparent; color: var(--text-dim); font-weight: 500; }
+.source-tab:hover { color: var(--text); border-bottom-color: var(--border-light); }
+.source-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+/* ── B. Nhịp màu trong nội dung ───────────────────────────── */
+table.tactical thead {
+    background: var(--gold-subtle);
+    border-bottom: 2px solid var(--gold);
+}
+table.tactical th {
+    color: var(--gold-ink);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0.01em;
+}
+table.tactical tbody tr:hover, tbody tr:hover > .td-cell { background: var(--primary-subtle); }
+table.tactical td, .td-cell { border-bottom: 1px solid var(--surface-sunken); color: var(--text-muted); }
+.td-title-cell, .td-name-cell { color: var(--text); font-weight: 600; }
+
+.tag, .tag-sm {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 2px 8px;
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+}
+.tag-primary { background: var(--primary-subtle); color: var(--primary); border-color: var(--primary-border); }
+.tag-success { background: var(--success-subtle); color: var(--success); border-color: var(--success-border); }
+.tag-warning, .tag-warn { background: var(--warning-subtle); color: var(--warning); border-color: var(--warning-border); }
+.tag-error { background: var(--error-subtle); color: var(--error); border-color: var(--error-border); }
+.tag-muted { background: var(--surface-sunken); color: var(--text-dim); }
+.tag-file-upload, .tag-file, .tag-realtime {
+    background: var(--gold-subtle);
+    color: var(--gold-ink);
+    border-color: var(--gold-border);
+}
+
+/* Hàng việc cần xử lý: vạch màu theo mức */
+.attention-row {
+    border-bottom: 1px solid var(--surface-sunken);
+    box-shadow: inset 3px 0 0 var(--border-light);
+    padding: 12px 16px;
+}
+.attention-row:hover { background: var(--surface-alt); }
+.attention-row:has(.tag-error) { box-shadow: inset 3px 0 0 var(--error); }
+.attention-row:has(.tag-warning) { box-shadow: inset 3px 0 0 var(--warning); }
+.attention-row:has(.tag-success) { box-shadow: inset 3px 0 0 var(--success); }
+.attention-row .tag { background: inherit; }
+
+/* ── C. Tương phản chữ ────────────────────────────────────── */
+.page-title-text {
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+}
+.page-title-text::after { background: var(--gold); height: 3px; width: 40px; }
+.page-description { font-size: 0.8125rem; color: var(--text-muted); }
+
+/* ── Màn chi tiết: đầu biên bản ───────────────────────────── */
+.doc-eyebrow { color: var(--primary); font-weight: 700; letter-spacing: 0.06em; }
+.meeting-title { font-size: 1.625rem; font-weight: 700; letter-spacing: -0.024em; }
+.detail-header { border-bottom: 1px solid var(--gold-border); padding-bottom: 12px; }
+.detail-info-bar { border-bottom: 1px solid var(--border); }
+.detail-info-bar .tab-btn { font-weight: 500; color: var(--text-dim); }
+.detail-info-bar .tab-btn:hover { color: var(--text); }
+.detail-info-bar .tab-btn.is-active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.detail-info-code {
+    color: var(--primary);
+    border-color: var(--primary-border);
+    background: var(--primary-subtle);
+    box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--primary-subtle);
+}
+.detail-view-toggle { border-radius: var(--radius); }
+.detail-view-toggle .tab-btn-sm.is-active { background: var(--primary-subtle); color: var(--primary); }
+.detail-section-title { color: var(--gold-ink); font-weight: 700; }
+.detail-back-btn { color: var(--text-muted); font-weight: 600; }
+.detail-back-btn:hover { color: var(--primary); }
+
+/* Bản ghi: vạch màu người nói ở cột giờ */
+.ts-segment { border-bottom: 1px solid var(--surface-sunken); box-shadow: inset 3px 0 0 transparent; }
+.ts-segment:hover { background: var(--surface-alt); }
+.ts-segment.active { background: var(--primary-subtle); box-shadow: inset 3px 0 0 var(--primary); }
+.ts-timestamp { color: var(--text-dim); }
+.ts-timestamp:hover { color: var(--primary); }
+.ts-speaker-label { color: var(--primary); font-weight: 700; }
+.ts-text { color: var(--text); }
+.ts-bubble-name { color: var(--primary); }
+
+/* Tóm tắt, trích dẫn, việc cần làm */
+.summary-card { border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.summary-section { border-top: 1px solid var(--gold-border); }
+.summary-source { color: var(--gold-ink); }
+.citation-item { background: var(--surface); border-color: var(--border); border-left: 3px solid var(--gold); }
+.citation-item:hover { border-left-color: var(--primary); box-shadow: var(--shadow-sm); }
+.citation-jump { color: var(--primary); font-weight: 600; }
+.action-row { border-bottom: 1px solid var(--surface-sunken); }
+.action-row:hover { background: var(--surface-alt); }
+.action-source-label { color: var(--gold-ink); }
+
+/* ── D. Trạng thái & chuyển động ──────────────────────────── */
+.toast {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--text-muted);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+.toast-success { border-left-color: var(--success); }
+.toast-error { border-left-color: var(--error); }
+.toast-info { border-left-color: var(--info); }
+.alert-error, .alert-success, .alert-primary, .ai-error-card, .summary-alert-error, .status-error-box {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--error);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.alert-success { border-left-color: var(--success); }
+.alert-primary { border-left-color: var(--primary); }
+.modal-overlay { background: var(--overlay); }
+.modal-overlay > .card, .modal-card { border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); }
+.empty-message, .empty-msg, .note-empty, .segment-empty {
+    border: 1px dashed var(--border-light);
+    border-radius: var(--radius);
+    background: var(--surface-alt);
+    color: var(--text-dim);
+}
+.skeleton { background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--surface-alt) 50%, var(--surface-sunken) 75%); }
+
+/* ── Phân trang: một thanh, nút đều, trang hiện tại nổi ───── */
+#meetings-pagination, .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+#meetings-pagination .btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    box-shadow: none;
+    border-color: var(--border);
+    background: var(--surface);
+}
+#meetings-pagination .btn:hover { border-color: var(--primary-border); color: var(--primary); background: var(--primary-subtle); }
+#meetings-pagination .btn[data-page="current"], #meetings-pagination .btn.is-current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+}
+#meetings-pagination > span { font-variant-numeric: tabular-nums; }
+
+/* ── Đăng nhập: bìa đỏ, chữ trắng, đường vàng ─────────────── */
+.login-intro { background: var(--cover-bg); }
+.login-intro-brand { color: var(--on-primary); }
+.login-intro h1 { color: var(--cover-text); }
+.login-intro-content > p { color: var(--cover-muted); }
+.login-capabilities { border-top-color: var(--cover-rule); }
+.login-capabilities li { border-bottom-color: var(--cover-rule); color: var(--on-primary); }
+.login-capabilities li::before { color: var(--cover-accent); }
+.login-intro-footer { color: var(--cover-foot); }
+.login-card { background: transparent; }
+.login-brand { color: var(--text); }
+.login-footer { border-top-color: var(--border); }
+.login-footer-contact { color: var(--text-muted); }
+#login-btn { box-shadow: 0 2px 8px var(--primary-glow); }
+/* Selector id (1,0,0) ở dòng trên đè `.btn:focus-visible` (0,2,0) ⇒ nút đăng nhập KHÔNG BAO GIỜ
+   hiện viền tiêu điểm (đo được bằng Tab thật). Bù lại bằng id + pseudo (1,1,0). */
+#login-btn:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.login-error { border-left: 3px solid var(--error); }
+
+/* ── E. Biểu tượng: hai cỡ, một màu theo ngữ cảnh ─────────── */
+.fas, .far, .fab { font-size: 0.8125rem; line-height: 1; }
+.btn .fas, .btn .far { font-size: 0.8125rem; }
+.btn-icon-sm .fas, .btn-action .fas { font-size: 0.8125rem; }
+.sidebar-nav a i { font-size: 0.8125rem; width: 20px; }
+.card-title i { font-size: 0.8125rem; }
+.tag .fas { font-size: 0.75rem; }
+
+/* ── Màn hẹp ──────────────────────────────────────────────── */
+@media (max-width: 60rem) {
+    header { padding: 0 12px; }
+    .page-title-text { font-size: 1.375rem; }
+    .stat-value { font-size: 1.625rem; }
+}
+
+/* ── Tinh chỉnh sau khi nhìn bản render (07/11) ───────────── */
+/* app.css đặt bóng trong .theme-light nên phải ghi đè ở đúng lớp đó */
+.theme-light {
+    --shadow-sm: 0 1px 2px rgba(20, 24, 29, 0.06), 0 1px 3px rgba(20, 24, 29, 0.05);
+    --shadow-md: 0 6px 16px rgba(20, 24, 29, 0.09);
+    --shadow-lg: 0 16px 40px rgba(20, 24, 29, 0.14);
+}
+:root { --border: #e7e0d5; --border-light: #cfc5b6; }
+.card { border-color: var(--border); }
+
+.stats-grid { border-color: var(--border); }
+
+/* Dải số liệu: cho số có chỗ thở, nhãn tách khỏi số */
+.stats-grid > .card { padding: 16px 20px; gap: 8px; }
+.stat-label { font-size: 0.8125rem; color: var(--text-muted); }
+.stat-value { margin-top: 2px; }
+
+/* Hàng việc: metadata xếp cột phải, chữ đậm hơn để đọc được */
+.attention-row { align-items: center; }
+.attention-row-main { font-weight: 500; }
+.attention-row > span.text-dim, .attention-row > span:not(.attention-row-main):not([class*="tag"]) {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+.attention-row .tag { margin-left: auto; }
+.attention-row > span:last-child { margin-left: 8px; }
+
+/* Nhãn lỗi: chữ đậm hơn cho đủ tương phản */
+.tag-error { color: var(--error-strong); border-color: var(--error-tint); }
+.tag-warning, .tag-warn { color: var(--warning-ink); }
+
+/* Gạch chân tiêu đề: dày và vàng đậm hơn */
+.page-title-text::after { height: 4px; width: 44px; background: var(--gold-bar); }
+
+/* Đầu trang: nút tiện ích thẳng hàng đáy với tiêu đề */
+.dashboard-page > .page-head { align-items: center; }
+
+/* ── Joyful pass (07/11): học từ Oura (nền ấm, alpha, 8px) và Town (pill, 200ms) ── */
+/* 1. Chip trạng thái thành viên thuốc: rẻ nhất và rõ nhất để bớt khô */
+.tag, .tag-sm, .tag-file, .tag-file-upload, .tag-realtime, .tag-muted { border-radius: 999px; padding: 4px 12px; }
+/* 1b. Nhãn "chưa rõ …" là việc cần bổ sung, không phải nhãn chết: cho màu hổ phách */
+.attention-row .tag-muted { background: var(--warning-subtle); color: var(--warning-ink); border-color: var(--warning-border); }
+/* 2. Nút phụ + nút biểu tượng tròn; nút chính giữ chữ nhật mềm để vẫn trang trọng */
+.btn-sm, .btn-icon-sm, .btn-action, .icon-btn { border-radius: 999px; }
+.btn-icon-sm, .btn-action { min-width: 32px; }
+/* 3. Số liệu lớn hơn, số đầu tiên mang màu đỏ — "khoảnh khắc" của màn Tổng quan */
+.stat-value { font-size: 2.5rem; }
+/* 4. Dải vàng dày hơn một nhịp */
+.stats-grid { box-shadow: inset 0 4px 0 var(--gold), var(--shadow-sm); }
+/* 5. Rê chuột: nhấc nhẹ 1px, không nảy */
+.card { transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition); }
+/* Nhấc thẻ khi rê chuột: chỉ trên thiết bị có con trỏ thật — cảm ứng sẽ dính trạng thái hover
+   sau khi chạm (11/11/2026). Màu/bóng khi hover vẫn để nguyên cho mọi thiết bị. */
+@media (hover: hover) and (pointer: fine) {
+    .card:hover { transform: translateY(-1px); }
+}
+/* `app.css` (lớp cũ) bật hiệu ứng nhấc cho hai lớp thẻ này mà KHÔNG có cổng con trỏ ⇒ trên máy
+   cảm ứng chúng dính trạng thái nhấc sau khi chạm. Tắt ở lớp thắng rồi bật lại có cổng (11/11/2026). */
+.stat-card:hover,
+.quick-card:hover { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .stat-card:hover { transform: translateY(-2px); }
+    .quick-card:hover { transform: translateY(-1px); }
+}
+.btn:active { transform: translateY(1px); }
+/* 6. Hàng bảng: vạch đỏ mảnh xuất hiện khi rê — phản hồi rõ mà không ồn */
+tbody tr { box-shadow: inset 3px 0 0 transparent; transition: box-shadow var(--transition), background var(--transition); }
+tbody tr:hover { box-shadow: inset 3px 0 0 var(--primary); }
+/* nhãn trạng thái giữ đúng sắc thái của nó, không bị nền trắng của hàng nuốt */
+.attention-row .tag-error { background: var(--error-subtle); }
+.attention-row .tag-warning, .attention-row .tag-warn { background: var(--warning-subtle); }
+.attention-row .tag-success { background: var(--success-subtle); }
+/* 7. Nhãn nhóm menu mềm hơn, bớt "bảng hiệu" */
+.sidebar-label { letter-spacing: 0.06em; color: var(--text-muted); }
+/* 8. Rê vào mục menu: chữ đỏ nhẹ + nhích 2px */
+.sidebar-nav a { transition: background var(--transition), color var(--transition); }
+/* (11/11/2026) BỎ `.sidebar-nav a:hover { padding-left: 12px }` — đo trên bản chạy: luật này
+   VÔ HIỆU. `#app-sidebar .sidebar-nav a` đã khai `padding: 0.5rem 0.75rem` (12px) và transition
+   riêng (background-color, color), nên hover không đổi được gì và `transition: padding-left`
+   không bao giờ chạy. Đo trước khi bỏ: padding-left = 12px ở cả hai trạng thái, đúng 12px. */
+/* 9. Ô trống: viền đứt mềm, bo 12, nền ấm */
+.empty-message, .empty-msg, .note-empty, .segment-empty { border-radius: var(--radius-lg); border-color: var(--border-light); }
+/* 10. Thẻ bọc số liệu: tách nền ấm cho dải số */
+.stats-grid > .card { background: transparent; }
+.stats-grid > .card:first-child { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+
+/* ── v7.2 · Kỷ luật kiểu trang đoạt giải (đo ViV + DeepBook, 07/11) ──────────
+   ViV: 2 màu, 0 bo góc, 0 bóng, chữ 96px/14px = 6,9×
+   DeepBook: 1 màu nhấn, 0 bóng, chữ 48px dùng 189 lần, body 15–16 → 3×
+   Kết luận: "xịn" đến từ TƯƠNG PHẢN CỠ CHỮ + KỶ LUẬT BÓNG, không từ hiệu ứng.
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* 1. Tương phản display: 26 → 32, số liệu 40 → 48 (tỷ lệ body 15 ⇒ 3,2×) */
+.page-title-text { font-size: 2rem; }
+.meeting-title { font-size: 2rem; }
+.stat-value { font-size: 3rem; letter-spacing: -0.035em; }
+@media (max-width: 60rem) {
+    .page-title-text, .meeting-title { font-size: 1.625rem; }
+    .stat-value { font-size: 2rem; }
+}
+
+/* 2. Bỏ bóng khỏi thẻ: độ sâu đến từ nền ấm + viền, như ViV/DeepBook (0 bóng).
+      Chỉ giữ bóng cho lớp nổi thật: hộp thoại, toast, dải số liệu. */
+.card { box-shadow: none; }
+.card:hover { box-shadow: none; border-color: var(--border-light); }
+.card-header { background: var(--surface-alt); }
+.chart-container { box-shadow: none; }
+.summary-card { box-shadow: none; }
+
+/* 3. Hai nhịp chuyển động: tương tác 150ms, khối lớn 400ms (ViV: 0.15 / 0.5–0.8) */
+.modal-overlay > .card, .modal-card { transition: transform var(--transition-large), opacity var(--transition-large); }
+.chart-container, .stats-grid { transition: border-color var(--transition), background var(--transition); }
+
+/* 4. Hình khối đặc trưng: con dấu mã cuộc họp cắt góc như tấm vé (Grail) */
+.detail-info-code {
+    border: 0;
+    background: var(--primary-subtle);
+    color: var(--primary);
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    box-shadow: none;
+    padding: 4px 12px;
+    font-weight: 700;
+}
+/* 5. Hàng bảng: bỏ vạch đỏ khi rê (ồn) — giữ nền nhạt, đúng kỷ luật 1 màu nhấn */
+tbody tr:hover { box-shadow: none; }
+
+/* 6. Dải số liệu thật: .stats-grid > .stat-card > .card-label + .stat-value-lg
+      (đã kiểm DOM sống — bản đầu tôi phủ nhầm .stat-grid/.stat-value nên số vẫn 28px). */
+.stat-grid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 4px 0 var(--gold);
+    overflow: hidden;
+    gap: 0;
+}
+.stats-grid > .stat-card { background: transparent; border: 0; border-left: 1px solid var(--border); border-radius: 0; padding: 16px 20px; box-shadow: none; }
+.stats-grid > .stat-card:first-child { border-left: 0; }
+.stats-grid .card-label { font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); margin: 0 0 4px; }
+.stats-grid .stat-value-lg { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin: 0; }
+.stats-grid > .stat-card:first-child .stat-value-lg { color: var(--primary); font-size: 3rem; }
+.stats-grid > .stat-card:hover { background: var(--surface-alt); }
+.stat-label { font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+.stat-value { font-size: 3rem; font-weight: 800; letter-spacing: -0.035em; color: var(--text); line-height: 1.1; }
+.stat-grid > .stat-card:first-child .stat-value { color: var(--primary); }
+.stat-desc { font-size: 0.75rem; color: var(--text-dim); }
+
+/* ── v7.3 · Mượn từ Interaction Library + premotio (nominee 11/2026) ─────────
+   Interaction Library: mỗi mục là một "gáy sổ" — số 01, 02… ở đầu, nhãn 3 tầng,
+   xếp khít, rê vào thì "rút" cuốn sổ ra khỏi kệ.
+   premotio: thanh/nút dạng viên thuốc, chữ display lớn, nhiều khoảng trắng.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* 1. (Đã bỏ) Đánh số 01/02 kiểu gáy sổ: cột 1 là checkbox nên số chen vào giữa
+   ô chọn và tiêu đề, không căn được thành cột. Bỏ hẳn — bảng vốn đã đủ mốc
+   (checkbox, tiêu đề, thời gian, trạng thái). Ghi lại để không thử lần nữa. */
+
+/* 3. Nút hành động chính dạng viên thuốc (premotio): rẻ, thấy ngay */
+header .btn-primary, .page-head .btn-primary, #create-meeting-btn { border-radius: 999px; padding-left: 20px; padding-right: 20px; }
+
+/* 4. Tiêu đề dài trong bảng: cho dòng thở như "gáy sổ" xếp khít nhưng không bí */
+#meetings-table-region td .td-title-cell, #meetings-table-region .td-title-cell { line-height: 1.35; }
+
+/* ── v7.4 · Học từ 3 đối thủ AI note-taking (đo 07/11) ─────────────────────
+   Jamie: mực gần đen trên trắng, một nhấn tím, chuyển động 150/200ms
+   Granola: 134 phần tử pill, chữ nhỏ (12/14/16/24), chuyển động 150/300ms
+   Voicenotes: nền kem ấm, một nhấn xanh, 55 pill, chuyển động 150/300ms
+   ⇒ Chữ nhỏ + pill + MỘT nhấn + nền ấm = ngôn ngữ chung của cả 3. Ta đã đúng
+     hướng; thứ còn thiếu là "khoảnh khắc" ở màn GHI ÂM — hành động chính.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* 1. Ba nhịp chuyển động như đối thủ: 150 (tương tác) · 300 (mặt phẳng) · 400 (lớp nổi) */
+
+/* 2. Khối ghi âm: làm rõ hành động chính bằng hình khối, không bằng hiệu ứng */
+.recording-toolbar { background: var(--surface-alt); padding: 16px 20px; gap: 12px; }
+#mode-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+#status-text { font-size: 0.75rem; color: var(--text-muted); margin: 4px 0 0; }
+
+/* 3. Nhãn REC thành viên thuốc đỏ, chấm nhấp như nhịp tim (tôn trọng giảm chuyển động) */
+#rec-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--error-subtle);
+    border: 1px solid var(--error-tint);
+    color: var(--error-strong);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+#rec-indicator .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--error);
+    position: relative;
+}
+/* Vòng lan tách ra pseudo-element: chỉ đổi opacity + transform (composite). Bản cũ animate
+   `box-shadow` 0 → 7px vô hạn ⇒ paint lại mỗi khung hình suốt phiên ghi âm. */
+#rec-indicator .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--error);
+    opacity: 0;
+    transform: scale(1);
+    pointer-events: none;
+    animation: recPulse 1.6s var(--ease-out) infinite;
+}
+@keyframes recPulse {
+    0%   { opacity: 0.45; transform: scale(1); }
+    70%  { opacity: 0;    transform: scale(2); }
+    100% { opacity: 0;    transform: scale(1); }
+}
+
+/* 4. VU-meter: cột bo tròn, đỏ khi mạnh — đây là "nhịp thở" của màn ghi âm */
+#vu-meter { display: flex; align-items: flex-end; gap: 4px; height: 18px; }
+#vu-meter > div {
+    width: 3px;
+    height: 18px;                 /* cao cố định = chiều cao khung; mức âm lượng là scaleY */
+    transform-origin: bottom;
+    transform: scaleY(0.17);
+    border-radius: 999px;
+    background: var(--primary);
+    opacity: 0.35;
+    /* JS ghi mức mỗi gói âm thanh (~20 lần/giây). Transition trên `height` khiến mỗi lần ghi
+       là một lần layout; scaleY chỉ composite. */
+    transition: opacity var(--transition-fast);
+}
+#rec-indicator:not(.hidden) ~ #vu-meter > div { opacity: 0.9; }
+
+/* 5. Nút kết thúc: pill đỏ, chữ trắng, là hành động duy nhất nổi ở khối này */
+#stop-btn { border-radius: 999px; padding: 0 16px; font-weight: 700; }
+#stop-btn.btn-danger { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+#stop-btn.btn-danger:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
+#pause-btn, #invite-view-btn { border-radius: 999px; }
+
+/* 6. Tab ghi âm: gạch chân đỏ, chữ 13px — như Granola giữ tab mảnh, không nặng */
+.recorder-tab { font-size: 0.8125rem; font-weight: 600; color: var(--text-dim); }
+.recorder-tab.active { color: var(--primary); }
+.recorder-tab-icon { font-size: 0.8125rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    #rec-indicator .status-dot,
+    #rec-indicator .status-dot::after { animation: none; }
+}
+
+/* ── v7.5 · Serif cho tiêu đề tài liệu (Granola dùng slab serif cho display) ── */
+.page-title-text, .meeting-title, .login-intro h1 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+.page-title-text { font-size: 2rem; }
+.meeting-title { font-size: 2rem; line-height: 1.22; }
+.login-intro h1 { font-size: 2.5rem; line-height: 1.15; }
+/* Tên cuộc họp trong bảng cũng là "tên văn bản": cho serif, cùng cỡ, chỉ đổi chất chữ */
+.td-title-cell, .td-name-cell { font-family: var(--font-sans); }
+/* Tiêu đề mục trong biên bản giữ sans để không thành hai giọng serif cạnh nhau */
+
+/* ── v7.6 · Trục ba chặng trước–trong–sau (học Granola, áp vào app) ─────────
+   Thay dải 5 tab ngang hàng bằng 3 chặng theo thời gian cuộc họp.
+   Vẫn là .tab-btn + activeWorkspaceTab nên JS/HTMX không đổi.
+   ──────────────────────────────────────────────────────────────────────── */
+.detail-info-bar { padding: 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+.stage-rail { display: flex; align-items: stretch; width: 100%; }
+.stage-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 20px;
+    border-right: 1px solid var(--border);
+    flex: 0 0 auto;
+    transition: background var(--transition), box-shadow var(--transition);
+}
+.stage-group:last-child { border-right: 0; }
+.stage-group-wide { flex: 1 1 auto; }
+.stage-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-dim);
+}
+.stage-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    border: 1px solid var(--border-light);
+    color: var(--text-dim);
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.stage-group.is-current { background: var(--surface-alt); box-shadow: inset 0 -2px 0 var(--primary); }
+.stage-group.is-current .stage-label { color: var(--text); }
+.stage-group.is-current .stage-num { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.stage-group .tab-switch { background: transparent; padding: 0; gap: 12px; }
+.stage-group .tab-btn { padding: 2px 0; font-size: 0.8125rem; border-bottom: 2px solid transparent; }
+.stage-group .tab-btn.is-active { border-bottom-color: var(--primary); }
+.stage-group .tab-btn i { color: inherit; }
+
+@media (max-width: 60rem) {
+    .stage-rail { flex-wrap: wrap; }
+    .stage-group { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+    .stage-group:last-child { border-bottom: 0; }
+}
+
+/* ── v7.7 · Ô trống có hình nét mảnh (Jamie / Voicenotes đều làm) ───────────
+   Hình 2 màu đỏ + vàng, nét 1.6px, tự vẽ; không icon-font, không ảnh raster.
+   Hiển thị bằng ::before nên KHÔNG đổi markup Go, không đổi colspan. */
+.empty-message::before,
+.empty-msg::before,
+.note-empty::before {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 88px;
+    margin: 0 auto 16px;
+    background: url('/static/img/empty-list.svg') center / contain no-repeat;
+    opacity: 0.9;
+}
+.segment-empty::before,
+#transcript-output .transcript-hint::before {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 88px;
+    margin: 0 auto 16px;
+    background: url('/static/img/empty-transcript.svg') center / contain no-repeat;
+    opacity: 0.85;
+}
+/* Bảng trống: cho hình thở, chữ canh giữa, bớt khung đứt nặng nề */
+td.empty-message, td .empty-message { padding-top: 24px; padding-bottom: 24px; }
+td.empty-message { border-bottom: 0; }
+.empty-message, .empty-msg, .note-empty, .segment-empty { border-color: transparent; background: transparent; }
+td.empty-message { background: transparent; }
+
+/* Lọc không ra kết quả thì dùng hình kính lúp, không dùng hình sổ */
+.empty-msg::before { background-image: url('/static/img/empty-search.svg'); }
+/* Chữ trong ô trống đọc được, không bợt */
+.empty-message, .empty-msg, .note-empty, .segment-empty { color: var(--text-muted); }
+
+/* ── v8.0 · Chờ AI: khung xương nhấp nhẹ thay câu "Đang phân tích…" ─────────
+   Granola dùng skeleton để quản lý kỳ vọng. Nhưng KHÔNG dùng vệt sáng lướt
+   (shimmer) — chỉ nhấp độ mờ, rẻ và không gây cảm giác "AI đang toả sáng".
+   Chỉ hiện khi thật sự đang chờ: htmx thay nội dung #summary-content khi có kết quả. */
+.ai-pending { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.ai-pending-line {
+    display: block;
+    height: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    animation: pendingPulse 1.5s ease-in-out infinite;
+}
+.ai-pending-line:nth-child(3) { animation-delay: 0.12s; }
+.ai-pending-line:nth-child(4) { animation-delay: 0.24s; }
+.ai-pending-line:nth-child(5) { animation-delay: 0.36s; }
+.ai-pending-70 { width: 70%; }
+.ai-pending-85 { width: 85%; }
+.ai-pending-90 { width: 90%; }
+.ai-pending-100 { width: 100%; }
+@keyframes pendingPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ai-pending-line { animation: none; opacity: 0.7; }
+}
+
+/* ── v8.1 · Sửa hai lỗi ĐO ĐƯỢC trên bản chạy, không phải lỗi cảm tính ─────
+   (1) `.sidebar-label` live = 11px dù v3 khai 12px: app.css có
+       `#app-sidebar .sidebar-nav > .sidebar-label` (id + 2 class) đè selector của v3.
+       Phải khai với specificity cao hơn mới thắng.
+   (2) Nhãn 11px màu alpha .55 chỉ đạt 3.97:1 — dưới ngưỡng AA 4.5:1 cho chữ nhỏ. */
+#app-sidebar .sidebar-nav .sidebar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: none;
+}
+/* Chữ phụ nhỏ dùng text-dim nay đã đạt 4.99:1 trên nền trắng, 4.55:1 trên nền kem */
+
+/* Chữ chân bìa: màu cũ trên nền đỏ chỉ 3,93:1 (trượt AA). Nay dùng trắng 92% ≈ 5,6:1. */
+
+/* ── v8.2 · Đầu biên bản: 2 nút chính + menu ⋯ (dữ liệu: xem DESIGN) ─────────
+   Trước: 5 nút ngang hàng, mắt phải quét 5 lựa chọn mỗi lần mở biên bản.
+   Sau: Xuất Word (việc cuối) · Sửa · còn lại vào menu. Dùng <details> nên
+   không cần JS, vẫn bấm được bằng bàn phím, Esc đóng bằng hành vi mặc định. */
+.header-menu { position: relative; display: inline-block; }
+.header-menu-toggle { list-style: none; cursor: pointer; user-select: none; }
+.header-menu-toggle::-webkit-details-marker { display: none; }
+.header-menu[open] .header-menu-toggle { background: var(--surface-sunken); }
+.header-menu-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 232px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    z-index: 40;
+}
+.header-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+.header-menu-item:hover { background: var(--surface-sunken); }
+.header-menu-item-danger { color: var(--error); }
+.header-menu-item-danger:hover { background: var(--error-subtle); }
+.header-menu-sep { height: 1px; background: var(--border); margin: 8px 4px; }
+
+/* Dải biểu đồ khi chưa đủ dữ liệu: nói thật thay vì vẽ đường phẳng ở 0 */
+.charts-empty { padding: 24px; text-align: center; }
+.charts-empty-text {
+    margin: 0 auto;
+    max-width: 46ch;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+/* Nhãn "Đang tóm tắt…" trên chặng 3: biết máy đang làm việc, không toast, không chuông */
+.stage-pending {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-left: 8px;
+}
+
+/* ── v9.0 · Cặp biểu đồ luôn là một cặp ─────────────────────────────────────
+   Có dữ liệu thì canvas, chưa đủ thì câu ghi chú, nhưng CẢ HAI thẻ luôn nửa hàng
+   và kề nhau. Không thẻ nào span trọn để thẻ kia ôm lỗ trống — lỗi cũ chỉ đổi chỗ. */
+.charts-grid > .chart-container { display: flex; flex-direction: column; min-height: 100%; }
+.chart-container .charts-empty-text { margin: auto 0; text-align: center; }
+
+/* Dòng đếm hàng đợi phải là cửa mở, không phải biển chỉ */
+.attention-more { padding: 12px 16px; border-top: 1px solid var(--surface-sunken); }
+.attention-more-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color var(--transition);
+}
+.attention-more-link:hover { color: var(--primary-hover); }
+
+/* Nhãn tệp âm thanh: chữ "Bản ghi" theo sans, ngày giờ theo mono (token số-thời gian) */
+.audio-file-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.audio-file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Nhãn chặng 3 khi job tự tóm tắt lỗi: màu cảnh báo, kèm nút tạo thủ công */
+.stage-pending-failed { color: var(--warning); }
+.stage-pending-failed .attention-more-link { font-size: 0.75rem; }
+
+/* ── v9.1 · Badge: MỘT hình học, đo được (07/11) ──────────────────────────────
+   Số đo TRƯỚC khi sửa, trên HTML thật của app: bảng cuộc họp có 38 badge với HAI
+   chiều cao (26,5 px và 28 px) và toàn bộ đặt canh theo đường chân chữ, nên badge
+   ngồi lệch xuống dưới dòng; trang Kết nối AI có badge cao 43–46 px vì câu mô tả
+   dài tự xuống dòng — độ dài câu quyết định chiều cao badge.
+   Nay: mọi badge cùng một hộp cao 20 px, chữ căn giữa, canh giữa theo dòng chữ,
+   không tự xuống dòng. Nhãn DÀI phải khai báo thêm `tag-wrap`. */
+.tag, .tag-sm, .tag-file, .tag-file-upload, .tag-realtime, .tag-muted,
+.tag-folder, .tag-folder-shared,
+.stage-pending {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 20px;
+    min-height: 20px;
+    padding: 0 8px;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Nhãn ngắn hay dài đều cùng một hộp: chỉ khác cỡ chữ, không khác padding
+   (nhịp khoảng cách là bội 4 — xem ui_gate.py) */
+
+/* Nhãn mô tả dài: được phép xuống dòng, canh theo đỉnh dòng để không đẩy hàng bảng */
+.tag.tag-wrap {
+    height: auto;
+    min-height: 20px;
+    max-width: 22ch;
+    padding: 2px 8px;
+    line-height: 1.35;
+    white-space: normal;
+    vertical-align: top;
+    text-align: left;
+}
+
+/* ── v9.2 · Ngân sách cột bảng cuộc họp (07/11) ───────────────────────────────
+   Số đo TRƯỚC, khung 1500 px: cột "Thao tác" 379,2 px — RỘNG NHẤT bảng, hơn cả cột
+   "Tên cuộc họp" 368,8 px, dù ô thao tác chỉ có ba nút biểu tượng; bốn cột chia đều
+   phần dư nên chỗ đáng đọc nhất lại hẹp nhất. (Không ô nào bị cắt chữ ở cả ba khổ
+   1500/1024/390 — lỗi là PHÂN BỔ, không phải thiếu cột.)
+   Nay: cột tên nhận toàn bộ phần dư; thời gian / trạng thái / thao tác co về đúng
+   nội dung. `min-width` giữ nguyên hành vi cuộn ngang ở khổ hẹp (trước: 640 px). */
+table.tactical.meetings-table { min-width: 640px; }
+table.tactical.meetings-table .th-name { width: 100%; }
+table.tactical.meetings-table .th-time,
+table.tactical.meetings-table .th-status,
+table.tactical.meetings-table .th-act { width: 1%; white-space: nowrap; }
+/* Co về đúng nội dung thì ba ô này phải CẤM xuống dòng, nếu không chúng co quá
+   tay: đo sau lần sửa đầu, ô thao tác còn 81 px nên ba nút tự rơi thành ba dòng
+   và hàng bảng cao 47,5 → 111,5 px. `nowrap` ở ô và ở hàng nút là điều kiện
+   để `width: 1%` dừng đúng tại bề rộng nội dung. */
+table.tactical.meetings-table td:nth-child(3),
+table.tactical.meetings-table td:nth-child(4),
+table.tactical.meetings-table td:nth-child(5) { white-space: nowrap; }
+table.tactical.meetings-table .tr-actions { flex-wrap: nowrap; }
+
+/* ── v9.3 · Nhãn nguồn ("Tệp"/"Họp") ĐỨNG TRƯỚC tên cuộc họp (07/11) ──────────
+   Đặt sau tên thì nhãn trôi theo ĐỘ DÀI TÊN: 19 hàng, mỗi hàng một vị trí, không
+   hàng nào thẳng hàng nào — mắt phải quét zig-zag. Đưa lên trước thì nhãn thành
+   một cột mốc cố định, tên cuộc họp vẫn là thứ đọc được nhiều chỗ nhất.
+   Số đo TRƯỚC khi chỉnh dọc: nhãn nằm THẤP hơn đường giữa dòng chữ 2,25 px và dính
+   sát chữ (hở 0 px). Ứng viên được THỬ và đo: middle +2,25 · baseline +2,00 ·
+   text-bottom −1,50 · text-top +1,50 · -webkit-baseline-middle +5,50 ·
+   **middle + margin-bottom 4px ⇒ +0,25 px**. Chọn cái cuối; hở ngang 8 px theo nhịp 4. */
+.td-title-cell .tag,
+.td-name-cell .tag {
+    vertical-align: middle;
+    margin-bottom: 4px;
+    margin-left: 0;
+    margin-right: 8px;
+}
+/* Nhãn đứng trước nên tên cuộc họp phải bắt đầu cùng một mốc: hai nhãn nguồn khác
+   chữ ("Tệp"/"Họp") mà rộng khác nhau thì tên lại lệch — đo sau khi đổi thứ tự,
+   chênh lệch mép trái của chữ giữa các hàng phải bằng 0. */
+.td-title-cell .tag-sm { min-width: 44px; }
+
+/* ── v9.4 · Dấu son thay cho ảnh robot 3D (07/11) ─────────────────────────────
+   Ảnh cũ là robot dựng 3D màu navy–cyan–indigo, 1,5 MB: lạc hẳn bảng màu ấm
+   (đỏ son · vàng · trắng trên nền kem) và nặng gấp ~2.300 lần tệp SVG thay thế.
+   Nay dùng `static/img/brand-mark.svg` — dấu son đỏ, bốn vạch sóng âm trắng, một
+   vạch vàng. Trên bìa đăng nhập nền ĐỎ, con dấu đỏ cần một tấm giấy trắng bên dưới để
+   đọc ra hình con dấu; trên thanh bên nền giấy thì tấm ấy gần như không thấy. */
+.login-intro-brand img {
+    /* Trên bìa ĐỎ dùng bản không có tấm son (chỉ sóng âm trắng + vạch vàng): đặt tấm
+       son đỏ lên nền đỏ thì nó thành cái khung, đo trên trang thật xong mới đổi. */
+    width: 44px;
+    height: 44px;
+}
+
+/* ── v9.5 · Hết teal của nhận diện CŨ trên thanh bên (07/11) ─────────────────
+   Phép dò màu trên app THẬT (đăng nhập bằng biểu mẫu, 8 màn) bắt được sắc mint
+   đó 40 lần, toàn bộ ở vùng sidebar, có mặt ở MỌI màn: màu viết tay trong
+   app.css (nhận diện v6 teal). Thanh bên nay là nền trắng nên mint nhạt gần như
+   vô hình — vừa lạc tông vừa hỏng tương phản.
+   Mục đang chọn và biểu tượng thư mục đang mở dùng họ nhấn đỏ (một màu một nghĩa). */
+#app-sidebar .sidebar-nav a.active-link::before,
+#app-sidebar .sidebar-nav a.active-link i,
+#app-sidebar .sidebar-nav a:hover i,
+#app-sidebar .folder-item.active > i:first-child,
+#app-sidebar .folder-item.active-link > i:first-child { color: var(--primary); }
+#app-sidebar .sidebar-nav a.active-link::before { background: var(--primary); }
+
+/* ── v9.6 · Ba việc rẻ nhất từ bản kiểm kê 07/11 ──────────────────────────────
+   Số đo TRƯỚC (7 màn, chỉ phần tử đang hiển thị):
+   · 94 phần tử có cỡ chữ 13,3 px — cỡ MẶC ĐỊNH của trình duyệt cho phần tử biểu mẫu
+     (`button`/`input`/`select` không hưởng `font-size` của app). 13,3 không nằm trong
+     thang chữ {11,12,13,15,16,22,26,32,40,48}. Đo tiếp thì phần lớn là nút CHỈ CÓ
+     BIỂU TƯỢNG (glyph đã có cỡ riêng) nên sửa ở đây là sửa giá trị tính toán, không
+     phải sửa hình — vì thế chỉ đặt cho `button`/`select`, KHÔNG đụng `input`
+     (ô tick đang có kích thước riêng; cho nó thừa hưởng cỡ chữ là đổi cả ô tick).
+   · 14 nút nhỏ hơn 24 px — dưới ngưỡng chạm 24×24 của WCAG 2.2 AA (2.5.8):
+     `btn-enroll` cao 23 px, `timeline-segment` cao 20 px.
+   · 3 cụm khoảng cách lệch lưới 4: `tr-actions` gap 2 px (42 chỗ), `folder-row`/
+     `folder-tree` gap 2 px (28 chỗ), `sidebar-nav a` gap 10 px (49 chỗ).
+   KHÔNG đụng: nút cao 30 px (đã trên ngưỡng 24), bo góc (8 giá trị, gọn), nhãn in hoa
+   (8 chỗ), và không dùng `font: inherit` (nó kéo line-height + weight, nút sẽ cao thêm). */
+button, select, optgroup,
+button *, select * {
+    font-family: inherit;
+}
+button, select {
+    font-size: inherit;
+}
+
+/* Vùng chạm dưới 24 px: mở rộng chỗ bấm mà không đổi hình.
+   `timeline-segment` KHÔNG sửa được bằng ::after: đo bằng elementFromPoint phía trên
+   3 px vẫn rơi vào `DIV.timeline-section` — dải cha cắt/đè mất phần mở rộng. Muốn đạt
+   24 px thì phải TĂNG CHIỀU CAO dải timeline (đổi hình, 4 px) — để riêng, chờ chủ dự án. */
+.btn-enroll { min-width: 24px; min-height: 24px; }
+.btn-ghost-sm-icon { min-width: 24px; min-height: 24px; }
+
+/* Khoảng cách về lưới 4.
+   Bẫy đã vấp ngay trong đợt này: `.sidebar-nav a` và `.folder-tree` KHÔNG đổi vì
+   `app.css` khai chúng bằng `#app-sidebar …` (id + class) — độ ưu tiên cao hơn hẳn
+   selector lớp thuần. Phải viết đúng cấp, nếu không luật "đã thêm" mà số đo không nhúc nhích. */
+.tr-actions { gap: 4px; }
+.doc-title-block, .detail-view-toggle, .speaker-actions { gap: 4px; }
+.audio-player { gap: 8px; }
+#app-sidebar .folder-row,
+#app-sidebar .folder-tree { gap: 4px; }
+#app-sidebar .sidebar-nav a { gap: 8px; }
+#app-sidebar .sidebar-nav { padding: 12px 8px 16px; }
+.icon-btn { padding: 0; }
+
+
+/* ── v9.7 · Phản hồi tức thì + tooltip (07/11) ────────────────────────────────
+   Nút chậm trước đây không đổi gì cho tới khi máy chủ trả lời. Nay có trạng thái
+   "đang xử lý": chữ/biểu tượng mờ đi và một vòng xoay nhỏ hiện GIỮA nút, không đổi
+   kích thước nút (vòng xoay đặt absolute) nên bảng không nhảy.
+   Dưới `prefers-reduced-motion: reduce` vòng xoay ĐỨNG YÊN nhưng vẫn hiện — người
+   dùng cần biết "đã nhận", chỉ không cần chuyển động. */
+.is-busy { position: relative; cursor: progress; }
+.is-busy > * { opacity: 0.35; }
+.is-busy::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: busySpin 0.7s linear infinite;
+}
+@keyframes busySpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .is-busy::after { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}
+
+/* Tooltip thay cho `title` của trình duyệt (trễ ~1 giây, không style được, không
+   hiện trên cảm ứng). Hiện sau 400 ms khi rê chuột, hiện NGAY khi tab vào bằng bàn
+   phím; tắt bằng Esc, khi cuộn hoặc đổi kích thước cửa sổ. */
+.tip {
+    position: fixed;
+    z-index: 9999;
+    max-width: 260px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--on-primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.35;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .tip { transition: none; }
+}
+
+
+/* ── v9.8 · Thanh bên nền trắng: chữ trắng, hai mục cùng "đang chọn", nhịp chuyển động
+   và dải timeline (07/11) ─────────────────────────────────────────────────────
+
+   1) LỖI NGƯỜI DÙNG BÁO, đo được: rê chuột vào một mục thanh bên thì chữ đổi sang MÀU
+      TRẮNG trên nền trắng — mất chữ. Nguồn: `app.css` khai màu chữ trắng kèm `!important`
+      cho trạng thái rê chuột và đang-chọn, từ thời thanh bên còn nền xanh đậm. Có
+      `!important` nên phải đè bằng `!important` ở cấp `#app-sidebar`. Cùng lý do, nền rê
+      chuột đang là một lớp trắng mờ 7% nên mắt KHÔNG thấy thay đổi nào.
+   2) Nhịp chuyển động: token về ba nhịp (150 · 300, cộng 45 ms cho VU meter và 600 ms
+      cho thanh tiến trình — hai ngoại lệ có lý do), các giá trị lẻ 100/120/140/180/250
+      được quy về nhịp gần nhất.
+   3) Dải timeline cao 20 px ⇒ vùng bấm của đoạn thấp hơn ngưỡng 24 px (WCAG 2.2 AA).
+      Nâng dải lên 24 px là cách duy nhất hiệu quả (mở rộng bằng ::after đã đo là không ăn). */
+#app-sidebar .sidebar-nav a,
+#app-sidebar .sidebar-nav a:hover,
+#app-sidebar .folder-item,
+#app-sidebar .folder-item:hover { color: var(--text-muted) !important; }
+
+#app-sidebar .sidebar-nav a:hover,
+#app-sidebar .folder-item:hover {
+    color: var(--text) !important;
+    background: var(--surface-sunken);
+}
+
+#app-sidebar .sidebar-nav .active-link,
+#app-sidebar .sidebar-nav .active-link:hover,
+#app-sidebar .folder-item.active-link,
+#app-sidebar .folder-item.active-link:hover {
+    color: var(--primary) !important;
+    background: var(--nav-active);
+}
+
+/* (11/11/2026) Khối :root thứ tư đã gỡ — token chuyển động nay chỉ khai ở khối đầu tệp. */
+#global-progress { transition: transform 150ms ease, opacity 150ms ease; }
+.toast { transition: opacity 300ms ease, transform 300ms ease; }
+.upgrade-btn { transition: background 150ms ease, transform 150ms ease; }
+.tab-content { animation-duration: 150ms; }
+#app-sidebar .sidebar-nav a { transition: background-color 150ms ease, color 150ms ease; }
+@media (max-width: 900px) {
+    #app-shell > aside { transition: transform 300ms ease; }
+}
+
+.timeline-bar { height: 1.5rem; }
+
+
+/* ── v9.9 · Thẻ ghi chú biểu đồ co theo nội dung (08/11) ─────────────────────────
+   `align-items: stretch` của lưới kéo thẻ ghi chú cao bằng biểu đồ bên cạnh: một câu
+   trong khung 521×239. Cho thẻ ghi chú tự canh đầu dòng và siết lại. */
+.charts-grid > .chart-note {
+    align-self: start;
+    min-height: 0;
+    padding: 1rem 1.25rem;
+}
+.charts-grid > .chart-note .card-title { margin-bottom: 0.5rem; }
+.charts-grid > .chart-note .charts-empty-text { margin: 0; }
+
+/* Tiêu đề trang nhận tiêu điểm bằng mã sau khi đổi view (mẫu SPA) — không vẽ vòng tiêu điểm
+   vì nó không phải điều khiển; bàn phím vẫn đi tiếp vào bộ lọc ngay sau đó. */
+.page-title-text[tabindex="-1"]:focus { outline: none; }
+
+
+/* ── v10.0 · Menu hành động mỗi hàng bảng (08/11) ─────────────────────────────────
+   Ba nút mỗi hàng (Xem/Sửa/Xóa) là ba điểm dừng bàn phím một hàng — đo được 82/106
+   điểm dừng của cả trang nằm trong bảng. Gom lại thành một menu: mỗi hàng còn ô chọn
+   + một nút. Menu đặt `position: fixed` bằng JS để không bị vùng cuộn của bảng cắt. */
+.act-menu { position: relative; display: inline-flex; }
+.act-menu-btn { line-height: 1; }   /* nút ⋯ không kế thừa chiều cao chữ của ô bảng */
+.act-menu-list {
+    position: fixed;
+    z-index: 70;
+    min-width: 11rem;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.act-menu-list[hidden] { display: none; }
+.act-menu-list button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.act-menu-list button:hover { background: var(--surface-sunken); }
+.act-menu-list button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.act-menu-list button i { width: 14px; text-align: center; color: var(--text-dim); }
+.act-menu-list .act-menu-danger { color: var(--error); }
+.act-menu-list .act-menu-danger i { color: var(--error); }
+.td-title-open { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+    .act-menu-list { transition: none; }
+}
+
+
+/* ── v10.1 · Thùng rác theo chuẩn danh sách + CTA cho trạng thái rỗng (08/11) ─────
+   Thùng rác trước: 94 hàng, 188 nút, 5.662 px (6,29 màn). Nay có ô tìm, phân trang 25
+   dòng và menu hành động mỗi hàng. Cột thời gian/người xoá không được co theo nội dung
+   câu dài; cột tên nhận phần dư. */
+.trash-page .search-wrapper { margin-left: auto; }
+.trash-page th.th-act,
+.trash-page td.td-right { width: 1%; white-space: nowrap; }
+.trash-page th.trash-w-time,
+.trash-page th.trash-w-by { width: 1%; white-space: nowrap; }
+.trash-page td.td-title-cell { max-width: 34rem; }
+#trash-pagination { flex-wrap: wrap; padding: 8px 12px 12px; }
+.chart-note .chart-note-cta { margin-top: 10px; }
+
+
+/* ── v10.2 · Hai motion còn thiếu, đúng loại “dẫn dắt”, không phải trang trí ────────
+   Trước: `.toast` có transition 300 ms nhưng KHÔNG có trạng thái bắt đầu ⇒ toast hiện
+   ra tức thì (transition không có gì để chạy); `.act-menu-list` không có animation nào.
+   Nay: toast trượt vào từ mép phải, menu hành động phóng nhẹ từ 0.96. Cả hai chỉ đổi
+   `transform` + `opacity` (không đụng layout ⇒ không đẩy hàng, không gây reflow).
+   Dưới `prefers-reduced-motion` cả hai đứng yên nhưng vẫn hiện đủ. */
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+.toast { animation: toast-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateX(16px);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+@keyframes menu-in {
+    from { opacity: 0; transform: scale(0.96) translateY(-2px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.act-menu-list:not([hidden]) {
+    animation: menu-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: top right;
+}
+
+/* 3. Nội dung tab đổi mềm (150 ms). Nhắm ĐÚNG phần tử của màn chi tiết: các tab là
+   `[x-show]` mang lớp .content-area / .transcript-layout — không phải .tab-content
+   (lớp đó chỉ tồn tại trong CSS, không có trong template; nhắm vào nó là nhắm vào hư không). */
+.meeting-workspace .content-area,
+.meeting-workspace .transcript-layout { animation: fade-in 150ms ease-out; }
+
+/* Hàng bảng CHÈN MỚI (tạo/xoá xong, HTMX trả mảnh) trượt vào 140ms. JS gắn `.row-in` CHỈ cho
+   hàng có khoá chưa từng thấy trước lần hoán đổi ⇒ lọc/phân trang KHÔNG chạy hiệu ứng (bề mặt
+   bị chạm liên tục thì không đáng có chuyển động). Chỉ đổi opacity + transform. */
+@keyframes row-in {
+    from { opacity: 0; transform: translateY(-2px); }
+    to   { opacity: 1; transform: none; }
+}
+tbody tr.row-in { animation: row-in 140ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; }
+    .toast.is-leaving { transition: none; }
+    .act-menu-list:not([hidden]) { animation: none; }
+    .meeting-workspace .content-area,
+    .meeting-workspace .transcript-layout { animation: none; }
+    tbody tr.row-in { animation: none; }
+}
+
+
+/* ── v10.3 · Chữ trong điều khiển kế thừa + thang nút bốn bậc (09/11) ─────────────
+   Điều khiển biểu mẫu KHÔNG kế thừa font của trình duyệt: mặc định chúng lấy font hệ
+   thống ở 13,33 px, nên một nút nằm trong khối 13 px vẫn hiện 13,33 px — sai cả cỡ chữ
+   lẫn dòng cơ sở. Dùng `font: inherit` (đặt tường minh từng thuộc tính để KHÔNG nuốt
+   font-weight: nút chữ trong vùng soạn thảo phải giữ 600). */
+button, input, select, textarea, optgroup {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+/* Chiều cao nút: bốn bậc, không có bậc thứ năm. 24 = hàng dày, 32 = mặc định phụ,
+   40 = hành động chính, 44 = vùng chạm lớn (điện thoại, nút toàn khối). */
+.btn, .btn-enroll { min-height: 40px; }
+.btn-sm, .btn-icon-sm, .act-menu-btn, .tab-btn, .chip-btn { min-height: 32px; }
+.btn-xs, .btn-icon-xs, .tag-btn, .icon-btn { min-height: 24px; }
+.btn-lg, .btn-block { min-height: 44px; }
+
+/* Nút chỉ-biểu-tượng: vuông theo bậc, không để padding tự quyết chiều cao. */
+.btn-icon-sm, .act-menu-btn { width: 32px; height: 32px; padding: 0; }
+.btn-icon-xs, .icon-btn { width: 24px; height: 24px; padding: 0; }
+
+/* Nút chữ trong vùng soạn thảo giữ 600 — kế thừa font không được làm nhạt chữ. */
+.btn, .btn-sm, .btn-xs, .tab-btn, .chip-btn { font-weight: 600; }
+
+
+/* ── v10.4 · Đưa các nút còn lẻ về thang bốn bậc (09/11) ───────────────────────────
+   Đo trên app thật, còn tám chỗ lệch: 19, 28, 31, 35, 36, 42, 47, 68 px. Nguyên nhân
+   chia ba loại, và mỗi loại có cách chữa khác nhau:
+   (a) nút KHÔNG có luật CSS nào ⇒ trình duyệt tự đệm 1px 6px (6px lẻ, 54 chỗ ở thanh
+       công cụ biên bản). Chữa bằng cách KHAI luật, không bằng cách đè.
+   (b) nút có `height` cứng từ lớp cũ (`.btn-icon-sm` 28px) — ghi đè đúng cấp.
+   (c) "nút" thật ra là DÒNG danh sách (`.attention-row`) — chiều cao do nội dung quyết;
+       chỉ đặt sàn 44 px và khai ngoại lệ, không ép về bậc cứng. */
+
+/* (a) thanh công cụ biên bản: 54 nút từng mang padding mặc định của trình duyệt */
+.doc-toolbar-btn {
+    width: 32px; height: 32px; min-width: 32px;
+    padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* công tắc giao diện sáng/tối trong thanh tiêu đề */
+.theme-toggle button { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+
+/* (b) nút có chiều cao cứng ở lớp cũ */
+.translate-mode-tab { min-height: 32px; height: 32px; }
+.header-menu-item { min-height: 40px; }
+/* app.css:2108 đặt min-height 42px — `height: 40px` không thắng được `min-height`.
+   Phải hạ CẢ SÀN, không chỉ chiều cao. */
+.audio-play-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; }
+.btn-ghost-sm-icon { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.attention-more-link { min-height: 24px; padding: 0 4px; }
+
+/* .timeline-segment (26 nút trên dải thời gian bản ghi) cũng chưa từng có luật CSS:
+   mỗi nút mang đệm mặc định 1px 6px của trình duyệt. Đệm ngang 4px giữ nguyên hình
+   học của dải (chiều cao do lớp cha quyết), chỉ bỏ phần lẻ. */
+.timeline-segment { padding: 0 4px; }
+
+/* (c) NGOẠI LỆ ĐÃ KHAI: dòng "việc cần xử lý" là nút nhưng chiều cao theo nội dung
+   (47 px một dòng, 68 px hai dòng). Ép về 44 sẽ cắt chữ; sàn 44 giữ vùng chạm. */
+.attention-row { min-height: 44px; }
+
+
+/* ── v10.5 · Tổng quan: H1 là ngày, thẻ "Hôm nay" (09/11) ─────────────────────────
+   Hai điều kiện của đợt này:
+   (1) màn đầu KHÔNG cao thêm — nên mọi thứ mới phải nằm trong HAI dòng sẵn có của thẻ
+       (dòng nhãn và dòng số), không thêm dòng thứ ba;
+   (2) chữ ngày dùng serif, chữ số dùng mono + `tabular-nums` để hai chữ số không nhảy. */
+.page-date {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+.page-date-num {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+/* Thẻ 1: nhãn + pill + liên kết tuần trên MỘT dòng; số lớn ở dòng dưới. */
+.stat-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stat-card-today .card-label { margin: 0; }
+.stat-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--error-subtle);
+    color: var(--error);
+    white-space: nowrap;
+}
+.stat-link {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+}
+/* --primary-strong không được định nghĩa ở bất kỳ lớp nào — dùng thẳng --primary,
+   đừng mượn tên biến không tồn tại (cổng kiểm bắt đúng chỗ này). */
+.stat-link:hover { color: var(--primary); text-decoration-thickness: 2px; }
+
+
+/* ── v10.6 · Màn "Giọng mẫu" (09/11) ──────────────────────────────────────────────
+   Danh sách ba cột: tên + meta (giãn), hai nhãn đường dùng, hai nút. Ở khổ hẹp thì
+   nhãn và nút xuống dưới tên, không cắt chữ. */
+.vp-page { max-width: 78rem; }
+.page-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-dim); }
+.vp-card { padding: 0; }
+.vp-count { margin: 16px 20px 4px; }
+.vp-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+}
+.vp-row:first-of-type { border-top: 0; }
+.vp-main { min-width: 0; flex: 1 1 auto; }
+.vp-name { margin: 0; font-weight: 600; font-size: 15px; }
+.vp-meta { margin: 2px 0 0; font-size: 12px; color: var(--text-dim); }
+.vp-tags { display: flex; gap: 8px; flex: 0 0 auto; }
+.vp-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.vp-delete { color: var(--error); }
+.vp-delete:hover { background: var(--error-subtle); }
+.vp-empty { padding: 24px 20px; text-align: center; }
+.vp-audio { width: 100%; margin-top: 12px; }
+
+@media (max-width: 900px) {
+    .vp-row { flex-wrap: wrap; }
+    .vp-main { flex-basis: 100%; }
+}
+
+
+/* ── v10.9 · Thanh công tắc tóm tắt tự động (09/11) ───────────────────────────────
+   Ba dòng, không hơn: nhãn + công tắc, câu cảnh báo, và vết kiểm gần nhất. Câu cảnh báo
+   là nội dung phải đọc được, không phải chú thích mờ — nên để 12px màu chữ phụ, không 11px. */
+.ai-auto-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+}
+.ai-auto-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.ai-auto-label input { width: 16px; height: 16px; accent-color: var(--primary); }
+.ai-auto-hint { margin: 0; font-size: 12px; color: var(--text-dim); flex: 1 1 320px; }
+.ai-auto-state { margin: 0; font-size: 12px; color: var(--text-dim); flex-basis: 100%; }
+.ai-auto-state:empty { display: none; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Dialog xác nhận dùng <dialog> native (thay overlay div tự dựng).
+   Trình duyệt lo: top layer, chặn focus ra ngoài, Esc, ::backdrop, trả focus.
+   Ở đây chỉ định hình dáng + chặn cuộn xuyên (overscroll-behavior) — thiếu
+   hai luật overscroll thì lăn chuột trên backdrop vẫn cuộn trang phía sau.
+   ───────────────────────────────────────────────────────────────────────── */
+dialog.modal-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 16px;
+    border: 0;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    background: var(--surface);
+    color: var(--text);
+    animation: scale-in 150ms ease-out;
+}
+dialog.modal-dialog::backdrop {
+    background: var(--overlay);
+    backdrop-filter: blur(4px);
+    overflow: hidden;            /* ::backdrop không phải khung cuộn sẵn */
+    overscroll-behavior: contain;
+}
+dialog.modal-dialog:modal { overscroll-behavior: contain; }
+dialog.modal-dialog .modal-dialog-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--text); }
+dialog.modal-dialog .btn-sm { min-width: 72px; }

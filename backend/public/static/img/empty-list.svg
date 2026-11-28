@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+  <!-- Sổ trống: dùng cho danh sách chưa có gì -->
+  <rect x="26" y="12" width="68" height="64" rx="4" stroke="#d0201a"/>
+  <path d="M26 26h68" stroke="#a67c00"/>
+  <path d="M40 40h30" stroke="#a67c00"/>
+  <path d="M40 50h40" stroke="#a67c00" stroke-opacity="0.65"/>
+  <path d="M40 60h22" stroke="#a67c00" stroke-opacity="0.4"/>
+  <path d="M78 12v16l-6-4-6 4V12" stroke="#d0201a"/>
+  <circle cx="20" cy="70" r="2" fill="#a67c00" stroke="none"/>
+</svg>

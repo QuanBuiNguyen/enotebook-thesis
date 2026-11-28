@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+  <!-- Không tìm thấy: trang giấy + kính lúp -->
+  <rect x="22" y="14" width="56" height="60" rx="4" stroke="#a67c00"/>
+  <path d="M34 30h32" stroke="#a67c00" stroke-opacity="0.6"/>
+  <path d="M34 42h24" stroke="#a67c00" stroke-opacity="0.4"/>
+  <circle cx="76" cy="52" r="16" stroke="#d0201a"/>
+  <path d="M88 64l12 12" stroke="#d0201a"/>
+  <path d="M70 52h12" stroke="#d0201a" stroke-opacity="0.5"/>
+</svg>
