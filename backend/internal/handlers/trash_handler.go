@@ -111,7 +111,7 @@ func (h *TrashHandler) GetTrashPage(c *fiber.Ctx) error {
 	for _, m := range pageItems {
 		deletedAt := "—"
 		if !m.DeletedAt.Time.IsZero() {
-			deletedAt = m.DeletedAt.Time.Format("02/01/2006 15:04")
+			deletedAt = vnTime(m.DeletedAt.Time).Format("02/01/2006 15:04")
 		}
 		by := "—"
 		if m.DeletedBy != 0 {

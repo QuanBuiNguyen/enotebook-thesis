@@ -338,7 +338,7 @@ func (h *MeetingHandler) renderSpeakerProfiles(orgID uint, justSaved string) str
 				<span class="tag tag-sm" title="Dùng khi ghi âm trực tiếp">realtime %s</span>
 				%s<button hx-delete="/api/speakers/%d" hx-target="#voiceprint-list" hx-swap="innerHTML" hx-confirm="Xoá hồ sơ giọng mẫu %s? Các cuộc họp đã gán tên trước đó giữ nguyên." class="btn-icon-sm btn-no-border" title="Xoá hồ sơ"><i aria-hidden='true' class="fas fa-trash-alt text-xs"></i></button>
 			</div>
-		</div>`, html.EscapeString(p.DisplayName), badge, p.CreatedAt.Format("02/01/2006 15:04"), fileMark, realtimeMark, backfill, p.ID, html.EscapeString(p.DisplayName))
+		</div>`, html.EscapeString(p.DisplayName), badge, vnTime(p.CreatedAt).Format("02/01/2006 15:04"), fileMark, realtimeMark, backfill, p.ID, html.EscapeString(p.DisplayName))
 	}
 	return b.String()
 }

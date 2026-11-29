@@ -152,7 +152,7 @@ func renderRevisionListHTML(meetingID int, revisions []services.RevisionInfo) st
 		created := revision.CreatedAt
 		createdLabel := "không rõ"
 		if !created.IsZero() {
-			createdLabel = created.Format("15:04 02/01/2006")
+			createdLabel = vnTime(created).Format("15:04 02/01/2006")
 		}
 		fmt.Fprintf(&b, `<tr%s><td class="rev-col-num">#%d</td><td>%s</td><td>%s</td><td class="rev-col-num">%d</td><td>%s%s</td></tr>`,
 			rowClass, revision.Revision, html.EscapeString(createdLabel),

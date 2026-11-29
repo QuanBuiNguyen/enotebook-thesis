@@ -1547,7 +1547,7 @@ func (h *MeetingHandler) GetMeetingsTable(c *fiber.Ctx) error {
 					</div>
 				</td>
 			</tr>`,
-			checkbox, m.ID, sourceBadge, htmlpkg.EscapeString(m.Title), folderTag, m.StartTime.Format("02/01/2006 15:04"), statusClass, statusText, actions)
+			checkbox, m.ID, sourceBadge, htmlpkg.EscapeString(m.Title), folderTag, vnTime(m.StartTime).Format("02/01/2006 15:04"), statusClass, statusText, actions)
 	}
 
 	// Vùng đếm/phân trang đi kèm mọi phản hồi của bảng (kể cả khi rỗng).
@@ -1566,7 +1566,7 @@ func (h *MeetingHandler) GetEditMeetingForm(c *fiber.Ctx) error {
 		htmlpkg.EscapeString(meeting.Title),
 		htmlpkg.EscapeString(meeting.Description),
 		meetingStatusSelectOptions(meeting.Status),
-		meeting.StartTime.Format("02/01/2006 15:04"),
+		vnTime(meeting.StartTime).Format("02/01/2006 15:04"),
 		meeting.ID)
 	return c.SendString(html)
 }
@@ -1636,7 +1636,7 @@ func (h *MeetingHandler) GetDashboard(c *fiber.Ctx) error {
 	// H1 của Tổng quan là NGÀY HÔM NAY, không phải chữ "Tổng quan": tên trang đã nằm ở
 	// thanh bên, còn người mở trang chủ cần biết mình đang xem ngày nào. Thứ đọc bằng
 	// chữ (serif), số đọc bằng mono để hai chữ số luôn thẳng cột.
-	now := time.Now()
+	now := time.Now().In(vnLoc)
 	html = strings.ReplaceAll(html, "{{TODAY_DOW}}", weekdayVN(now)+",")
 	html = strings.ReplaceAll(html, "{{TODAY_NUM}}", now.Format("02/01/2006"))
 	return c.SendString(html)
@@ -1694,7 +1694,7 @@ func dashboardChartVisibility(total, activeDays int) (gridClass, emptyClass, act
 
 func (h *MeetingHandler) getDashboardMetricsForScope(userID, orgID uint, role string) dashboardMetrics {
 	meetings, _ := h.service.GetMeetingsForScope(userID, orgID, role, "")
-	now := time.Now()
+	now := time.Now().In(vnLoc)
 	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 
 	activityLabels := make([]string, 0, 7)
@@ -1729,7 +1729,7 @@ func (h *MeetingHandler) getDashboardMetricsForScope(userID, orgID uint, role st
 	}
 
 	for _, meeting := range meetings {
-		key := meeting.StartTime.Format("2006-01-02")
+		key := vnTime(meeting.StartTime).Format("2006-01-02")
 		if _, ok := countsByDay[key]; ok {
 			countsByDay[key]++
 		}
@@ -1909,7 +1909,7 @@ func (h *MeetingHandler) GetMeetingDetail(c *fiber.Ctx) error {
 		meeting.ID,
 		meeting.ID,
 		htmlpkg.EscapeString(meeting.Status),
-		meeting.StartTime.Format("15:04, 02/01/2006"),
+		vnTime(meeting.StartTime).Format("15:04, 02/01/2006"),
 		meeting.ID,
 		htmlpkg.EscapeString(meeting.Status),
 		transcriptChars,
@@ -2103,7 +2103,7 @@ func (h *MeetingHandler) renderSourceAudioPanel(meetingID uint, segments []model
 					</a>
 				</div>`,
 			htmlpkg.EscapeString(file.Filename),
-			htmlpkg.EscapeString(file.CreatedAt.Format("02/01/2006 15:04")),
+			htmlpkg.EscapeString(vnTime(file.CreatedAt).Format("02/01/2006 15:04")),
 			file.ID,
 			file.ID,
 			htmlpkg.EscapeString(contentType),
@@ -4041,9 +4041,9 @@ func buildMeetingDocumentXML(meeting *models.Meeting, transcript models.Transcri
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`)
 	body.WriteString(docxParagraph("Biên bản cuộc họp", "Title", true))
 	body.WriteString(docxParagraph("Tên cuộc họp: "+meeting.Title, "", false))
-	body.WriteString(docxParagraph("Thời gian: "+meeting.StartTime.Format("15:04, 02/01/2006"), "", false))
+	body.WriteString(docxParagraph("Thời gian: "+vnTime(meeting.StartTime).Format("15:04, 02/01/2006"), "", false))
 	body.WriteString(docxParagraph("Trạng thái: "+meeting.Status, "", false))
-	body.WriteString(docxParagraph("Ngày xuất: "+time.Now().Format("02/01/2006"), "", false))
+	body.WriteString(docxParagraph("Ngày xuất: "+time.Now().In(vnLoc).Format("02/01/2006"), "", false))
 	if summary != nil {
 		// Xuất xứ đặt TRƯỚC nội dung tóm tắt: người đọc bản in cần biết mình đang cầm bản nháp
 		// hay bản đã đối chiếu TRƯỚC khi đọc nội dung, không phải sau.
@@ -4147,7 +4147,7 @@ func meetingFilenameStem(meeting *models.Meeting) string {
 	if when.IsZero() {
 		when = time.Now()
 	}
-	return fmt.Sprintf("%s_%s", when.Format("20060102_1504"), title)
+	return fmt.Sprintf("%s_%s", vnTime(when).Format("20060102_1504"), title)
 }
 
 func safeFilenamePart(value string, maxRunes int) string {
@@ -5021,7 +5021,7 @@ func actionItemDueDisplay(item models.ActionItem) (hienThi string, giaTriO strin
 	if item.DueAt == nil {
 		return "", ""
 	}
-	loc := time.Local
+	loc := vnLoc
 	if strings.TrimSpace(item.DueTimezone) != "" {
 		if parsed, err := time.LoadLocation(item.DueTimezone); err == nil {
 			loc = parsed
@@ -6027,7 +6027,7 @@ func renderAttentionMeetings(meetings []models.Meeting) string {
 				<span class="text-xs text-dim">%s</span>
 			</button>`,
 			m.ID, htmlpkg.EscapeString(m.Title), statusClass, statusText,
-			m.StartTime.Format("02/01/2006 15:04")))
+			vnTime(m.StartTime).Format("02/01/2006 15:04")))
 	}
 	return fmt.Sprintf(`
 		<div class="card mb-2">

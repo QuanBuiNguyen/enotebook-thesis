@@ -846,7 +846,7 @@ func renderHistoryList(items []models.Translation) string {
 		}
 		source := truncateForHistory(it.SourceText, 80)
 		result := truncateForHistory(it.ResultText, 120)
-		when := it.CreatedAt.Format("02/01 15:04")
+		when := vnTime(it.CreatedAt).Format("02/01 15:04")
 		fmt.Fprintf(&b, `
 			<div class="history-item translate-history-row" hx-get="/api/utilities/translate/history/%d" hx-target="#translate-result" hx-swap="innerHTML" style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid var(--border);cursor:pointer;flex-wrap:wrap">
 				<span class="text-dim font-mono" style="font-size:0.6875rem;min-width:4.5rem;flex-shrink:0;padding-top:0.125rem">%s</span>

@@ -136,7 +136,7 @@ func (h *MeetingHandler) renderVoiceprintRows(orgID uint) string {
 			<i class="fas fa-trash-alt" aria-hidden="true"></i> Xoá
 		</button>
 	</div>
-</div>`, name, p.CreatedAt.Format("02/01/2006"), sp.File, sp.Realtime, fileTag, rtTag, p.ID, p.ID, name))
+</div>`, name, vnTime(p.CreatedAt).Format("02/01/2006"), sp.File, sp.Realtime, fileTag, rtTag, p.ID, p.ID, name))
 	}
 	return b.String()
 }
