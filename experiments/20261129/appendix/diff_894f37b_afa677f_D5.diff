@@ -1,0 +1,222 @@
+diff --git a/backend/internal/handlers/meeting_handler.go b/backend/internal/handlers/meeting_handler.go
+index 702b82e..03f54c6 100644
+--- a/backend/internal/handlers/meeting_handler.go
++++ b/backend/internal/handlers/meeting_handler.go
+@@ -1547,7 +1547,7 @@ func (h *MeetingHandler) GetMeetingsTable(c *fiber.Ctx) error {
+ 					</div>
+ 				</td>
+ 			</tr>`,
+-			checkbox, m.ID, sourceBadge, htmlpkg.EscapeString(m.Title), folderTag, m.StartTime.Format("02/01/2006 15:04"), statusClass, statusText, actions)
++			checkbox, m.ID, sourceBadge, htmlpkg.EscapeString(m.Title), folderTag, vnTime(m.StartTime).Format("02/01/2006 15:04"), statusClass, statusText, actions)
+ 	}
+ 
+ 	// Vùng đếm/phân trang đi kèm mọi phản hồi của bảng (kể cả khi rỗng).
+@@ -1566,7 +1566,7 @@ func (h *MeetingHandler) GetEditMeetingForm(c *fiber.Ctx) error {
+ 		htmlpkg.EscapeString(meeting.Title),
+ 		htmlpkg.EscapeString(meeting.Description),
+ 		meetingStatusSelectOptions(meeting.Status),
+-		meeting.StartTime.Format("02/01/2006 15:04"),
++		vnTime(meeting.StartTime).Format("02/01/2006 15:04"),
+ 		meeting.ID)
+ 	return c.SendString(html)
+ }
+@@ -1636,7 +1636,7 @@ func (h *MeetingHandler) GetDashboard(c *fiber.Ctx) error {
+ 	// H1 của Tổng quan là NGÀY HÔM NAY, không phải chữ "Tổng quan": tên trang đã nằm ở
+ 	// thanh bên, còn người mở trang chủ cần biết mình đang xem ngày nào. Thứ đọc bằng
+ 	// chữ (serif), số đọc bằng mono để hai chữ số luôn thẳng cột.
+-	now := time.Now()
++	now := time.Now().In(vnLoc)
+ 	html = strings.ReplaceAll(html, "{{TODAY_DOW}}", weekdayVN(now)+",")
+ 	html = strings.ReplaceAll(html, "{{TODAY_NUM}}", now.Format("02/01/2006"))
+ 	return c.SendString(html)
+@@ -1694,7 +1694,7 @@ func dashboardChartVisibility(total, activeDays int) (gridClass, emptyClass, act
+ 
+ func (h *MeetingHandler) getDashboardMetricsForScope(userID, orgID uint, role string) dashboardMetrics {
+ 	meetings, _ := h.service.GetMeetingsForScope(userID, orgID, role, "")
+-	now := time.Now()
++	now := time.Now().In(vnLoc)
+ 	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+ 
+ 	activityLabels := make([]string, 0, 7)
+@@ -1729,7 +1729,7 @@ func (h *MeetingHandler) getDashboardMetricsForScope(userID, orgID uint, role st
+ 	}
+ 
+ 	for _, meeting := range meetings {
+-		key := meeting.StartTime.Format("2006-01-02")
++		key := vnTime(meeting.StartTime).Format("2006-01-02")
+ 		if _, ok := countsByDay[key]; ok {
+ 			countsByDay[key]++
+ 		}
+@@ -1909,7 +1909,7 @@ func (h *MeetingHandler) GetMeetingDetail(c *fiber.Ctx) error {
+ 		meeting.ID,
+ 		meeting.ID,
+ 		htmlpkg.EscapeString(meeting.Status),
+-		meeting.StartTime.Format("15:04, 02/01/2006"),
++		vnTime(meeting.StartTime).Format("15:04, 02/01/2006"),
+ 		meeting.ID,
+ 		htmlpkg.EscapeString(meeting.Status),
+ 		transcriptChars,
+@@ -2103,7 +2103,7 @@ func (h *MeetingHandler) renderSourceAudioPanel(meetingID uint, segments []model
+ 					</a>
+ 				</div>`,
+ 			htmlpkg.EscapeString(file.Filename),
+-			htmlpkg.EscapeString(file.CreatedAt.Format("02/01/2006 15:04")),
++			htmlpkg.EscapeString(vnTime(file.CreatedAt).Format("02/01/2006 15:04")),
+ 			file.ID,
+ 			file.ID,
+ 			htmlpkg.EscapeString(contentType),
+@@ -4041,9 +4041,9 @@ func buildMeetingDocumentXML(meeting *models.Meeting, transcript models.Transcri
+ <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>`)
+ 	body.WriteString(docxParagraph("Biên bản cuộc họp", "Title", true))
+ 	body.WriteString(docxParagraph("Tên cuộc họp: "+meeting.Title, "", false))
+-	body.WriteString(docxParagraph("Thời gian: "+meeting.StartTime.Format("15:04, 02/01/2006"), "", false))
++	body.WriteString(docxParagraph("Thời gian: "+vnTime(meeting.StartTime).Format("15:04, 02/01/2006"), "", false))
+ 	body.WriteString(docxParagraph("Trạng thái: "+meeting.Status, "", false))
+-	body.WriteString(docxParagraph("Ngày xuất: "+time.Now().Format("02/01/2006"), "", false))
++	body.WriteString(docxParagraph("Ngày xuất: "+time.Now().In(vnLoc).Format("02/01/2006"), "", false))
+ 	if summary != nil {
+ 		// Xuất xứ đặt TRƯỚC nội dung tóm tắt: người đọc bản in cần biết mình đang cầm bản nháp
+ 		// hay bản đã đối chiếu TRƯỚC khi đọc nội dung, không phải sau.
+@@ -4147,7 +4147,7 @@ func meetingFilenameStem(meeting *models.Meeting) string {
+ 	if when.IsZero() {
+ 		when = time.Now()
+ 	}
+-	return fmt.Sprintf("%s_%s", when.Format("20060102_1504"), title)
++	return fmt.Sprintf("%s_%s", vnTime(when).Format("20060102_1504"), title)
+ }
+ 
+ func safeFilenamePart(value string, maxRunes int) string {
+@@ -5021,7 +5021,7 @@ func actionItemDueDisplay(item models.ActionItem) (hienThi string, giaTriO strin
+ 	if item.DueAt == nil {
+ 		return "", ""
+ 	}
+-	loc := time.Local
++	loc := vnLoc
+ 	if strings.TrimSpace(item.DueTimezone) != "" {
+ 		if parsed, err := time.LoadLocation(item.DueTimezone); err == nil {
+ 			loc = parsed
+@@ -6027,7 +6027,7 @@ func renderAttentionMeetings(meetings []models.Meeting) string {
+ 				<span class="text-xs text-dim">%s</span>
+ 			</button>`,
+ 			m.ID, htmlpkg.EscapeString(m.Title), statusClass, statusText,
+-			m.StartTime.Format("02/01/2006 15:04")))
++			vnTime(m.StartTime).Format("02/01/2006 15:04")))
+ 	}
+ 	return fmt.Sprintf(`
+ 		<div class="card mb-2">
+diff --git a/backend/internal/handlers/revision_handler.go b/backend/internal/handlers/revision_handler.go
+index 1934693..4e3e624 100644
+--- a/backend/internal/handlers/revision_handler.go
++++ b/backend/internal/handlers/revision_handler.go
+@@ -152,7 +152,7 @@ func renderRevisionListHTML(meetingID int, revisions []services.RevisionInfo) st
+ 		created := revision.CreatedAt
+ 		createdLabel := "không rõ"
+ 		if !created.IsZero() {
+-			createdLabel = created.Format("15:04 02/01/2006")
++			createdLabel = vnTime(created).Format("15:04 02/01/2006")
+ 		}
+ 		fmt.Fprintf(&b, `<tr%s><td class="rev-col-num">#%d</td><td>%s</td><td>%s</td><td class="rev-col-num">%d</td><td>%s%s</td></tr>`,
+ 			rowClass, revision.Revision, html.EscapeString(createdLabel),
+diff --git a/backend/internal/handlers/speaker_handler.go b/backend/internal/handlers/speaker_handler.go
+index 5228c60..3e76a6b 100644
+--- a/backend/internal/handlers/speaker_handler.go
++++ b/backend/internal/handlers/speaker_handler.go
+@@ -338,7 +338,7 @@ func (h *MeetingHandler) renderSpeakerProfiles(orgID uint, justSaved string) str
+ 				<span class="tag tag-sm" title="Dùng khi ghi âm trực tiếp">realtime %s</span>
+ 				%s<button hx-delete="/api/speakers/%d" hx-target="#voiceprint-list" hx-swap="innerHTML" hx-confirm="Xoá hồ sơ giọng mẫu %s? Các cuộc họp đã gán tên trước đó giữ nguyên." class="btn-icon-sm btn-no-border" title="Xoá hồ sơ"><i aria-hidden='true' class="fas fa-trash-alt text-xs"></i></button>
+ 			</div>
+-		</div>`, html.EscapeString(p.DisplayName), badge, p.CreatedAt.Format("02/01/2006 15:04"), fileMark, realtimeMark, backfill, p.ID, html.EscapeString(p.DisplayName))
++		</div>`, html.EscapeString(p.DisplayName), badge, vnTime(p.CreatedAt).Format("02/01/2006 15:04"), fileMark, realtimeMark, backfill, p.ID, html.EscapeString(p.DisplayName))
+ 	}
+ 	return b.String()
+ }
+diff --git a/backend/internal/handlers/trash_handler.go b/backend/internal/handlers/trash_handler.go
+index 3a73709..b307334 100644
+--- a/backend/internal/handlers/trash_handler.go
++++ b/backend/internal/handlers/trash_handler.go
+@@ -111,7 +111,7 @@ func (h *TrashHandler) GetTrashPage(c *fiber.Ctx) error {
+ 	for _, m := range pageItems {
+ 		deletedAt := "—"
+ 		if !m.DeletedAt.Time.IsZero() {
+-			deletedAt = m.DeletedAt.Time.Format("02/01/2006 15:04")
++			deletedAt = vnTime(m.DeletedAt.Time).Format("02/01/2006 15:04")
+ 		}
+ 		by := "—"
+ 		if m.DeletedBy != 0 {
+diff --git a/backend/internal/handlers/utilities_handler.go b/backend/internal/handlers/utilities_handler.go
+index 593b397..9f08d10 100644
+--- a/backend/internal/handlers/utilities_handler.go
++++ b/backend/internal/handlers/utilities_handler.go
+@@ -846,7 +846,7 @@ func renderHistoryList(items []models.Translation) string {
+ 		}
+ 		source := truncateForHistory(it.SourceText, 80)
+ 		result := truncateForHistory(it.ResultText, 120)
+-		when := it.CreatedAt.Format("02/01 15:04")
++		when := vnTime(it.CreatedAt).Format("02/01 15:04")
+ 		fmt.Fprintf(&b, `
+ 			<div class="history-item translate-history-row" hx-get="/api/utilities/translate/history/%d" hx-target="#translate-result" hx-swap="innerHTML" style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid var(--border);cursor:pointer;flex-wrap:wrap">
+ 				<span class="text-dim font-mono" style="font-size:0.6875rem;min-width:4.5rem;flex-shrink:0;padding-top:0.125rem">%s</span>
+diff --git a/backend/internal/handlers/vn_time.go b/backend/internal/handlers/vn_time.go
+new file mode 100644
+index 0000000..68c1c28
+--- /dev/null
++++ b/backend/internal/handlers/vn_time.go
+@@ -0,0 +1,14 @@
++package handlers
++
++import "time"
++
++// vnLoc — múi giờ hiển thị và xuất tệp (D5). CSDL vẫn lưu UTC; chỉ đổi lúc định dạng,
++// vì giá trị đọc từ SQLite mang múi UTC nên đặt TZ cho container không đủ.
++var vnLoc = func() *time.Location {
++	if l, err := time.LoadLocation("Asia/Ho_Chi_Minh"); err == nil {
++		return l
++	}
++	return time.FixedZone("ICT", 7*3600)
++}()
++
++func vnTime(t time.Time) time.Time { return t.In(vnLoc) }
+diff --git a/backend/internal/handlers/vn_time_test.go b/backend/internal/handlers/vn_time_test.go
+new file mode 100644
+index 0000000..8826f39
+--- /dev/null
++++ b/backend/internal/handlers/vn_time_test.go
+@@ -0,0 +1,25 @@
++package handlers
++
++import (
++	"strings"
++	"testing"
++	"time"
++
++	"cohere-stt-backend/internal/models"
++)
++
++// D5: giờ lưu UTC phải hiện và xuất theo giờ Việt Nam (+07).
++func TestVNTimeDisplayAndExportName(t *testing.T) {
++	utc := time.Date(2026, 11, 29, 16, 46, 0, 0, time.UTC)
++	if got := vnTime(utc).Format("02/01/2006 15:04"); got != "29/11/2026 23:46" {
++		t.Fatalf("vnTime = %q, want 29/11/2026 23:46", got)
++	}
++	late := time.Date(2026, 11, 29, 19, 30, 0, 0, time.UTC) // sang ngày hôm sau ở +07
++	if got := vnTime(late).Format("02/01/2006 15:04"); got != "30/11/2026 02:30" {
++		t.Fatalf("vnTime qua nửa đêm = %q, want 30/11/2026 02:30", got)
++	}
++	m := &models.Meeting{Title: "Demo", StartTime: late}
++	if got := meetingDocxFilename(m); !strings.HasPrefix(got, "Bien_ban_20261130_0230_") {
++		t.Fatalf("tên tệp xuất = %q, want tiền tố Bien_ban_20261130_0230_", got)
++	}
++}
+diff --git a/backend/internal/handlers/voiceprint_page_handler.go b/backend/internal/handlers/voiceprint_page_handler.go
+index c8d562c..d28275f 100644
+--- a/backend/internal/handlers/voiceprint_page_handler.go
++++ b/backend/internal/handlers/voiceprint_page_handler.go
+@@ -136,7 +136,7 @@ func (h *MeetingHandler) renderVoiceprintRows(orgID uint) string {
+ 			<i class="fas fa-trash-alt" aria-hidden="true"></i> Xoá
+ 		</button>
+ 	</div>
+-</div>`, name, p.CreatedAt.Format("02/01/2006"), sp.File, sp.Realtime, fileTag, rtTag, p.ID, p.ID, name))
++</div>`, name, vnTime(p.CreatedAt).Format("02/01/2006"), sp.File, sp.Realtime, fileTag, rtTag, p.ID, p.ID, name))
+ 	}
+ 	return b.String()
+ }

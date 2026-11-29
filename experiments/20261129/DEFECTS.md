@@ -54,6 +54,10 @@ Bản đang đo: commit `a759c31` (phần ASR trùng tag `thesis-20261130` = `06
 - Chạy lại N2.4: `id3_114209.mp3` → 200, cuộc họp 1302 `completed` với văn bản "Vùng này nó hiện ra ba biểu đồ của.". Tệp txt và txt đổi đuôi .wav → 415. Tệp 211 MB → 413.
 
 ## Lỗi nhỏ khác (đã đo, chưa sửa)
+- Đổi tên người nói trong một cuộc họp (`PUT /api/meetings/:id/speakers`) **tự tạo hồ sơ mẫu giọng cho cả đơn vị**.
+  - Quan sát: đổi tên hai người nói của cuộc họp 1287 (A01) lúc 30/11 02:30 thì sinh hồ sơ 12 "Người dẫn chương trình" và 13 "Người phát biểu" (bảng `speaker_profiles`, cùng thời điểm).
+  - Người dùng không được báo là thao tác này đăng ký mẫu giọng; các cuộc họp sau có thể bị gán các tên này.
+  - Theo giao việc không xóa mẫu giọng, nên hai hồ sơ vẫn còn. Đề nghị học viên quyết định.
 - Bộ kiểm thử Go `internal/handlers` có 1 ca lỗi từ commit `a759c31` (đã có trước D4): `TestTemplateRenderNoArtifacts/meetingDetailHTML` báo `unconsumed verb %d`.
   - Nguyên nhân: chú thích HTML ở `templates/meeting_detail.html:173` chứa `%%d`, sau `fmt.Sprintf` thành `%d` nằm trong chú thích.
   - Người dùng không thấy chuỗi này.
@@ -107,6 +111,22 @@ Bản đang đo: commit `a759c31` (phần ASR trùng tag `thesis-20261130` = `06
   - Phiên thời gian thực (`chunk_builder.py:310` `StreamingVADChunkBuilder` → `SileroVAD`) cũng dùng mô hình đó.
   - Vì vậy một phiên trực tiếp chạy cùng lúc với một tác vụ tệp nhiều khả năng cũng gặp lỗi này.
 - Hệ quả cho E7: chỉ có N=1 (2 lượt) và N=2 lượt 1 (1/2 lỗi). Không chạy N=4 để không làm sập dịch vụ thêm lần nữa.
-- Trạng thái: **chưa sửa** (chưa được giao).
+- **Đã sửa: commit `220522c`** (đã push), theo Giao việc G. Commit `6ac42e1` trả lại kiểu xuống dòng CRLF mà 220522c vô tình đổi. Nội dung mã giống hệt, nên image đang chạy (build từ 220522c) không build lại.
+  - Thêm khóa `_VAD_INFER_LOCK` (RLock) quanh `run_get_speech_timestamps` và toàn bộ `speech_prob_series` trong `cohere_asr/vad_utils.py`.
+  - Kiểm thử `tests/test_vad_thread_safety_d8.py`, 2 ca: mô hình giả phát hiện gọi chồng nhau; Silero thật gọi từ 2 luồng.
+    - Bản sửa: 2/2 đạt, cùng 16 ca cũ thành 18/18.
+    - Mã cũ: 0/2. Ca giả có 39 lời gọi chồng nhau; ca thật lỗi `select(): index 1 out of range`, như ở máy chủ.
+    - Nhật ký: `logs/D8_unit_tests.txt`.
+- Triển khai: 30/11 02:50.
+  - Kiểm trước: CSDL không có cuộc họp nào đang xử lý; ASR không có phiên trực tiếp.
+  - Image cũ giữ ở tag `cohere-asr:v2.0.0-pre-d8-a685406` (5580202104ee); image mới 7f19fedb155a.
+  - Chỉ khởi động lại `cohere-asr-v2` (`logs/D8_restart.txt`).
+- Sau khi sửa [đo]:
+  - E0 (A01, id1, 2 lượt, `E0h_`): md5 `4277a35b22` ở cả 2 lượt, trùng mọi vòng trước.
+  - 2 tác vụ đồng thời: 2/2 `completed`.
+  - 4 tác vụ đồng thời: 4/4 `completed`.
+  - `RestartCount` của container giữ 0, nhật ký ASR không có `malloc` hay lỗi VAD.
+  - Số liệu: `logs/D8_concurrency_check.json`. Không dùng làm số đo hiệu năng E7.
+- Hệ quả đã biết [suy luận]: phiên trực tiếp chạy VAD trong vòng sự kiện (D2), nên có thể phải chờ khóa khi một tác vụ tệp đang chạy VAD.
 - Hướng sửa tối thiểu: khóa `threading.Lock` quanh mọi lời gọi mô hình VAD; hoặc mỗi luồng một bản mô hình (`copy.deepcopy`/nạp riêng).
   - Silero `get_speech_timestamps` tự `reset_states()` ở đầu mỗi lời gọi, nên khóa không đổi kết quả của lượt chạy đơn lẻ.

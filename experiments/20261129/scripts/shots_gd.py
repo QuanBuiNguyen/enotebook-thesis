@@ -84,5 +84,24 @@ def s_s8(pg):
     shot(pg, "GD-s8b_dang_ky_mau_giong")
 
 
+
+def _clip_to(pg, text):
+    """Cắt ảnh từ đầu trang tới hết hàng chứa `text` (chỉ để lộ các mẫu giọng thử)."""
+    row = pg.get_by_text(text, exact=True).first
+    box = row.bounding_box()
+    return {"x": 0, "y": 0, "width": 1440, "height": int(box["y"] + box["height"] + 40)}
+
+
+def s_s8crop(pg):
+    pg.goto(BASE + "/voiceprints"); pg.wait_for_timeout(3500)
+    clip = _clip_to(pg, "Kiểm thử A")
+    for name in ("GD-s8a_trang_giong_mau", "E4_trang_mau_giong"):
+        pg.screenshot(path=str(OUT / f"{name}.png"), clip=clip); print("saved", name, clip)
+    pg.goto(BASE + "/settings"); pg.wait_for_timeout(3000)
+    pg.get_by_text("Giọng mẫu (nhận diện người nói)", exact=False).first.scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+    clip = _clip_to(pg, "Kiểm thử A")
+    pg.screenshot(path=str(OUT / "GD-s8.png"), clip=clip); print("saved GD-s8", clip)
+
+
 if __name__ == "__main__":
     run(sys.argv[1:])

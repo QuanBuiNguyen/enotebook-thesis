@@ -56,7 +56,9 @@ def main():
                                                       EXP / "logs" / "D3_unit_tests.txt",
                                                       EXP / "logs" / "D1_unit_tests_3of3.txt", EXP / "logs" / "D4_unit_tests.txt",
                                                       EXP / "logs" / "D8_concurrent_vad_crash.txt",
-                                                      EXP / "logs" / "num2words_A01_test_r3.json"]
+                                                      EXP / "logs" / "num2words_A01_test_r3.json",
+                                                      EXP / "logs" / "D5_unit_tests.txt", EXP / "logs" / "D8_unit_tests.txt",
+                                                      EXP / "logs" / "D8_concurrency_check.json", EXP / "logs" / "E0h_D8.log"]
     for p in sel:
         if p.exists() and p.suffix not in {".wav", ".pcap", ".webm", ".mp3"}:
             copy(p, DST / p.relative_to(EXP))

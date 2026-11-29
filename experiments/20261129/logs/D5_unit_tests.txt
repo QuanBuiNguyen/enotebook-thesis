@@ -1,0 +1,9 @@
+--- FAIL: TestTemplateRenderNoArtifacts (0.00s)
+        templates_render_test.go:89: unconsumed verb %d remains in output
+FAIL
+FAIL	cohere-stt-backend/internal/handlers	0.673s
+FAIL
+--- PASS: TestVNTimeDisplayAndExportName (0.00s)
+--- PASS: TestDetectAudioSignature (0.00s)
+PASS
+ok  	cohere-stt-backend/internal/handlers	0.004s

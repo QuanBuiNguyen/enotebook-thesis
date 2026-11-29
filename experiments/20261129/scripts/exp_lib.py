@@ -27,7 +27,7 @@ import vn_eval2  # noqa: E402
 API = os.environ.get("ENB_API_BASE", "https://127.0.0.1:8443")
 ASR = os.environ.get("ASR_URL", "http://127.0.0.1:2001")
 ASR_LOG = Path("/var/lib/docker/volumes/cohere_streaming_web_asr-logs/_data/cohere_transcribe.log")
-COMMIT = "a685406"  # từ 30/11 01:04: bản sửa D3 (ASR build lại, image 5580202104ee). Trước đó: dc4f4dc (29/11 07:52–30/11 01:04), a759c31
+COMMIT = "220522c"  # từ 30/11 02:50: bản sửa D8 (ASR build lại). Trước đó: a685406 (30/11 01:04–02:50), dc4f4dc, a759c31
 RUNS = EXP / "runs.csv"
 
 COLS = [

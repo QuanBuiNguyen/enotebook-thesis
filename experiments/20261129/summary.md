@@ -397,4 +397,5 @@ Lỗi nhỏ về giao diện: danh sách cuộc họp và lịch sử phiên b�
 
 - Nguyên nhân [đọc mã]: mọi bộ dò Silero VAD dùng chung **một** mô hình TorchScript có trạng thái (`cohere_asr/vad_utils.py:77`). Hai luồng xử lý (`NUM_WORKERS=2`) gọi nó cùng lúc.
 - Chi tiết ở `DEFECTS.md` D8, nhật ký ở `logs/D8_concurrent_vad_crash.txt`.
-- **Không có số đo thông lượng hợp lệ cho N ≥ 2.** Muốn đo phải sửa D8 trước (khóa quanh lời gọi VAD), build lại ASR, rồi chạy lại phần B.
+- **Không có số đo thông lượng hợp lệ cho N ≥ 2.**
+- Ghi chú vận hành, không dùng trong luận văn: D8 đã sửa sau đó (`220522c`). Một lần thử 2 và 4 tác vụ đồng thời không còn sập (`DEFECTS.md` D8).

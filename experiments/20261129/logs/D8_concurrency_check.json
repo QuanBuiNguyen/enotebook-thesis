@@ -1,0 +1,51 @@
+{
+ "commit": "220522c",
+ "truoc": "0 2026-11-29T19:49:51.473073896Z",
+ "lan": [
+  {
+   "n": 2,
+   "load": [
+    "1.81",
+    "1.24",
+    "0.82"
+   ],
+   "trang_thai": [
+    "completed",
+    "completed"
+   ],
+   "so_ket_qua": 2,
+   "xu_ly_s": [
+    21.58,
+    29.28
+   ],
+   "makespan_s": 29.29,
+   "gpu_peak_MiB": 6926,
+   "restart_sau": "0 2026-11-29T19:49:51.473073896Z"
+  },
+  {
+   "n": 4,
+   "load": [
+    "2.02",
+    "1.36",
+    "0.87"
+   ],
+   "trang_thai": [
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "so_ket_qua": 4,
+   "xu_ly_s": [
+    9.47,
+    12.35,
+    18.83,
+    22.95
+   ],
+   "makespan_s": 22.96,
+   "gpu_peak_MiB": 6926,
+   "restart_sau": "0 2026-11-29T19:49:51.473073896Z"
+  }
+ ],
+ "sau": "0 2026-11-29T19:49:51.473073896Z"
+}

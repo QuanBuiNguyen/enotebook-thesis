@@ -23,6 +23,8 @@ Mỗi vòng có tiền tố `run_id` riêng. Mọi lượt ghi commit vào `runs
 | 2 | `dc4f4dc` | Sửa D1: gộp lùi khung cuối tôn trọng trần độ dài | `E0f_`, `E1f_`, `E2f_`, `E2ftest_`, `E3f_`, `E4_`, `E7` |
 | 3 (bản báo cáo) | `a685406` | Sửa D3: cắt đoạn VAD dài hơn `chunk_size` tại điểm xác suất tiếng nói thấp nhất | `E0g_`, `E1g_`, `E2g_`, `E2gtest_`, `E3g_` |
 | Backend | `894f37b` | Sửa D4: nhận MP3 có thẻ ID3 | Kiểm thử phần mềm N2.4 |
+| Backend | `afa677f` | Sửa D5: hiển thị và xuất giờ theo +07 | Kiểm thử phần mềm N3.3 |
+| ASR | `220522c` | Sửa D8: tuần tự hóa lời gọi Silero VAD dùng chung | `E0h_` (kiểm md5), `logs/D8_concurrency_check.json` |
 
 ## Thư mục
 
@@ -34,7 +36,7 @@ Mỗi vòng có tiền tố `run_id` riêng. Mọi lượt ghi commit vào `runs
 | `hyp/` | Văn bản hệ thống của mọi lượt, đặt tên theo `run_id` |
 | `logs/` | `*_selection.json` (xếp hạng preset từng vòng), `E5_*.json`, `E6_*.json`, `E7_perf.json`, kết quả kiểm thử đơn vị D1/D3, `presets/` (tham số các preset) |
 | `reference/` | Văn bản chuẩn đã duyệt của A01 (hội nghị công khai, 0–900 s) |
-| `appendix/` | `REPO_TREE.md`; diff các bản sửa (D1: `a759c31..dc4f4dc`, D3, D4); tệp kiểm thử; trích cấu hình nginx (đã che địa chỉ); `evidence/` gồm 4 ảnh bằng chứng (lệnh đo và kết quả, cuộc họp tương ứng trong ứng dụng, kiểm thử đơn vị 3/3, nhật ký ghép khung C03 qua ba vòng) |
+| `appendix/` | `REPO_TREE.md`; diff các bản sửa (D1: `a759c31..dc4f4dc`, D3, D4, D5, D8); tệp kiểm thử; trích cấu hình nginx (đã che địa chỉ); `evidence/` gồm 4 ảnh bằng chứng (lệnh đo và kết quả, cuộc họp tương ứng trong ứng dụng, kiểm thử đơn vị 3/3, nhật ký ghép khung C03 qua ba vòng) |
 
 ## Không đưa lên
 
