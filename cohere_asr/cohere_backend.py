@@ -475,6 +475,7 @@ class CohereASR:
             overlap_s=chunk_overlap,
             silence_threshold_s=silence_threshold_s,
             min_chunk_s=min_chunk_s,
+            prob_fn=getattr(vad, "speech_prob_series", None),
         )
         
         log_message(f"VAD detected {len(speech_timestamps)} speech segments, built {len(chunks)} chunks")
@@ -603,6 +604,7 @@ class CohereASR:
         overlap_s: float = 1.0,
         silence_threshold_s: float = 0.8,
         min_chunk_s: float = 0.0,
+        prob_fn=None,
     ) -> List[Tuple[float, float, np.ndarray]]:
         """Build chunks from VAD speech timestamps
         
@@ -658,6 +660,12 @@ class CohereASR:
                 chunks.append((chunk_start_time, chunk_end_time, chunk_audio))
                 log_message(f"Saved last chunk: {chunk_start_time:.1f}s - {chunk_end_time:.1f}s ({chunk_end_time-chunk_start_time:.1f}s)")
         
+        # D3 (2026-11-29): một vùng tiếng nói VAD dài hơn `chunk_size_s` trước đây thành nguyên một khung
+        # (đo: id15 trên A01, khung tới 35,9 s, mô hình bỏ trọn câu). Cắt nó thành các khung ≤ chunk_size_s.
+        chunks = self._split_long_chunks(
+            audio, chunks, chunk_size_s=chunk_size_s, min_chunk_s=min_chunk_s, prob_fn=prob_fn
+        )
+
         # Gộp khung quá ngắn vào khung kề: khung ngắn không đủ ngữ cảnh để mô hình nhận
         # đúng, và `min_chunk_size` từ ứng dụng trước đây không được truyền tới đây.
         chunks = self._merge_short_chunks(
@@ -666,6 +674,67 @@ class CohereASR:
 
         log_message(f"Built {len(chunks)} chunks from VAD (target max {chunk_size_s}s)")
         return chunks
+
+    def _split_long_chunks(
+        self,
+        audio: np.ndarray,
+        chunks: List[Tuple[float, float, np.ndarray]],
+        chunk_size_s: float,
+        min_chunk_s: float = 0.0,
+        prob_fn=None,
+    ) -> List[Tuple[float, float, np.ndarray]]:
+        """Cắt khung dài hơn `chunk_size_s` thành các khung ≤ `chunk_size_s`.
+
+        Điểm cắt = khung 512 mẫu có xác suất tiếng nói THẤP NHẤT (theo `prob_fn`, chuỗi xác suất Silero
+        của đoạn) trong cửa sổ cho phép. Cửa sổ chọn sao cho: mảnh đầu ≤ chunk_size_s, phần còn lại vẫn
+        chia được thành n−1 mảnh ≤ chunk_size_s (n = ceil(L / chunk_size_s)), và mỗi mảnh ≥ min(min_chunk_s, L/n)
+        để bước gộp khung ngắn phía sau không dán lại. Không có `prob_fn` (hoặc lỗi) ⇒ cắt ở mép phải cửa sổ.
+        """
+        import math
+
+        if chunk_size_s <= 0 or not chunks:
+            return chunks
+        frame_s = 512 / SAMPLING_RATE
+        spans: List[Tuple[float, float]] = []
+        n_cut = 0
+        for start, end, _ in chunks:
+            if end - start <= chunk_size_s:
+                spans.append((start, end))
+                continue
+            probs = None
+            if prob_fn is not None:
+                try:
+                    probs = np.asarray(
+                        prob_fn(audio[int(start * SAMPLING_RATE):int(end * SAMPLING_RATE)]), dtype=np.float64
+                    )
+                except Exception as e:  # VAD lỗi: vẫn cắt, chỉ mất tiêu chí "điểm lặng nhất"
+                    log_message(f"_split_long_chunks: không lấy được xác suất tiếng nói ({e}); cắt theo độ dài")
+                    probs = None
+            s = start
+            while end - s > chunk_size_s:
+                length = end - s
+                n = math.ceil(length / chunk_size_s)
+                min_piece = min(min_chunk_s, length / n) if min_chunk_s > 0 else 0.0
+                lo = s + max(length - (n - 1) * chunk_size_s, min_piece)
+                hi = s + min(chunk_size_s, length - (n - 1) * min_piece)
+                cut = hi
+                if probs is not None and len(probs):
+                    i0 = max(int(math.ceil((lo - start) / frame_s)), 0)
+                    i1 = min(int((hi - start) / frame_s) - 1, len(probs) - 1)
+                    if i1 >= i0:
+                        k = i0 + int(np.argmin(probs[i0:i1 + 1]))
+                        cut = min(max(start + (k + 0.5) * frame_s, lo), hi)
+                spans.append((s, cut))
+                s = cut
+                n_cut += 1
+            spans.append((s, end))
+        if n_cut:
+            log_message(f"Split chunks longer than {chunk_size_s}s at lowest speech prob: {n_cut} cut(s)")
+        return [
+            (a, b, audio[int(a * SAMPLING_RATE):int(b * SAMPLING_RATE)])
+            for a, b in spans
+            if int(b * SAMPLING_RATE) > int(a * SAMPLING_RATE)
+        ]
 
     def _merge_short_chunks(
         self,
