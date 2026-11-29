@@ -2921,6 +2921,9 @@ func detectAudioSignature(head []byte) string {
 		return string(head[8:12]) // mp42/isom/M4A ...
 	case len(head) >= 3 && head[0] == 0xFF && head[1]&0xE0 == 0xE0:
 		return "mp3"
+	case len(head) >= 10 && string(head[0:3]) == "ID3" && head[3] < 0xFF && head[4] < 0xFF:
+		// MP3 có thẻ ID3v2 ở đầu (phần lớn MP3 xuất từ điện thoại/phần mềm): khung MPEG nằm sau thẻ.
+		return "mp3"
 	case len(head) >= 4 && string(head[0:4]) == "fLaC":
 		return "flac"
 	case len(head) >= 4 && string(head[0:4]) == "\x1aE\xdf\xa3":

@@ -66,6 +66,10 @@ func TestDetectAudioSignature(t *testing.T) {
 		{"mp4", []byte("\x00\x00\x00\x18ftypmp42"), "mp42"},
 		{"flac", []byte("fLaC\x00\x00"), "flac"},
 		{"webm", []byte("\x1aE\xdf\xa3\x01\x00"), "webm/mkv"},
+		{"mp3 frame", []byte("\xff\xfb\x90\x64\x00"), "mp3"},
+		{"mp3 id3v2.4", []byte("ID3\x04\x00\x00\x00\x00\x01\x0aTIT2"), "mp3"},
+		{"mp3 id3v2.3", []byte("ID3\x03\x00\x00\x00\x00\x00\x23TSSE"), "mp3"},
+		{"id3 cut short", []byte("ID3\x04"), ""},
 		{"garbage", []byte("hello world this is text"), ""},
 		{"empty", nil, ""},
 	}
