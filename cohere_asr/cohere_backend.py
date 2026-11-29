@@ -697,8 +697,12 @@ class CohereASR:
             merged.append((start, end))
             i += 1
 
-        # Khung cuối vẫn quá ngắn (không còn khung sau để nuốt) ⇒ gộp lùi vào khung trước.
-        if len(merged) >= 2 and (merged[-1][1] - merged[-1][0]) < min_chunk_s:
+        # Khung cuối vẫn quá ngắn (không còn khung sau để nuốt) ⇒ gộp lùi vào khung trước,
+        # NHƯNG chỉ khi khung gộp không vượt `cap` như vòng gộp xuôi. Trước đây bước này không kiểm
+        # trần ⇒ hai câu cách nhau 25 s thành một khung 28 s chứa 25 s im lặng và mất trọn một câu
+        # (lỗi D1, đo 2026-11-29 trên fixture C03).
+        if (len(merged) >= 2 and (merged[-1][1] - merged[-1][0]) < min_chunk_s
+                and (merged[-1][1] - merged[-2][0]) <= cap):
             merged[-2] = (merged[-2][0], merged[-1][1])
             merged.pop()
 
