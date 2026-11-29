@@ -1,0 +1,6062 @@
+[
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4304012,
+"gain": 2.158280521481237,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4304012,
+"gain": 6.825082277456675,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4304012,
+"gain": 12.136903285822763,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004061794240794613,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.012844521187865388,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R106",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.022841147560189703,
+"post_scale": 1.0,
+"seed": 7389774
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 592380,
+"gain": 3.8725337353825378,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 592380,
+"gain": 12.246026919648605,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 592380,
+"gain": 21.77685752599349,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004921461672608767,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01556302830266561,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R135",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.027675412788483254,
+"post_scale": 1.0,
+"seed": 2991898679
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3422056,
+"gain": 3.8449403964888855,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3422056,
+"gain": 12.158769120495752,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3422056,
+"gain": 21.62168877839466,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004367688518576925,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.013811843828869734,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R149",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.024561317495552206,
+"post_scale": 1.0,
+"seed": 4104329947
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 172491,
+"gain": 2.8078938202587453,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 172491,
+"gain": 8.879339899929077,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 172491,
+"gain": 15.789947318780946,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005643626625631803,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.017846714400566906,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R154",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.031736444755373266,
+"post_scale": 1.0,
+"seed": 2466862887
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1119192,
+"gain": 3.2678372625975016,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1119192,
+"gain": 10.33380877257787,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1119192,
+"gain": 18.376399367554818,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00612519066939151,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01936955361808857,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R181",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03444447838069183,
+"post_scale": 1.0,
+"seed": 1456332261
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2884423,
+"gain": 3.013957785989781,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2884423,
+"gain": 9.530971375326033,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2884423,
+"gain": 16.948730154412637,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004947224356444989,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015644497062226877,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R031",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02782028700617247,
+"post_scale": 1.0,
+"seed": 3036376601
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3250609,
+"gain": 4.667796296161383,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3250609,
+"gain": 14.760867949567844,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3250609,
+"gain": 26.24894754901995,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0048746144789839655,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01541488446882432,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R045",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.027411971659039063,
+"post_scale": 1.0,
+"seed": 4241964231
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3695431,
+"gain": 2.262688384335211,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3695431,
+"gain": 7.1552489297057225,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3695431,
+"gain": 12.724031845398725,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0036829672680793457,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.011646565114978682,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R069",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02071084694164419,
+"post_scale": 1.0,
+"seed": 3344372334
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4130951,
+"gain": 2.385261012675765,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4130951,
+"gain": 7.542857614055178,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4130951,
+"gain": 13.413308387929638,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00401300218704038,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.012690227166284639,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R071",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02256676967852056,
+"post_scale": 1.0,
+"seed": 3499600669
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2659858,
+"gain": 5.536024443220633,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2659858,
+"gain": 17.506446422942698,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2659858,
+"gain": 31.13135321686855,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004402185210036621,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.013920931945622453,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_R087",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.024755306647453488,
+"post_scale": 1.0,
+"seed": 3194753767
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2834239,
+"gain": 4.616231458944545,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2834239,
+"gain": 14.597805616786816,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2834239,
+"gain": 25.958977160082533,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004387217403206486,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.0138735995844618,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV02_T004",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.024671136484172976,
+"post_scale": 1.0,
+"seed": 3403126409
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 232367,
+"gain": 7.054846942434851,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 232367,
+"gain": 22.309384881968928,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 232367,
+"gain": 39.67231978623897,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006352792973935906,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02008929530115216,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R113",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03572438019623056,
+"post_scale": 1.0,
+"seed": 2724058149
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 403576,
+"gain": 2.118799220818367,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 403576,
+"gain": 6.700231442376091,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 403576,
+"gain": 11.914883616472796,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006640523277030489,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.020999178410781635,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R125",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.037342406595626855,
+"post_scale": 1.0,
+"seed": 1611866835
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3711132,
+"gain": 3.1686039199335774,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3711132,
+"gain": 10.020005389927908,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3711132,
+"gain": 17.818369273387823,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005618435219309755,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.017767052179126466,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R144",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03159478306722777,
+"post_scale": 1.0,
+"seed": 1095677379
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4762626,
+"gain": 2.4869678689197117,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4762626,
+"gain": 7.864482933441367,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4762626,
+"gain": 13.98524807114129,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005547838887558355,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01754380697633918,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R163",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.031197790719721175,
+"post_scale": 1.0,
+"seed": 3978052322
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 899893,
+"gain": 2.1127260455678822,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 899893,
+"gain": 6.681026375955196,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 899893,
+"gain": 11.880731642288088,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005248482626790731,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016597159360482183,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV03_R193",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02951438675588024,
+"post_scale": 1.0,
+"seed": 1787059757
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2215250,
+"gain": 7.608022578606649,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2215250,
+"gain": 24.058679838384432,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2215250,
+"gain": 42.7830549893176,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006708094181896337,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.021212856373716265,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R108",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03772238571749256,
+"post_scale": 1.0,
+"seed": 1633459687
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3434014,
+"gain": 8.093008710346611,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3434014,
+"gain": 25.592340648277194,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3434014,
+"gain": 45.51033242953351,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008381559594019605,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.026504818661538147,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R164",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04713297329262869,
+"post_scale": 1.0,
+"seed": 1051752010
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 208958,
+"gain": 4.411996296647091,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 208958,
+"gain": 13.95195732563272,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 208958,
+"gain": 24.810478441914377,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007629789928087479,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02412751424136874,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV01_R187",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04290546179084691,
+"post_scale": 1.0,
+"seed": 960105086
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2725368,
+"gain": 6.61967234785272,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2725368,
+"gain": 20.933241983249022,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2725368,
+"gain": 37.22515320417408,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0056777463776569665,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.017954610530166563,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R127",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03192831422106323,
+"post_scale": 1.0,
+"seed": 2467853127
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3001138,
+"gain": 2.620453866828316,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3001138,
+"gain": 8.28660272257303,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3001138,
+"gain": 14.735895000724097,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005098232885589076,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01612202796043411,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R047",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.028669470370111784,
+"post_scale": 1.0,
+"seed": 3296771830
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 517330,
+"gain": 2.5040230437193935,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 517330,
+"gain": 7.918416131700667,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 517330,
+"gain": 14.08115636712335,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006062970036422594,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.019172794700449435,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV04_R092",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.034094586048712607,
+"post_scale": 1.0,
+"seed": 21247028
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 461299,
+"gain": 3.047309363588388,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 461299,
+"gain": 9.636438324097481,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 461299,
+"gain": 17.136279857852536,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007850829987299107,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02482650428261597,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_004",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04414846138901912,
+"post_scale": 1.0,
+"seed": 2009083486
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3794973,
+"gain": 4.222068676773138,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3794973,
+"gain": 13.351353456256366,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3794973,
+"gain": 23.742436947412703,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006847018678502847,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02165217420578517,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_037",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03850361557272363,
+"post_scale": 1.0,
+"seed": 3320065063
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 782293,
+"gain": 4.490475458252671,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 782293,
+"gain": 14.200130225166792,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 782293,
+"gain": 25.251799199285475,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007962699481329244,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02518026668444181,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_185",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.044777549784231915,
+"post_scale": 1.0,
+"seed": 3386703607
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 15300,
+"gain": 6.608855191413579,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 15300,
+"gain": 20.89903513109498,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 15300,
+"gain": 37.1643238633063,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.009908512200742214,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.031333466777912926,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_200",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.055719658816301185,
+"post_scale": 1.0,
+"seed": 1932082729
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2091088,
+"gain": 8.428316888451718,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2091088,
+"gain": 26.652678209170734,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2091088,
+"gain": 47.39590888176138,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010842052786399428,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03428558131679724,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV05_286",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06096934331687571,
+"post_scale": 1.0,
+"seed": 1385369876
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 241814,
+"gain": 8.262155930061336,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 241814,
+"gain": 26.12723112246066,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 241814,
+"gain": 46.46151714639993,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008408234132051452,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.026589170957251565,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_016",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.047282975243285376,
+"post_scale": 1.0,
+"seed": 3346334947
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2664557,
+"gain": 10.132330971609266,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2664557,
+"gain": 32.041243876952144,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2664557,
+"gain": 56.978284258419706,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007796320165687694,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.024654129091474433,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_078",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04384193013581059,
+"post_scale": 1.0,
+"seed": 1989643874
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2202958,
+"gain": 5.903721056904339,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2202958,
+"gain": 18.669205210114246,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2202958,
+"gain": 33.19906322693754,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006205334058412897,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01962298926680109,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_103",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.034895157776567154,
+"post_scale": 1.0,
+"seed": 2949032730
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4553830,
+"gain": 5.5669376785264655,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4553830,
+"gain": 17.60420265635386,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4553830,
+"gain": 31.30519111394658,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007734808233165642,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.024459611281426166,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_143",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.0434960231193159,
+"post_scale": 1.0,
+"seed": 3416944158
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3831408,
+"gain": 5.663222671163594,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3831408,
+"gain": 17.90868253757973,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3831408,
+"gain": 31.84664141750164,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00799825451875047,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.0252927015849854,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_184",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.044977490452838366,
+"post_scale": 1.0,
+"seed": 4185633969
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2904805,
+"gain": 3.9269542156180726,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2904805,
+"gain": 12.418119588553072,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2904805,
+"gain": 22.082886375724947,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007169012550595633,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.022670408234215303,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_210",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04031432018008193,
+"post_scale": 1.0,
+"seed": 764573112
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4386237,
+"gain": 3.3646211599493925,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4386237,
+"gain": 10.639866329037783,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4386237,
+"gain": 18.920655218494307,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006278430897907933,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.019854141769365154,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV06_241",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.0353062115124558,
+"post_scale": 1.0,
+"seed": 669167979
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2313861,
+"gain": 12.230719186130546,
+"post_scale": 1.0,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2313861,
+"gain": 38.67693005009341,
+"post_scale": 1.0,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2313861,
+"gain": 68.77838835159679,
+"post_scale": 1.0,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.012388183126749821,
+"post_scale": 1.0,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.039174874751795825,
+"post_scale": 1.0,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_036",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06966387316197217,
+"post_scale": 0.9963235640409762,
+"seed": 3357757393
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2218580,
+"gain": 10.814595025539463,
+"post_scale": 1.0,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2218580,
+"gain": 34.19875225303153,
+"post_scale": 1.0,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2218580,
+"gain": 60.81493698058818,
+"post_scale": 1.0,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.011270852833660973,
+"post_scale": 1.0,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03564156612693157,
+"post_scale": 1.0,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_039",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06338066318506314,
+"post_scale": 0.9870877113216684,
+"seed": 1486639680
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2053762,
+"gain": 10.104938900923104,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2053762,
+"gain": 31.954622543755548,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2053762,
+"gain": 56.82424732512608,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010093149595609113,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03191734148693221,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_064",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05675795118939265,
+"post_scale": 1.0,
+"seed": 1532680888
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2971070,
+"gain": 9.534355137182946,
+"post_scale": 1.0,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2971070,
+"gain": 30.15027825442525,
+"post_scale": 1.0,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2971070,
+"gain": 53.61561902678869,
+"post_scale": 1.0,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.012396222222778005,
+"post_scale": 1.0,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.0392002966055737,
+"post_scale": 0.9848913284189815,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_138",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06970908032111038,
+"post_scale": 0.9363294166946874,
+"seed": 777586913
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2438792,
+"gain": 11.95327820407111,
+"post_scale": 1.0,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2438792,
+"gain": 37.799584630511674,
+"post_scale": 0.982052354283658,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2438792,
+"gain": 67.21822305646263,
+"post_scale": 0.9573276736080826,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010729711339810696,
+"post_scale": 1.0,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03393032646993869,
+"post_scale": 1.0,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV07_266",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06033760093739062,
+"post_scale": 1.0,
+"seed": 3067113466
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 294285,
+"gain": 3.2998302343868446,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 294285,
+"gain": 10.434979432549705,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 294285,
+"gain": 18.556309069082783,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.014121375672860448,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.04465571082113182,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_025",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.07941033109387102,
+"post_scale": 1.0,
+"seed": 3395401979
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2858423,
+"gain": 15.051144899583603,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2858423,
+"gain": 47.595899275910476,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2858423,
+"gain": 84.63880768463805,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.013782025242654438,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.043582590536722816,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_053",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.07750202338761138,
+"post_scale": 1.0,
+"seed": 1816365833
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1044450,
+"gain": 7.039223039645342,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1044450,
+"gain": 22.25997776321302,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1044450,
+"gain": 39.584460124245986,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.015781919091637866,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.04990681017807127,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_062",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.08874825296038506,
+"post_scale": 1.0,
+"seed": 812247132
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1305595,
+"gain": 7.236432670274285,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1305595,
+"gain": 22.88360937252098,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1305595,
+"gain": 40.693451374527775,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.009931364489671171,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.031405732060676685,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_143",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05584816668070062,
+"post_scale": 1.0,
+"seed": 1956302975
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 398735,
+"gain": 5.212530384556475,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 398735,
+"gain": 16.48346838803183,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 398735,
+"gain": 29.312212440464478,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.012299257020737392,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03889366571334695,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_166",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06916380491898169,
+"post_scale": 1.0,
+"seed": 918963826
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 399596,
+"gain": 4.794381253433976,
+"post_scale": 1.0,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 399596,
+"gain": 15.161164732064334,
+"post_scale": 1.0,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 399596,
+"gain": 26.960787075238287,
+"post_scale": 0.9323133504673341,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.01232390917341079,
+"post_scale": 1.0,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.0389716226650211,
+"post_scale": 1.0,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_214",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06930243416101323,
+"post_scale": 1.0,
+"seed": 2513375168
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3220867,
+"gain": 9.262440186084143,
+"post_scale": 1.0,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3220867,
+"gain": 29.290407679099733,
+"post_scale": 1.0,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3220867,
+"gain": 52.08652888738901,
+"post_scale": 0.9983060725315097,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010443128707649976,
+"post_scale": 1.0,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03302407261446459,
+"post_scale": 1.0,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV08_233",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.058726028365932645,
+"post_scale": 0.9835820685250561,
+"seed": 966654177
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 909604,
+"gain": 2.314020296651119,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 909604,
+"gain": 7.317574689276039,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 909604,
+"gain": 13.012692401361548,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004986302685502962,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015768073589203613,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_047",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02804004059965932,
+"post_scale": 1.0,
+"seed": 1330993121
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2797532,
+"gain": 6.354770231251267,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2797532,
+"gain": 20.09554793778893,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2797532,
+"gain": 35.73549913122019,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005538856795770201,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01751540310813592,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_142",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.031147280705729856,
+"post_scale": 1.0,
+"seed": 1056819545
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2230122,
+"gain": 4.257303377604695,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2230122,
+"gain": 13.462775363558714,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2230122,
+"gain": 23.940576230995735,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005079605494205221,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016063122976793732,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_166",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02856472085055542,
+"post_scale": 1.0,
+"seed": 195456962
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1475585,
+"gain": 4.424833034888203,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1475585,
+"gain": 13.992550656202013,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1475585,
+"gain": 24.882664725850656,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0060205644251297786,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01903869638319238,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV09_286",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03385612177221352,
+"post_scale": 1.0,
+"seed": 2539912213
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4755281,
+"gain": 2.1632758110337402,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4755281,
+"gain": 6.840878770014629,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4755281,
+"gain": 12.164993863289407,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004833197121893126,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01528391128575274,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_010",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.027179064744315615,
+"post_scale": 1.0,
+"seed": 1779075027
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1914120,
+"gain": 2.7096980209317816,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1914120,
+"gain": 8.568817517395042,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1914120,
+"gain": 15.237751759564443,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0037663704352153835,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.011910309087200265,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV10_211",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.021179857416967707,
+"post_scale": 1.0,
+"seed": 512320299
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1322139,
+"gain": 4.558324786080186,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1322139,
+"gain": 14.41468863881318,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1322139,
+"gain": 25.633344008523462,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006111904333142774,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01932753853378371,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_015",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03436976382136144,
+"post_scale": 1.0,
+"seed": 654334700
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4077967,
+"gain": 5.769086689731978,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4077967,
+"gain": 18.24345395851418,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4077967,
+"gain": 32.441958542418845,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005665623745074328,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.017916275399968054,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_038",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.031860143648350055,
+"post_scale": 1.0,
+"seed": 1804027091
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2064012,
+"gain": 9.086676693765808,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2064012,
+"gain": 28.734594713868283,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2064012,
+"gain": 51.098138135485236,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008795078232889225,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.027812479415298783,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_246",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.049458359486357205,
+"post_scale": 1.0,
+"seed": 3237620605
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 696154,
+"gain": 2.533843192773493,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 696154,
+"gain": 8.012715722877335,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 696154,
+"gain": 14.24884738848791,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0073579936387967865,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.023268018907628123,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_269",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04137703893583144,
+"post_scale": 1.0,
+"seed": 1651725422
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1397916,
+"gain": 2.857057753541349,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1397916,
+"gain": 9.034809907834664,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1397916,
+"gain": 16.06641643271804,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005369189317525446,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016978867432025424,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV11_273",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03019317036015125,
+"post_scale": 1.0,
+"seed": 2612890673
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1844424,
+"gain": 6.069625271196668,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1844424,
+"gain": 19.193840400698665,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1844424,
+"gain": 34.13201118413566,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007473746055798386,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.023634060190022774,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_011",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.042027962611538086,
+"post_scale": 1.0,
+"seed": 1741546533
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 673736,
+"gain": 3.6092163991677952,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 673736,
+"gain": 11.413344389801678,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 673736,
+"gain": 20.29611532806758,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.009924913206239885,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03138533131120251,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_054",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05581188844796133,
+"post_scale": 1.0,
+"seed": 1942738350
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1409721,
+"gain": 4.490147787361406,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1409721,
+"gain": 14.19909403882745,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1409721,
+"gain": 25.249956570453264,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006764616572398603,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.021391595866500898,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_065",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.038040234477272276,
+"post_scale": 1.0,
+"seed": 803321595
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4314819,
+"gain": 3.228647847140885,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4314819,
+"gain": 10.209880959564353,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4314819,
+"gain": 18.156021089341728,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0052267206250020265,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01652834186838522,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_075",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02939201002663369,
+"post_scale": 1.0,
+"seed": 922388410
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1424916,
+"gain": 4.284975820928329,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1424916,
+"gain": 13.550283312883316,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1424916,
+"gain": 24.096189815494405,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006363533897665522,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.020123261084311894,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_166",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.035784780849069366,
+"post_scale": 1.0,
+"seed": 3073019254
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3681682,
+"gain": 2.4253053395176853,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3681682,
+"gain": 7.669488894243863,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3681682,
+"gain": 13.638494186156047,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0034845938377310284,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.01101925324781723,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV12_248",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.01959531116459791,
+"post_scale": 1.0,
+"seed": 1625455786
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2763971,
+"gain": 6.941642379419908,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2763971,
+"gain": 21.951400621317646,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2763971,
+"gain": 39.035723746404784,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00593580013550109,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.018770648163719535,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_069",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03337945714262736,
+"post_scale": 1.0,
+"seed": 456643424
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3093590,
+"gain": 4.048036967733737,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3093590,
+"gain": 12.801016870600144,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3093590,
+"gain": 22.76378472854912,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006147464144705708,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.019439988531488976,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_106",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.034569731336939635,
+"post_scale": 1.0,
+"seed": 3692036928
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2538608,
+"gain": 10.683280393124509,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2538608,
+"gain": 33.78349892449249,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2538608,
+"gain": 60.07650053649709,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008816748793590097,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.027881007745286478,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_210",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04958022200457867,
+"post_scale": 1.0,
+"seed": 774777197
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3799219,
+"gain": 5.696671688046989,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3799219,
+"gain": 18.01445761642469,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3799219,
+"gain": 32.034739062306876,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.009882795071714563,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03125214207530512,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_211",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05557504077212618,
+"post_scale": 1.0,
+"seed": 1495865851
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3556110,
+"gain": 3.8599633383473972,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3556110,
+"gain": 12.206275833924932,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3556110,
+"gain": 21.70616898872439,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00991544628282085,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03135539427076397,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_255",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.055758652025351976,
+"post_scale": 1.0,
+"seed": 975706342
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 221657,
+"gain": 8.35909155516206,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 221657,
+"gain": 26.433768484191138,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 221657,
+"gain": 47.00662622517289,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.009612524034546356,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.030397470012277564,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV13_267",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05405519504010879,
+"post_scale": 1.0,
+"seed": 4278921737
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1764347,
+"gain": 3.7442320529235054,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1764347,
+"gain": 11.840301375446389,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1764347,
+"gain": 21.05536414461185,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004930715183019836,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015592290471916667,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_086",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02772744910155549,
+"post_scale": 1.0,
+"seed": 2804629359
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2777885,
+"gain": 11.507768376369356,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2777885,
+"gain": 36.39075885498496,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2777885,
+"gain": 64.71293718751136,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008341924625669843,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.026379481886564214,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV14_180",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04691008948637186,
+"post_scale": 1.0,
+"seed": 1334505581
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 211025,
+"gain": 3.830546286456345,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 211025,
+"gain": 12.113250947901843,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 211025,
+"gain": 21.54074474928831,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00577595793410754,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.018265182741100578,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_014",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03248059838909745,
+"post_scale": 1.0,
+"seed": 2777140410
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4242567,
+"gain": 3.472406855381074,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4242567,
+"gain": 10.980714625787103,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4242567,
+"gain": 19.526778726550457,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0048833515566745495,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015442513534420409,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_037",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.0274611038575072,
+"post_scale": 1.0,
+"seed": 247005058
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 280387,
+"gain": 5.202168572525693,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 280387,
+"gain": 16.450701461328023,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 280387,
+"gain": 29.253943689376843,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0067687927420722735,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.021404802074565018,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_137",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03806371880515739,
+"post_scale": 1.0,
+"seed": 259691957
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2635611,
+"gain": 8.412581164634146,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2635611,
+"gain": 26.60291748127585,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2635611,
+"gain": 47.30742040391737,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006801386374484637,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.021507872190206376,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_147",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.038247006269592744,
+"post_scale": 1.0,
+"seed": 1077609330
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1660481,
+"gain": 3.3286067297128086,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1660481,
+"gain": 10.525978700856943,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1660481,
+"gain": 18.71813119424215,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005126019873869786,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016209898132717556,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_194",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.028825728088240014,
+"post_scale": 1.0,
+"seed": 1822174341
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1942566,
+"gain": 1.8907690449196002,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1942566,
+"gain": 5.979136711287155,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1942566,
+"gain": 10.632575703489787,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004438029104174785,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.014034280291309008,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV15_299",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.024956871676749863,
+"post_scale": 1.0,
+"seed": 275508833
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2507415,
+"gain": 9.070511055386287,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2507415,
+"gain": 28.683474476758363,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2507415,
+"gain": 51.00723207039636,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007777872864026733,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02459579360154159,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_058",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04373819333518849,
+"post_scale": 1.0,
+"seed": 2415738693
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1671117,
+"gain": 2.8292179551581036,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1671117,
+"gain": 8.946772735343735,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1671117,
+"gain": 15.909861741559377,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004776574863955959,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015104855984409747,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_079",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.026860654388679055,
+"post_scale": 1.0,
+"seed": 3402394961
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1423671,
+"gain": 3.996125340902581,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1423671,
+"gain": 12.63685789276898,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1423671,
+"gain": 22.471864198298928,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005618442346681479,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.017767074717854846,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_101",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03159482314738437,
+"post_scale": 1.0,
+"seed": 2324961683
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1739713,
+"gain": 3.0969026976618923,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1739713,
+"gain": 9.793266216531391,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1739713,
+"gain": 17.415163669887555,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005159731532326586,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016316503757142727,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_149",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02901530267514963,
+"post_scale": 1.0,
+"seed": 3760411813
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1057217,
+"gain": 4.384351193133931,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1057217,
+"gain": 13.864535832380009,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1057217,
+"gain": 24.655018600468225,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0072390411784067936,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.022891858199514784,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_177",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.040708120093727825,
+"post_scale": 1.0,
+"seed": 750135905
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4425937,
+"gain": 2.5373848767334986,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4425937,
+"gain": 8.02391551094344,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4425937,
+"gain": 14.26876374100266,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004512698708673469,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.014270406313508803,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_203",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.025376769720202152,
+"post_scale": 1.0,
+"seed": 1725744870
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1971893,
+"gain": 2.6532949594853283,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1971893,
+"gain": 8.390455376217819,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1971893,
+"gain": 14.920574036378529,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.00482335278749726,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.015252780767013464,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_228",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02712370598381773,
+"post_scale": 1.0,
+"seed": 3275259372
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2921123,
+"gain": 3.7843197635571766,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2921123,
+"gain": 11.967069847230544,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2921123,
+"gain": 21.28079390782771,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.006826484237646969,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.02158723860220258,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV16_266",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.038388141925894265,
+"post_scale": 1.0,
+"seed": 1089246703
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3540017,
+"gain": 6.103186559054233,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3540017,
+"gain": 19.299970511537122,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3540017,
+"gain": 34.32074017502484,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010437526645791844,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.033006357339399744,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_011",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.05869452565704165,
+"post_scale": 1.0,
+"seed": 2938989397
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 63751,
+"gain": 3.3216287143044005,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 63751,
+"gain": 10.503912278618621,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 63751,
+"gain": 18.67889092992252,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.007414641579977808,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.0234471554265194,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_024",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.041695593718961844,
+"post_scale": 1.0,
+"seed": 4100639769
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4340145,
+"gain": 6.592970472285083,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4340145,
+"gain": 20.848803238656885,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4340145,
+"gain": 37.07499752325635,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.010751833514039418,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.03400028292729653,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_120",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06046200306510933,
+"post_scale": 1.0,
+"seed": 4073022007
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4778945,
+"gain": 7.691042822198792,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4778945,
+"gain": 24.321212900037608,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4778945,
+"gain": 43.24991212730991,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.01325952908406129,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.04193031260687991,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_213",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.07456381156531001,
+"post_scale": 1.0,
+"seed": 1118297623
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 1951655,
+"gain": 5.50259314064547,
+"post_scale": 1.0,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 1951655,
+"gain": 17.40072736165893,
+"post_scale": 1.0,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 1951655,
+"gain": 30.943355186938984,
+"post_scale": 0.9999436488390582,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.012673283129668353,
+"post_scale": 1.0,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.04007644012193903,
+"post_scale": 1.0,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV17_268",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.07126710829650197,
+"post_scale": 1.0,
+"seed": 2587136344
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3390165,
+"gain": 13.054926408616076,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3390165,
+"gain": 41.28330213710883,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3390165,
+"gain": 73.4132461688365,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.011724640488251848,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.037076568689504506,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_065",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.06593249869543966,
+"post_scale": 1.0,
+"seed": 1699851866
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 4596805,
+"gain": 5.899048150758911,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 4596805,
+"gain": 18.654428183402494,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 4596805,
+"gain": 33.17278554459444,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.008236840972545798,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.026047178197841164,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV18_263",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.04631916067883567,
+"post_scale": 1.0,
+"seed": 2411126529
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 300712,
+"gain": 0.9078150562038122,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 300712,
+"gain": 2.8707632717978173,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 300712,
+"gain": 5.105019217334029,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0042039667845427476,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.013294110246849424,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_011",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.023640642526759792,
+"post_scale": 1.0,
+"seed": 270390580
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2188065,
+"gain": 4.916144594099184,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2188065,
+"gain": 15.546214224077396,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2188065,
+"gain": 27.645512658731057,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004564759382246245,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.014435036618521312,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_024",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.025669528401874326,
+"post_scale": 1.0,
+"seed": 1264218744
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 286410,
+"gain": 1.9240359146462436,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 286410,
+"gain": 6.084335790247452,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 286410,
+"gain": 10.819649059559941,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005717041293723787,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.018078871965402858,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_094",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.03214928577280582,
+"post_scale": 1.0,
+"seed": 2830019507
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2353494,
+"gain": 5.949988816301932,
+"post_scale": 0.991650831697271,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2353494,
+"gain": 18.8155167120433,
+"post_scale": 0.9951732625009211,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2353494,
+"gain": 33.45924595826985,
+"post_scale": 0.9992131186102724,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.005329253150107479,
+"post_scale": 0.9832406021404879,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.016852578181966844,
+"post_scale": 0.9688733104177243,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_167",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.029968592787062823,
+"post_scale": 0.9530228278423444,
+"seed": 3086847217
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3707974,
+"gain": 2.8115302851140265,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3707974,
+"gain": 8.89083941150292,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3707974,
+"gain": 15.810396663438215,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.003936770558111868,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.012449161589125766,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_244",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.022138087726189786,
+"post_scale": 1.0,
+"seed": 511967632
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 134144,
+"gain": 1.8639836175764701,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 134144,
+"gain": 5.894433752781911,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 134144,
+"gain": 10.481950176410532,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.004571515540305144,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.014456401466219534,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_249",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.025707521070634693,
+"post_scale": 1.0,
+"seed": 1614118189
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 3891844,
+"gain": 4.028285170339446,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 3891844,
+"gain": 12.738556202952003,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 3891844,
+"gain": 22.65271220933315,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0045388766774756804,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.014353188319440623,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_274",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.025523979256872425,
+"post_scale": 1.0,
+"seed": 900289107
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2228753,
+"gain": 3.264729460472117,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2228753,
+"gain": 10.323981039344542,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2228753,
+"gain": 18.358922911898638,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.0038510352246708904,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.012178042659498272,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "VIVOSDEV19_279",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.02165596251596142,
+"post_scale": 1.0,
+"seed": 1259876078
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "demand_omeeting",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": 2916404,
+"gain": 1.5873916227073674,
+"post_scale": 1.0,
+"seed": 1509847805
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "demand_omeeting",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": 2916404,
+"gain": 5.019773066425941,
+"post_scale": 1.0,
+"seed": 1509847805
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "demand_omeeting",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": 2916404,
+"gain": 8.926559087093196,
+"post_scale": 1.0,
+"seed": 1509847805
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "white",
+"snr_target": 20,
+"snr_realised": 20.0,
+"noise_offset_samples": null,
+"gain": 0.002776672185224916,
+"post_scale": 1.0,
+"seed": 1509847805
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "white",
+"snr_target": 10,
+"snr_realised": 10.0,
+"noise_offset_samples": null,
+"gain": 0.008780608420947668,
+"post_scale": 1.0,
+"seed": 1509847805
+},
+{
+"sample_id": "A01_0_312.724",
+"noise": "white",
+"snr_target": 5,
+"snr_realised": 5.0,
+"noise_offset_samples": null,
+"gain": 0.015614375162585617,
+"post_scale": 1.0,
+"seed": 1509847805
+}
+]

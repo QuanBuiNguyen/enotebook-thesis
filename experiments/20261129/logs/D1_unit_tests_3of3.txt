@@ -1,0 +1,5 @@
+$ docker run --rm -v <repo>/tests:/app/tests:ro -e PYTHONPATH=/app cohere-asr:v2.0.0 python run_unit.py tests/test_merge_short_chunks_cap.py   # image a685406, 30/11/2026
+PASS test_merge_short_chunks_cap test_gop_xuoi_khong_doi
+PASS test_merge_short_chunks_cap test_khung_cuoi_gan_van_gop_lui
+PASS test_merge_short_chunks_cap test_khung_cuoi_xa_khong_gop_qua_tran
+3/3 đạt

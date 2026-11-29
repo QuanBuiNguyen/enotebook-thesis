@@ -1,0 +1,1 @@
+Các bạn không thích này thì các bạn gộp nó vào được one hot các bạn cho.

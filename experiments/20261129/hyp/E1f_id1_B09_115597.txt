@@ -1,0 +1,1 @@
+Tip gvm là việc tắt của java virtual machine.

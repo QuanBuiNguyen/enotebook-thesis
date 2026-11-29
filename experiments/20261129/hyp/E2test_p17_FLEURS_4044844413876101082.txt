@@ -1,0 +1,2 @@
+Thí dụ mỗi năm các sinh viên trường bennett ở bắc carolina sẽ thiết kế một vê képebsite về chuyến đi của họ tới thủ phủ của ben.
+Mỗi năm vê képsay này đều được mô hình hóa lại tuy nhiên các phiên bản cũ vẫn được duy trì trạng thái trực tiến để làm lưu niệm.

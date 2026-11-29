@@ -1,0 +1,2 @@
+Lưu lượng giao thông là việc nghiên cứu di chuyển của các tài xế riêng biệt.
+Và những phương tiện giữa hai điểm cũng như cách họ tương tác với nhau.

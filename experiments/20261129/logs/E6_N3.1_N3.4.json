@@ -1,0 +1,25 @@
+{
+ "diff_content_type": "text/html",
+ "diff_has_edit_utf8": true,
+ "folder_create": [
+  201,
+  "{\"folder\":{\"id\":23,\"user_id\":1,\"org_id\":1,\"name\":\"EXPB thực nghiệm 29-11\",\"created_at\":\"2026-11-29T13:06:12.143097879Z\",\"updated_at\":\"2026-11-29T13:06:12.143097879Z\"},\"status\":\"ok\"}"
+ ],
+ "search": [
+  200,
+  "application/json",
+  "[{\"meeting_id\":1229,\"snippet\":\"...Ra cho con garen nữa.\\n\\nSPEAKER_01: Đây garen dắp.\\n\\nSPEAKER_00: Lửa vuốt.\\n\\nSPEAKER_01: Ròng rồi cái cái vuốt.\\n\\nSPEAKER_00: Trái...\",\"timestamp\":18.8},{\"meeting_id\":1253,\"snippet\":\"...Ra cho con garen nữa.\\n\\nSPEAKER_01: Đây garen dắp.\\n\\nSPEAKER_00: Lửa vuốt."
+ ],
+ "assign": [
+  200,
+  "{\"moved\":5,\"status\":\"ok\"}"
+ ],
+ "list_by_folder": [
+  1223,
+  1229,
+  1252,
+  1253,
+  1254
+ ],
+ "note_500": "Gửi khóa sai ('meeting_ids' thay vì 'ids') nhận HTTP 500 'no valid meeting ids provided' — lỗi đầu vào nên là 400"
+}

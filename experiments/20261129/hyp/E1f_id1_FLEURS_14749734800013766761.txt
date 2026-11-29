@@ -1,0 +1,3 @@
+Điều này cho phép nó có khả năng tương thích ngược với tám trăm lẻ hai mười một a.
+Tám trăm lẻ hai chấm mười một b và tám trăm lẻ hai chấm mười một g.
+Với điều kiện các trạm cơ sở có radio có băng tầng kép.

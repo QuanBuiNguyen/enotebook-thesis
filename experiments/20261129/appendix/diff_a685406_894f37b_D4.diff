@@ -1,0 +1,29 @@
+diff --git a/backend/internal/handlers/meeting_handler.go b/backend/internal/handlers/meeting_handler.go
+index 1d87d3d..702b82e 100644
+--- a/backend/internal/handlers/meeting_handler.go
++++ b/backend/internal/handlers/meeting_handler.go
+@@ -2921,6 +2921,9 @@ func detectAudioSignature(head []byte) string {
+ 		return string(head[8:12]) // mp42/isom/M4A ...
+ 	case len(head) >= 3 && head[0] == 0xFF && head[1]&0xE0 == 0xE0:
+ 		return "mp3"
++	case len(head) >= 10 && string(head[0:3]) == "ID3" && head[3] < 0xFF && head[4] < 0xFF:
++		// MP3 có thẻ ID3v2 ở đầu (phần lớn MP3 xuất từ điện thoại/phần mềm): khung MPEG nằm sau thẻ.
++		return "mp3"
+ 	case len(head) >= 4 && string(head[0:4]) == "fLaC":
+ 		return "flac"
+ 	case len(head) >= 4 && string(head[0:4]) == "\x1aE\xdf\xa3":
+diff --git a/backend/internal/handlers/voiceprint_attribution_test.go b/backend/internal/handlers/voiceprint_attribution_test.go
+index 1480e8a..0958fb9 100644
+--- a/backend/internal/handlers/voiceprint_attribution_test.go
++++ b/backend/internal/handlers/voiceprint_attribution_test.go
+@@ -66,6 +66,10 @@ func TestDetectAudioSignature(t *testing.T) {
+ 		{"mp4", []byte("\x00\x00\x00\x18ftypmp42"), "mp42"},
+ 		{"flac", []byte("fLaC\x00\x00"), "flac"},
+ 		{"webm", []byte("\x1aE\xdf\xa3\x01\x00"), "webm/mkv"},
++		{"mp3 frame", []byte("\xff\xfb\x90\x64\x00"), "mp3"},
++		{"mp3 id3v2.4", []byte("ID3\x04\x00\x00\x00\x00\x01\x0aTIT2"), "mp3"},
++		{"mp3 id3v2.3", []byte("ID3\x03\x00\x00\x00\x00\x00\x23TSSE"), "mp3"},
++		{"id3 cut short", []byte("ID3\x04"), ""},
+ 		{"garbage", []byte("hello world this is text"), ""},
+ 		{"empty", nil, ""},
+ 	}

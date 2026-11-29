@@ -1,0 +1,1 @@
+Còn về lót của về user hỏa xét nó cần test thì chúng ta sẽ lót về id.

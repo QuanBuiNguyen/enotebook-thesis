@@ -1,0 +1,1 @@
+Bên cạnh đó kỹ thuật j limit được áp dụng để đối phó với các cuộc tấn công đi đốt.

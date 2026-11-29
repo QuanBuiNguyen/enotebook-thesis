@@ -1,0 +1,1 @@
+Như vậy cái data frame bây giờ nha df cho.

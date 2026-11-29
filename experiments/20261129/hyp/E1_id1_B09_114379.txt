@@ -1,0 +1,1 @@
+Còn về lót của cái vueser hả xét với phần test thì nó sẽ lóc về id.

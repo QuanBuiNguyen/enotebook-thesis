@@ -1,0 +1,2 @@
+Điều này cho phép nó có khả năng tương thích ngược với tám trăm lẻ hai chấm mười một a.
+802. 11b và 803. 11g với điều kiện các trạm cơ sở có radio, có băng tầng kép.

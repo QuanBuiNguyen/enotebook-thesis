@@ -1,0 +1,111 @@
+# D8: tác vụ tệp đồng thời làm hỏng Silero VAD dùng chung / sập tiến trình ASR
+# image cohere-asr:v2.0.0 (dc4f4dc); E7 phần B N=2; giờ container = UTC
+StartedAt=2026-11-29T17:57:08.465428577Z RestartCount=1 OOMKilled=false ExitCode=0
+
+INFO:     <dia-chi-docker>:35798 - "POST /transcribe_file_async HTTP/1.1" 200 OK
+INFO:     <dia-chi-docker>:35810 - "POST /transcribe_file_async HTTP/1.1" 200 OK
+[2026-11-29 17:56:50] [INFO] Task eaea99e0-c88c-46d6-8f6a-f65f09388a57: Applying audio enhancement...
+[2026-11-29 17:56:50] [INFO] Task 7321c460-5aaa-4e1f-a18a-eb8f8cfc13ca: Applying audio enhancement...
+[2026-11-29 17:56:51] [INFO] Audio enhancement: spectral gating applied
+[2026-11-29 17:56:51] [INFO] Task eaea99e0-c88c-46d6-8f6a-f65f09388a57: Using VAD chunking
+[2026-11-29 17:56:51] [INFO] Running VAD for speech detection...
+[2026-11-29 17:56:51] [INFO] Audio enhancement: spectral gating applied
+[2026-11-29 17:56:51] [INFO] Task 7321c460-5aaa-4e1f-a18a-eb8f8cfc13ca: Using VAD chunking
+[2026-11-29 17:56:51] [INFO] Running VAD for speech detection...
+[2026-11-29 17:56:51] [INFO] Task eaea99e0-c88c-46d6-8f6a-f65f09388a57 error: Silero VAD lỗi khi chạy: The following operation failed in the TorchScript interpreter.
+Traceback of TorchScript, serialized code (most recent call last):
+  File "code/__torch__/vad/model/vad_annotator.py", line 71, in forward
+      _model0 = self._model
+      _state = self._state
+      out0, _12, = (_model0).forward(x1, _state, )
+                    ~~~~~~~~~~~~~~~~ <--- HERE
+      self._state = _12
+      out = out0
+  File "code/__torch__/vad/model/vad_annotator/___torch_mangle_13.py", line 18, in forward
+    x1 = (encoder).forward(x0, )
+    decoder = self.decoder
+    x2, state0, = (decoder).forward(x1, state, )
+                   ~~~~~~~~~~~~~~~~ <--- HERE
+    _0 = torch.mean(torch.squeeze(x2, 1), [1])
+    out = torch.unsqueeze(_0, 1)
+  File "code/__torch__/vad/model/vad_annotator.py", line 176, in forward
+    if bool(torch.len(state)):
+      rnn = self.rnn
+      _31 = (torch.select(state, 0, 0), torch.select(state, 0, 1))
+                                        ~~~~~~~~~~~~ <--- HERE
+      h0, c0, = (rnn).forward(x0, _31, )
+      h, c = h0, c0
+
+Traceback of TorchScript, original code (most recent call last):
+  File "/home/keras/notebook/nvme1/adamnsandle/silero-models-research/vad/model/vad_annotator.py", line 698, in forward
+        x = torch.cat([self._context.to(x.device), x], dim=1)
+        if sr == 16000:
+            out, self._state = self._model(x, self._state)
+                               ~~~~~~~~~~~ <--- HERE
+        elif sr == 8000:
+            out, self._state = self._model_8k(x, self._state)
+  File "/home/keras/notebook/nvme1/adamnsandle/silero-models-research/vad/model/vad_annotator.py", line 612, in forward
+        x = self.run_extractors(x)  # (batch_size, num_features, seq_length)
+        x = self.encoder(x)
+        x, state = self.decoder(x, state)
+                   ~~~~~~~~~~~~ <--- HERE
+        out = x.squeeze(1).mean(dim=1).unsqueeze(1)
+    
+  File "/home/keras/notebook/nvme1/adamnsandle/silero-models-research/vad/model/vad_annotator.py", line 556, in forward
+        x = x.squeeze(-1)
+        if len(state):
+            h, c = self.rnn(x, (state[0], state[1]))
+                                          ~~~~~~~~ <--- HERE
+        else:
+            h, c = self.rnn(x)
+RuntimeError: select(): index 1 out of range for tensor of size [1, 64] at dimension 0
+
+[2026-11-29 17:56:52] [INFO] Saved last chunk: 298.3s - 300.0s (1.7s)
+[2026-11-29 17:56:52] [INFO] Merged chunks shorter than 3.5s: 36 -> 33
+[2026-11-29 17:56:52] [INFO] Built 33 chunks from VAD (target max 10.0s)
+[2026-11-29 17:56:52] [INFO] VAD detected 103 speech segments, built 33 chunks
+[2026-11-29 17:56:59] [INFO] Applying deduplication with 0.5s overlap...
+[2026-11-29 17:56:59] [INFO] Deduplicated 33 -> 33 segments
+INFO:     <dia-chi-docker>:47264 - "POST /transcribe_file_async HTTP/1.1" 200 OK
+INFO:     <dia-chi-docker>:47256 - "POST /transcribe_file_async HTTP/1.1" 200 OK
+[2026-11-29 17:57:06] [INFO] Task af3ca6d2-85bf-4b5f-a5c4-b3cabe6bea42: Applying audio enhancement...
+[2026-11-29 17:57:06] [INFO] Task d4e8af06-0352-4441-b345-9d917c3d381e: Applying audio enhancement...
+[2026-11-29 17:57:07] [INFO] Audio enhancement: spectral gating applied
+[2026-11-29 17:57:07] [INFO] Task af3ca6d2-85bf-4b5f-a5c4-b3cabe6bea42: Using VAD chunking
+[2026-11-29 17:57:07] [INFO] Running VAD for speech detection...
+[2026-11-29 17:57:07] [INFO] Audio enhancement: spectral gating applied
+[2026-11-29 17:57:07] [INFO] Task d4e8af06-0352-4441-b345-9d917c3d381e: Using VAD chunking
+[2026-11-29 17:57:07] [INFO] Running VAD for speech detection...
+malloc(): unsorted double linked list corrupted
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 13.0.0
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+/usr/lib/python3.10/runpy.py:126: RuntimeWarning: 'server.cohere_server' found in sys.modules after import of package 'server', but prior to execution of 'server.cohere_server'; this may result in unpredictable behaviour
+  warn(RuntimeWarning(msg))
+[2026-11-29 17:57:11] [INFO] Starting server on http://0.0.0.0:2001
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+[2026-11-29 17:57:17] [INFO] Starting Cohere Transcribe Server...
+SessionManagerV2 initialized: max_sessions=12
+Flag enabled: use_new_realtime
+Flag 'use_new_realtime' enabled from env: FEATURE_USE_NEW_REALTIME
+Flag percentage set: use_new_realtime = 100%
+Flag 'use_new_realtime' percentage set from env: 100%
+FeatureFlagManager initialized with 5 flags
+[2026-11-29 17:57:17] [INFO] Loading: CohereLabs/cohere-transcribe-03-2026
+[2026-11-29 17:57:18] [INFO] GPU: NVIDIA GeForce RTX 4090
+[2026-11-29 17:57:18] [INFO] CUDA: NVIDIA GeForce RTX 4090
+[2026-11-29 17:57:18] [INFO] Loading Cohere model: CohereLabs/cohere-transcribe-03-2026
+[2026-11-29 17:57:18] [INFO] Device: cuda

@@ -1,0 +1,461 @@
+[
+ {
+  "meeting_id": 1252,
+  "json": {
+   "n_segments_api": 73,
+   "n_segments_db": 73,
+   "identical": true
+  },
+  "docx_http": 200,
+  "docx": {
+   "bytes": 6841,
+   "n_paragraphs": 101,
+   "segments_found_in_order": 73,
+   "segments_nonempty": 73,
+   "missing_segment_idx": [],
+   "speaker_labels": {
+    "SPEAKER_00": true,
+    "SPEAKER_01": true
+   }
+  },
+  "revisions": [
+   {
+    "revision": 2,
+    "source": "asr",
+    "segment_count": 73,
+    "created_at": "2026-11-29T01:03:28.408526291Z",
+    "has_snapshot": true,
+    "is_current": true
+   },
+   {
+    "revision": 1,
+    "source": "asr",
+    "segment_count": 73,
+    "created_at": "2026-11-29T01:02:53.663201047Z",
+    "has_snapshot": true,
+    "is_current": false
+   }
+  ],
+  "summary": {
+   "exists": true,
+   "model": "enotebook-local",
+   "review_status": "unverified",
+   "overview_chars": 1503,
+   "transcript_revision": 2,
+   "unverified_quotes": 1,
+   "rejected_citations": 0,
+   "n_key_points": 16,
+   "n_citations": 24,
+   "citations": [
+    {
+     "segment_index": 2,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 6,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 17,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 19,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 22,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 27,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 28,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 29,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 79.3
+    },
+    {
+     "segment_index": 31,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 55.6
+    },
+    {
+     "segment_index": 35,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 37,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 39,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 42,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 52,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 55,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 56,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 54,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 59,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 60,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 61,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 62,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 47.7
+    },
+    {
+     "segment_index": 64,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 65,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 69,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 98.1
+    }
+   ]
+  }
+ },
+ {
+  "meeting_id": 1253,
+  "json": {
+   "n_segments_api": 249,
+   "n_segments_db": 249,
+   "identical": true
+  },
+  "docx_http": 200,
+  "docx": {
+   "bytes": 6932,
+   "n_paragraphs": 250,
+   "segments_found_in_order": 249,
+   "segments_nonempty": 249,
+   "missing_segment_idx": [],
+   "speaker_labels": {
+    "SPEAKER_00": true,
+    "SPEAKER_01": true
+   }
+  },
+  "revisions": [
+   {
+    "revision": 2,
+    "source": "asr",
+    "segment_count": 249,
+    "created_at": "2026-11-29T01:03:55.412007904Z",
+    "has_snapshot": true,
+    "is_current": true
+   },
+   {
+    "revision": 1,
+    "source": "asr",
+    "segment_count": 249,
+    "created_at": "2026-11-29T01:03:32.732193427Z",
+    "has_snapshot": true,
+    "is_current": false
+   }
+  ],
+  "summary": {
+   "exists": true,
+   "model": "enotebook-local",
+   "review_status": "unverified",
+   "overview_chars": 1103,
+   "transcript_revision": 2,
+   "unverified_quotes": 0,
+   "rejected_citations": 1,
+   "n_key_points": 16,
+   "n_citations": 16,
+   "citations": [
+    {
+     "segment_index": 23,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 59,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 71,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 78,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 87,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 89,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 110,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 126,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 131,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 140,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 161,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 183,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 192,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 202,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 243,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 247,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    }
+   ]
+  }
+ },
+ {
+  "meeting_id": 1254,
+  "json": {
+   "n_segments_api": 237,
+   "n_segments_db": 237,
+   "identical": true
+  },
+  "docx_http": 200,
+  "docx": {
+   "bytes": 6920,
+   "n_paragraphs": 244,
+   "segments_found_in_order": 237,
+   "segments_nonempty": 237,
+   "missing_segment_idx": [],
+   "speaker_labels": {
+    "SPEAKER_00": true,
+    "SPEAKER_01": true
+   }
+  },
+  "revisions": [
+   {
+    "revision": 2,
+    "source": "asr",
+    "segment_count": 237,
+    "created_at": "2026-11-29T01:04:27.700938599Z",
+    "has_snapshot": true,
+    "is_current": true
+   },
+   {
+    "revision": 1,
+    "source": "asr",
+    "segment_count": 237,
+    "created_at": "2026-11-29T01:04:08.738393233Z",
+    "has_snapshot": true,
+    "is_current": false
+   }
+  ],
+  "summary": {
+   "exists": true,
+   "model": "enotebook-local",
+   "review_status": "unverified",
+   "overview_chars": 1063,
+   "transcript_revision": 2,
+   "unverified_quotes": 0,
+   "rejected_citations": 1,
+   "n_key_points": 16,
+   "n_citations": 11,
+   "citations": [
+    {
+     "segment_index": 7,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 28,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 15,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 69,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 73,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 89,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 101,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 135,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 207,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 214,
+     "index_in_range": true,
+     "quote_exact_in_segment": true,
+     "partial_ratio": 100.0
+    },
+    {
+     "segment_index": 226,
+     "index_in_range": true,
+     "quote_exact_in_segment": false,
+     "partial_ratio": 100.0
+    }
+   ]
+  }
+ }
+]

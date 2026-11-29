@@ -1,0 +1,1 @@
+Còn đâu gataphana prometheus thì nó em mạnh về kiểu giám sát server.

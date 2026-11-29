@@ -1,0 +1,1 @@
+Vậy lời giải cho nghịch lý giữa hai luồng đối tượng này là ở đâu.

@@ -1,0 +1,2 @@
+Chuẩn tám trăm lẻ hai một mươi một n.
+Hoạt động trên cả hai tần số hai trăm bốn giga hẹp và năm trăm không giga hẹp.

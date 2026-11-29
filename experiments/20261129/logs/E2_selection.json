@@ -1,0 +1,61 @@
+{
+ "rule": "Quy tắc chọn (định trước khi chạy giai đoạn 2): preset có WER GỘP nhỏ nhất trên toàn bộ tập hiệu chỉnh\n(A01 0–312,7 s + VIVOS 152 câu + FLEURS dev). Hòa thì chọn preset có WER A01_tune nhỏ hơn, rồi id nhỏ hơn.",
+ "ranking": [
+  {
+   "preset": 17,
+   "tune_WER": 0.07220841804081019,
+   "A01_tune_WER": 0.0436241610738255
+  },
+  {
+   "preset": 15,
+   "tune_WER": 0.07281078232060839,
+   "A01_tune_WER": 0.03355704697986577
+  },
+  {
+   "preset": 16,
+   "tune_WER": 0.07281078232060839,
+   "A01_tune_WER": 0.03355704697986577
+  },
+  {
+   "preset": 14,
+   "tune_WER": 0.07318725999548227,
+   "A01_tune_WER": 0.03355704697986577
+  },
+  {
+   "preset": 18,
+   "tune_WER": 0.07363903320533093,
+   "A01_tune_WER": 0.03355704697986577
+  },
+  {
+   "preset": 19,
+   "tune_WER": 0.0740155108802048,
+   "A01_tune_WER": 0.05480984340044743
+  },
+  {
+   "preset": 12,
+   "tune_WER": 0.07522023943980122,
+   "A01_tune_WER": 0.03691275167785235
+  },
+  {
+   "preset": 10,
+   "tune_WER": 0.0755967171146751,
+   "A01_tune_WER": 0.035794183445190156
+  },
+  {
+   "preset": 1,
+   "tune_WER": 0.07680144567427151,
+   "A01_tune_WER": 0.03691275167785235
+  },
+  {
+   "preset": 13,
+   "tune_WER": 0.07755440102401928,
+   "A01_tune_WER": 0.035794183445190156
+  },
+  {
+   "preset": 11,
+   "tune_WER": 0.07868383404864092,
+   "A01_tune_WER": 0.03691275167785235
+  }
+ ],
+ "best": 17
+}

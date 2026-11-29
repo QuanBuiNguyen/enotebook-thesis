@@ -1,0 +1,25 @@
+=== RUN   TestDetectAudioSignature/wav
+=== RUN   TestDetectAudioSignature/ogg
+=== RUN   TestDetectAudioSignature/mp4
+=== RUN   TestDetectAudioSignature/flac
+=== RUN   TestDetectAudioSignature/webm
+=== RUN   TestDetectAudioSignature/mp3_frame
+=== RUN   TestDetectAudioSignature/mp3_id3v2.4
+=== RUN   TestDetectAudioSignature/mp3_id3v2.3
+=== RUN   TestDetectAudioSignature/id3_cut_short
+=== RUN   TestDetectAudioSignature/garbage
+=== RUN   TestDetectAudioSignature/empty
+--- PASS: TestDetectAudioSignature (0.00s)
+    --- PASS: TestDetectAudioSignature/wav (0.00s)
+    --- PASS: TestDetectAudioSignature/ogg (0.00s)
+    --- PASS: TestDetectAudioSignature/mp4 (0.00s)
+    --- PASS: TestDetectAudioSignature/flac (0.00s)
+    --- PASS: TestDetectAudioSignature/webm (0.00s)
+    --- PASS: TestDetectAudioSignature/mp3_frame (0.00s)
+    --- PASS: TestDetectAudioSignature/mp3_id3v2.4 (0.00s)
+    --- PASS: TestDetectAudioSignature/mp3_id3v2.3 (0.00s)
+    --- PASS: TestDetectAudioSignature/id3_cut_short (0.00s)
+    --- PASS: TestDetectAudioSignature/garbage (0.00s)
+    --- PASS: TestDetectAudioSignature/empty (0.00s)
+PASS
+ok  	cohere-stt-backend/internal/handlers	0.003s

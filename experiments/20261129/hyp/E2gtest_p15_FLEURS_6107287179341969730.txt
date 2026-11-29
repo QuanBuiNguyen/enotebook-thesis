@@ -1,0 +1,1 @@
+Chuẩn802. 11n hoạt động trên cả hai tần số: 2. 4 ghz và 5. 0 ghz.

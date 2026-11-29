@@ -1,0 +1,202 @@
+{
+ "commit": "dc4f4dc",
+ "image": "cohere-asr:v2.0.0",
+ "note": "Dừng ở phần B N=2 lượt 2: tiến trình ASR sập (malloc: unsorted double linked list corrupted), Docker tự khởi động lại 17:57:08Z. N=2 lượt 1: 1/2 tác vụ lỗi Silero VAD 'select(): index 1 out of range'. Xem DEFECTS.md D8, logs/D8_concurrent_vad_crash.txt. Không chạy N=4.",
+ "A": [
+  {
+   "len_s": 60,
+   "rep": 1,
+   "load": [
+    "1.51",
+    "1.47",
+    "1.40"
+   ],
+   "proc_s": 3.003,
+   "rtf": 0.05005,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "e9851a7c-4ae4-432d-966e-d5c8eee210ea"
+  },
+  {
+   "len_s": 60,
+   "rep": 2,
+   "load": [
+    "1.47",
+    "1.47",
+    "1.40"
+   ],
+   "proc_s": 2.126,
+   "rtf": 0.03543,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "55aa2d6b-90cb-4b84-8c28-aba1dafc5b04"
+  },
+  {
+   "len_s": 60,
+   "rep": 3,
+   "load": [
+    "1.43",
+    "1.46",
+    "1.40"
+   ],
+   "proc_s": 1.455,
+   "rtf": 0.02424,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "d9fbed75-1bd9-43e3-bb40-928a15d9bf18"
+  },
+  {
+   "len_s": 300,
+   "rep": 1,
+   "load": [
+    "1.48",
+    "1.47",
+    "1.40"
+   ],
+   "proc_s": 7.148,
+   "rtf": 0.02383,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "6d8e4685-1518-49ac-a04d-50678ef93100"
+  },
+  {
+   "len_s": 300,
+   "rep": 2,
+   "load": [
+    "1.40",
+    "1.45",
+    "1.40"
+   ],
+   "proc_s": 7.155,
+   "rtf": 0.02385,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "c36b49bf-8fc1-4cd5-846a-427b3830529c"
+  },
+  {
+   "len_s": 300,
+   "rep": 3,
+   "load": [
+    "1.23",
+    "1.41",
+    "1.38"
+   ],
+   "proc_s": 7.158,
+   "rtf": 0.02386,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "0c116661-2b09-4ef6-8209-29699f55bd7d"
+  },
+  {
+   "len_s": 900,
+   "rep": 1,
+   "load": [
+    "1.27",
+    "1.42",
+    "1.39"
+   ],
+   "proc_s": 25.319,
+   "rtf": 0.02813,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "31c8e155-5d4b-47df-98c9-b81b17a77d37"
+  },
+  {
+   "len_s": 900,
+   "rep": 2,
+   "load": [
+    "1.62",
+    "1.48",
+    "1.41"
+   ],
+   "proc_s": 25.489,
+   "rtf": 0.02832,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "bf428025-6bd7-4942-9120-453536ae4e0d"
+  },
+  {
+   "len_s": 900,
+   "rep": 3,
+   "load": [
+    "1.75",
+    "1.52",
+    "1.42"
+   ],
+   "proc_s": 25.402,
+   "rtf": 0.02822,
+   "gpu_peak_MiB": 7282,
+   "status": "completed",
+   "task_id": "7f4872a3-8ed2-4bbb-8b3b-69be5823242d"
+  }
+ ],
+ "B": [
+  {
+   "n": 1,
+   "rep": 1,
+   "load": [
+    "1.59",
+    "1.50",
+    "1.42"
+   ],
+   "makespan_s": 7.13,
+   "per_task_s": [
+    7.13
+   ],
+   "throughput_audio_s_per_s": 42.06,
+   "gpu_peak_MiB": 7282,
+   "statuses": [
+    "completed"
+   ]
+  },
+  {
+   "n": 1,
+   "rep": 2,
+   "load": [
+    "1.42",
+    "1.46",
+    "1.41"
+   ],
+   "makespan_s": 7.19,
+   "per_task_s": [
+    7.19
+   ],
+   "throughput_audio_s_per_s": 41.71,
+   "gpu_peak_MiB": 7282,
+   "statuses": [
+    "completed"
+   ]
+  },
+  {
+   "n": 2,
+   "rep": 1,
+   "load": [
+    "1.25",
+    "1.42",
+    "1.39"
+   ],
+   "makespan_s": 10.92,
+   "per_task_s": [
+    1.09,
+    10.91
+   ],
+   "throughput_audio_s_per_s": 54.96,
+   "gpu_peak_MiB": 7282,
+   "statuses": [
+    "failed",
+    "completed"
+   ]
+  }
+ ],
+ "B_incomplete": [
+  {
+   "n": 2,
+   "rep": 2,
+   "outcome": "cả 2 tác vụ mất do tiến trình sập (af3ca6d2…, d4e8af06…)"
+  },
+  {
+   "n": 4,
+   "outcome": "không chạy"
+  }
+ ]
+}

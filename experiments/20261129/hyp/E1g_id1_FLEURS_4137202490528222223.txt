@@ -1,0 +1,3 @@
+Mặc dù trí tuệ nhân tạo ai.
+Có ý nghĩa rất lớn trong ngành khoa học viễn tưởng ai cũng định hình một nhánh vô cùng quan trọng trong khoa học máy tính.
+Xử lý các hành vi có khả năng học tập và nhạy và mô phỏng trí thông minh trong máy móc.

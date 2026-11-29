@@ -1,0 +1,1 @@
+Chỉ còn hai cuộc vấn cần điền đó là name và birthday.

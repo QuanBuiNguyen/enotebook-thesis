@@ -1,0 +1,29 @@
+{
+ "noid3_mp3": {
+  "http": 200,
+  "meeting_id": 1258,
+  "status": "completed",
+  "text": "SPEAKER_00: Vùng này nó hiện ra ba biểu đồ của."
+ },
+ "N3.2": {
+  "transcript_id": 1064,
+  "http": 200,
+  "before": "Đây",
+  "after": "Đây, Giáp đây. [EXPB đã sửa đoạn 0]",
+  "speaker_kept": true,
+  "times_kept": true,
+  "revisions_before": 2,
+  "revisions_after": 3,
+  "latest_revision": {
+   "revision": 3,
+   "source": "correction",
+   "segment_count": 249,
+   "created_at": "2026-11-29T13:05:53.875557682Z",
+   "has_snapshot": true,
+   "is_current": true
+  },
+  "export_contains_edit": true,
+  "diff_http": 200,
+  "diff_has_edit": false
+ }
+}

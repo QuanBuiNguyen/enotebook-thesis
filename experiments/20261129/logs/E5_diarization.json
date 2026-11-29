@@ -1,0 +1,128 @@
+[
+ {
+  "run_id": "E1_id1_B06_viet_3",
+  "dataset": "B06",
+  "sample_id": "viet_3",
+  "meeting_id": "1229",
+  "n_ref_speakers": 2,
+  "n_hyp_speakers_diarization": 2,
+  "n_hyp_speakers_segments": 2,
+  "der": {
+   "collar_0.0": {
+    "false alarm": 146.97,
+    "missed detection": 136.693,
+    "total": 304.293,
+    "confusion": 83.26,
+    "correct": 84.34,
+    "diarization error rate": 1.2058
+   },
+   "collar_0.25": {
+    "false alarm": 134.08,
+    "missed detection": 121.543,
+    "total": 271.293,
+    "confusion": 73.85,
+    "correct": 75.9,
+    "diarization error rate": 1.2145
+   }
+  },
+  "speech_activity": {
+   "ref_speech_s": 304.3,
+   "hyp_speech_s": 314.6,
+   "overlap_s": 167.6
+  },
+  "word_speaker": {
+   "aligned_pairs": 1145,
+   "correct": 585,
+   "acc": 0.5109170305676856,
+   "mapping": {
+    "Speaker 1": "SPEAKER_00",
+    "Speaker 2": "SPEAKER_01"
+   },
+   "ref_labels": [
+    "Speaker 1",
+    "Speaker 2"
+   ],
+   "hyp_labels": [
+    "SPEAKER_00",
+    "SPEAKER_01"
+   ],
+   "confusion": [
+    [
+     257,
+     251
+    ],
+    [
+     309,
+     328
+    ]
+   ]
+  },
+  "hyp_speaker_time_s": {
+   "SPEAKER_01": 160.5,
+   "SPEAKER_00": 154.1
+  }
+ },
+ {
+  "run_id": "E1_id1_B07_viet_1",
+  "dataset": "B07",
+  "sample_id": "viet_1",
+  "meeting_id": "1230",
+  "n_ref_speakers": 2,
+  "n_hyp_speakers_diarization": 2,
+  "n_hyp_speakers_segments": 2,
+  "der": {
+   "collar_0.0": {
+    "false alarm": 130.169,
+    "missed detection": 105.034,
+    "total": 323.745,
+    "confusion": 103.193,
+    "correct": 115.518,
+    "diarization error rate": 1.0453
+   },
+   "collar_0.25": {
+    "false alarm": 119.995,
+    "missed detection": 99.043,
+    "total": 306.745,
+    "confusion": 97.899,
+    "correct": 109.803,
+    "diarization error rate": 1.0332
+   }
+  },
+  "speech_activity": {
+   "ref_speech_s": 323.7,
+   "hyp_speech_s": 348.9,
+   "overlap_s": 218.7
+  },
+  "word_speaker": {
+   "aligned_pairs": 1156,
+   "correct": 581,
+   "acc": 0.5025951557093425,
+   "mapping": {
+    "Speaker 1": "SPEAKER_00",
+    "Speaker 2": "SPEAKER_01"
+   },
+   "ref_labels": [
+    "Speaker 1",
+    "Speaker 2"
+   ],
+   "hyp_labels": [
+    "SPEAKER_00",
+    "SPEAKER_01"
+   ],
+   "confusion": [
+    [
+     376,
+     242
+    ],
+    [
+     333,
+     205
+    ]
+   ]
+  },
+  "hyp_speaker_time_s": {
+   "SPEAKER_00": 210.1,
+   "SPEAKER_01": 138.7
+  }
+ }
+]
