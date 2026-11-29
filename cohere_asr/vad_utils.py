@@ -4,6 +4,7 @@ Voice Activity Detection using Silero VAD
 """
 
 import asyncio
+import threading
 import logging
 import sys
 
@@ -96,11 +97,26 @@ def get_vad_model_sync():
     return _vad_model, _vad_utils
 
 
+# D8: mô hình Silero (TorchScript, có trạng thái RNN) được dùng chung giữa các luồng xử lý tệp
+# (NUM_WORKERS=2) và phiên thời gian thực. Gọi song song làm hỏng trạng thái/bộ nhớ (lỗi
+# "select(): index 1 out of range", tiến trình chết với "malloc(): unsorted double linked list
+# corrupted"). Mọi lời gọi mô hình đi qua khóa này. get_speech_timestamps tự reset_states() ở
+# đầu mỗi lời gọi nên tuần tự hóa không đổi kết quả của từng lời gọi.
+_VAD_INFER_LOCK = threading.RLock()
+
+
 def run_get_speech_timestamps(
     get_speech_timestamps, audio_tensor, model, threshold, sampling_rate,
     speech_pad_ms: int = VAD_SPEECH_PAD_MS,
 ):
     """Handle Silero API variants that may or may not take model arg."""
+    with _VAD_INFER_LOCK:
+        return _run_get_speech_timestamps(get_speech_timestamps, audio_tensor, model, threshold,
+                                          sampling_rate, speech_pad_ms)
+
+
+def _run_get_speech_timestamps(get_speech_timestamps, audio_tensor, model, threshold, sampling_rate,
+                               speech_pad_ms):
     try:
         return get_speech_timestamps(
             audio_tensor,
@@ -224,11 +240,11 @@ class SileroVAD:
 
         audio_tensor = torch.from_numpy(np.asarray(audio, dtype=np.float32)).float()
         num_chunks = len(audio_tensor) // SILERO_CHUNK_SIZE
-        reset = getattr(self.model, "reset_states", None)
-        if reset is not None:
-            reset()
         ra = np.zeros(num_chunks, dtype=np.float32)
-        with torch.no_grad():
+        with _VAD_INFER_LOCK, torch.no_grad():  # D8: reset + cả chuỗi khung phải liền một mạch
+            reset = getattr(self.model, "reset_states", None)
+            if reset is not None:
+                reset()
             for i in range(num_chunks):
                 chunk = audio_tensor[i * SILERO_CHUNK_SIZE : (i + 1) * SILERO_CHUNK_SIZE]
                 ra[i] = float(self.model(chunk.unsqueeze(0), self.sampling_rate).item())
